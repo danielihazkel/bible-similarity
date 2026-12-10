@@ -14,6 +14,66 @@ Finished milestones (M0–M141, M144–M146, H1–H5) are in [TASKS_DONE.md](TAS
 
 ---
 
+## Series P (chosen 2026-12-10): the order of work is M178 → M182, one milestone at a time
+
+Chosen by the owner from a survey of the docs, the pipeline and the viewer: a licence and a release, three analyses, a phone round. Not chosen: pericope lists, a labelling sprint, a test run for the model in use, backup and restore of the personal data, the split of `api/hooks.ts`, more tours. Dropped: words in sevens, which §16.2 already tested (`leitwort_numbers`, the divisors 6 to 13). Every analysis milestone as M163–M166 were: every tunable value in `configs/default.yaml`, the claims and the known answers fixed in config before the first run, a `Source` in `store/analyses.py`, the tables in `store/schema.sql`, the fixture, Findings and the dossier, an export, the page in both catalogs and its own stylesheet (D150), the stage in `bsim all`; pytest, vitest, fixture e2e with axe, smoke on the real build.
+
+## M178: A licence and a first release (D167; proposed P1)
+- [ ] `LICENSE`: MIT (the owner's choice, 2026-12-10), 2026, the git author's name; `license` in `pyproject.toml` and `web/package.json`
+- [ ] README: "For personal and research use" replaced by what holds: the code MIT, each data source under its own terms (the table of `docs/DEPLOY.md`, step 4), no data, model or result in the repo
+- [ ] `git ls-files` gone through for third-party content (the fonts and icons of `web/public`, `curation/genealogy`, the fixture's texts), with a notice where one is owed
+- [ ] `CITATION.cff`; release notes drawn from RESULTS.md
+- [ ] The tag `v0.1.0` and the GitHub release: at the owner's word in that session only
+
+✔ The public repo says under what terms its code may be used, and has a release to point to.
+
+## M179: Verses cited together (§16.94, D168; proposed P2)
+- [ ] `analysis/cocitation.py`, `bsim cocited` (`cocited` in `bsim all`, after `reception`): the verse pairs one rabbinic passage cites, from the reception stage's citations (a passage with a verse; `reception.read_citations`, `corpus_of`, `cite_he`, `sefaria_url` reused). A passage that cites more than `cocited.max_verses` left out; a pair's weight its passages and its corpora; neighbouring verses left out as `retrieve/filters.py` does
+- [ ] Corpora: the four of `reception`, and the Midrash as corpora of this stage's own config, so that `bsim reception`'s numbers do not move
+- [ ] The claim, fixed before the first run: co-cited pairs stand in each other's fused top 50 more often than under a shuffle that keeps each passage's size and each verse's number of citations
+- [ ] Known answers, written in config before the first run: pairs the tradition joins (gezerah shavah), each to be found
+- [ ] A fourth gold, reported only: `cocited` on the dev split by the Sefaria split rule, scored for the lexical, semantic and fused lists; its overlap with Sefaria's own links reported; it never trains (`extra_pairs: [cocited]` refused, as `llm_pool` is)
+- [ ] DB `cocited_pairs`, `cocited_passages`; API `/cocited`, `/cocited/pairs`; a `cocited` kind among the neighbourhood's edges and a line on a hit card; Findings `cocited`, the dossier, exports
+- [ ] Viewer: `/cocited` (Parallels: the claim, the known pairs, the pairs with "not in the fused list" as a filter, each with its passages linked to Sefaria in Hebrew); English and Hebrew
+- [ ] Tests: the pairs and their weights, the long passage left out, the shuffle, the gold and its refusal in training, the stage on a toy corpus, the API, the exports, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+✔ Pairs the rabbis read together are listed with their sources, and the lists are scored against a gold that is not Sefaria's editors' choice.
+
+## M180: Full and defective spelling (§16.95, D169; proposed P3)
+- [ ] `analysis/spelling.py`, `bsim spelling` (`spelling` in `bsim all`): OSHB's written forms (prefixes stripped) by lemma and morphology; the forms of one group that differ only in ו / י as vowel letters (the skeleton `wordplay` uses) are the fuller and the sparer spellings of one word
+- [ ] The claim, fixed before the first run: the late books (`dating.late`) spell the same forms fuller than the early ones (`dating.early`), against the book groups shuffled over each form's occurrences (the null of `theophoric`)
+- [ ] Known answers in config before the first run: דוד / דויד (Samuel and Kings spare, Chronicles full) and the others chosen then
+- [ ] Parallel verses: among the aligned pairs of `diffs`, the changes that are spelling only, and which side is fuller
+- [ ] The dating feature `plene_share` (it generalises `david_plene`), stored for every chapter; by M163's rule it joins `dating.features` only if the held-out AUC, with and without the lexemes, and the synoptic test are no worse with it
+- [ ] DB `spelling_forms`, `spelling_lemmas`, `spelling_books`; API `/spelling`, a spelling line on `/lemma`; Findings `spelling`, exports
+- [ ] Viewer: `/spelling` (Patterns → Words and names: the claim, the known answers, the books, the words written both ways), the concordance page's line; English and Hebrew. Not here: the scrolls' spellings (§16.78)
+- [ ] Tests: the groups and the vowel letters, the within-form share, the shuffle, the stage on a toy corpus, the dating feature and the feature list, the API, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+✔ For a word written two ways, where each spelling stands; whether the late books' fuller spelling holds for the same forms, and whether it helps the late-language profile.
+
+## M181: Te'amim patterns (§16.96, D170; proposed P4)
+- [ ] `text/accents.py` names every accent of a token, in the prose system and in the poetic one (it knows the pauses and their levels only); the signs two accents share listed as such
+- [ ] `analysis/teamim.py`, `bsim teamim` (`teamim` in `bsim all`): each verse's accent sequence, the counts by book, every occurrence of the rare accents (shalshelet, qarne para, merkha kefula and the like)
+- [ ] Known answers in config before the first run: the tradition's counts of the rare accents (the seven shalshelets of the prose books among them), each with its source; a count that differs on MAM's text is said, not tuned away
+- [ ] A mode `bm25_teamim` over accent n-grams (as `lexical/morph.py` and `lexical/syntax.py` build theirs): its own mode, not fused (D32, D62), in the eval report with the other systems
+- [ ] The claim, fixed before the first run: verses chanted alike are built alike (they share `bm25_syntax` neighbours more than pairs matched for length)
+- [ ] DB `teamim_verses`, `teamim_rare`, `teamim_books`; API `/teamim`; the reader's word panel names a word's accent (no nineteenth toggle); Findings `teamim`, exports
+- [ ] Viewer: `/teamim` (Patterns → Poetry and form: the rare accents and their verses, the counts against the tradition's, the commonest sequences); the mode in the unit page's mode control; English and Hebrew
+- [ ] Tests: every accent named in both systems, the shared signs, the sequences and the rare ones, the mode's tokens, the stage on a toy corpus, the API, the reader, Findings and a public server (pytest); the page in both languages, the mode, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+✔ Every rare accent can be listed and read in place, and a verse's neighbours by chant are one click away, with a number for what that likeness means.
+
+## M182: Phone and touch (D171; proposed P5)
+- [ ] A touch project in the fixture e2e (`web/playwright.config.ts`: the "phone" project is a 390px window with `isMobile: false`, without touch)
+- [ ] The audit first, as series O began: every fixture route on a touch phone in both languages and both themes (`web/scripts/shots.mjs`), and the list of its faults: sideways overflow, targets under 24 × 24px, what only a hover shows (`Term`, the reader's layer notes, the charts' tooltips), pan and zoom by touch in the drawings (the map, the family tree, the neighbourhood, the network), the reader's layer bar, the phone menu and the jump box
+- [ ] The owner chooses from the list before anything is fixed; what is too large for one milestone is proposed as its own
+- [ ] The rules the fixes leave checked on every route by the fixture e2e (no overflow, the target size, nothing by hover only)
+- [ ] Tests: vitest, fixture e2e with axe on both phone projects, smoke on the real build; the changed pages looked at on the real build on a phone in both languages and both themes
+
+✔ On a touch phone every page can be read and every control used: no sideways scroll, no target under 24px, nothing that needs a mouse.
+
+---
+
 ## Series O (chosen 2026-11-11): a round of UI/UX work on the viewer; the order of work is M167 → M177, one milestone at a time
 
 Chosen after an audit of the code and of the screen (30 desktop pages from `bsim fixture-serve`, English and Hebrew, light and dark). In scope: finding a page, the reading flow, fewer controls, one way to filter, tables and terms, look and theme, saving and feedback. Out of scope: phone and touch (phone layouts must not get worse). The owner's own use on a desktop comes first. Every milestone: strings in both catalogs, a page's rules in its own stylesheet (D150), view state in the URL and an old URL still read, no change to the pipeline or the DB; vitest, fixture e2e with axe, smoke on the real build, the changed pages looked at on the real build in both languages and both themes.
