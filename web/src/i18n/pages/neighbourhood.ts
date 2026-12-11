@@ -6,7 +6,7 @@ import { register } from '../en'
 
 export const nbhEn = {
   title: (label: string) => `The neighbourhood of ${label}`,
-  lede: 'The passages this one is most like, and the passages they are most like in turn, joined by what links each pair: shared wording, shared meaning, a shared phrase, a parallel already recorded, a parallel sequence, rare words in common, a citation, an echo between chapters. Click a passage to put it in the middle.',
+  lede: 'The passages this one is most like, and the passages they are most like in turn, joined by what links each pair: shared wording, shared meaning, a shared phrase, a parallel already recorded, a parallel sequence, rare words in common, a citation, a rabbinic passage that cites both, an echo between chapters. Click a passage to put it in the middle.',
   k: 'Hits per passage',
   hops: 'Steps out',
   hopNames: { 1: 'One', 2: 'Two' } as Record<number, string>,
@@ -19,6 +19,7 @@ export const nbhEn = {
     sequence: 'A parallel sequence',
     allusion: 'Rare words in common',
     citation: 'A citation',
+    cocited: 'Cited together by the rabbis',
     borrowing: 'A borrowing between chapters',
     echo: 'An echo between chapters',
     fused: 'Only on the combined list',

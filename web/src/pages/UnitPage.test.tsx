@@ -52,7 +52,7 @@ const similar = (mode: string): SimilarResponse => ({
   k: 10,
   exclude: ['neighbors'],
   hits: [
-    { rank: 1, score: 0.5, lex_score: null, lex_rank: 1, sem_score: null, sem_rank: null, phr_score: null, phr_rank: null, unit: unit(5, 'Test 1:6'), verse: TGT, preview: null, link: { level: 'verse', types: ['quotation'] }, phrase: { score: 20, n_tokens: 4 } },
+    { rank: 1, score: 0.5, lex_score: null, lex_rank: 1, sem_score: null, sem_rank: null, phr_score: null, phr_rank: null, unit: unit(5, 'Test 1:6'), verse: TGT, preview: null, link: { level: 'verse', types: ['quotation'] }, phrase: { score: 20, n_tokens: 4 }, cocited: 2 },
   ],
   phrases: false,
 })
@@ -267,6 +267,10 @@ describe('UnitPage', () => {
     const { container } = renderAt('/unit/v:0')
     const hit = (await screen.findByText('Test 1:6')).closest('li')!
     expect(hit.querySelector('.phrase-tag')?.textContent).toBe('phrase · 4')
+    // the rabbis cite the two together (§16.94): the tag opens the hit's pairs
+    const cited = hit.querySelector('a.phrase-tag')!
+    expect(cited.textContent).toBe('cited together · 2')
+    expect(cited.getAttribute('href')).toBe('/cocited?unit=v%3A5')
     const section = await screen.findByLabelText('Shared phrases')
     expect(section.textContent).toContain('4 lemmas')
     expect(section.querySelectorAll('.w-shared')).toHaveLength(4)

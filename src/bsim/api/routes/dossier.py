@@ -45,6 +45,8 @@ and what it found:
     witnesses                     count = the Samaritan's and the scrolls' variants in the unit's
                                   verses (spelling left out); key = the witness with most (sp
                                   or a scroll's siglum); total = the unit's verses with a witness
+    cocited                       count = pairs one rabbinic passage cites together, a verse
+                                  of them in the unit
     labels                        count = your labelled pairs with this unit (read live)
 
 The rest is deterministic per DB, so it is cached (`serve.dossier_cache`).
@@ -367,6 +369,12 @@ def _entries(u: dict[str, Any], state: ServeState, conn: sqlite3.Connection) -> 
         "laws",
         computed=state.present(conn, "law_pairs"),
         count=queries.law_pairs_touching(conn, span),
+    )
+
+    add(
+        "cocited",
+        computed=state.present(conn, "cocited_pairs"),
+        count=queries.cocited_touching(conn, span),
     )
 
     add(

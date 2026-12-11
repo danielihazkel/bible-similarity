@@ -27,6 +27,12 @@ from bsim.api.queries.citations import (
     citation_books,
     citations_page,
 )
+from bsim.api.queries.cocited import (
+    cocited_between,
+    cocited_pairs_page,
+    cocited_sources,
+    cocited_touching,
+)
 from bsim.api.queries.common import (
     _COUNTS,
     _COUNTS_LOCK,
@@ -400,6 +406,10 @@ __all__ = [
     "citation_books",
     "citations_page",
     "clauses_of",
+    "cocited_between",
+    "cocited_pairs_page",
+    "cocited_sources",
+    "cocited_touching",
     "corpus_lemma_total",
     "count",
     "dating_books",

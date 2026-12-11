@@ -17,6 +17,7 @@ export const nbhHe: typeof nbhEn = {
     sequence: 'רצף מקביל',
     allusion: 'מילים נדירות משותפות',
     citation: 'ציטוט',
+    cocited: 'צוטטו יחד בספרות חז״ל',
     borrowing: 'שאילה בין פרקים',
     echo: 'הד בין פרקים',
     fused: 'רק ברשימה המשולבת',

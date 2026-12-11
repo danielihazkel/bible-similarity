@@ -22,6 +22,7 @@ from bsim.api.routes import (
     brackets,
     ciphers,
     citations,
+    cocited,
     core,
     dialogue,
     domains,
@@ -111,6 +112,7 @@ EXPORTS: dict[str, Callable[..., dict[str, Any]]] = {
     "reception-verses": reception.reception_verses,
     "reception-citations": reception.reception_citations,
     "witness-pluses": witnesses.witnesses_pluses,
+    "cocited-pairs": cocited.cocited_pairs,
 }
 SKIPPED = {
     "verse", "verses", "a_verse", "b_verse", "text_display", "display_tokens", "matrix", "marks",

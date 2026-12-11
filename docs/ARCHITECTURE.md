@@ -175,6 +175,7 @@ bible-similarity/
 │   │   ├── sums.py                 # `bsim sums`: lists against their stated totals; the numbers of parallel verses (§16.75)
 │   │   ├── vocabulary.py           # `bsim vocabulary`: new lemmas per book against Heaps' law, hapax, first uses (§16.76)
 │   │   ├── reception.py            # `bsim reception`: where the Mishnah, the Tosefta and the Talmuds cite each verse (Sefaria's links; §16.77)
+│   │   ├── cocitation.py           # `bsim cocited`: the verses one rabbinic passage cites together, against shuffles, and as a gold that is only reported (§16.94)
 │   │   ├── witnesses.py            # `bsim witnesses`: the Samaritan Pentateuch and the Dead Sea Scrolls against the MT, word by word; the Samaritan chronology (§16.78)
 │   │   ├── borrowing.py            # `bsim borrowing`: which side of a parallel looks later (§16.27)
 │   │   ├── theophoric.py           # `bsim theophoric`: names built on God's name, their spellings by book (§16.90)
@@ -243,7 +244,7 @@ bible-similarity/
 │       ├── align.py                # two verses' words linked through the encoder's token vectors, for Compare (§16.73)
 │       ├── synopsis.py             # parallel sequences chained into synopses: rows, columns, the lead book's order (§16.74)
 │       ├── routes/                 # /api endpoints, one router per feature: core, phrases, parallels,
-│       │                           #   align, synopsis, poetics, corpus, domains, senses, dating (+ theophoric), syntax (+ voices), borrowing, labels, segments, ketiv, citations, echoes, mirrors, meter, roots, refrains, psalms, pentateuch, dialogue, forms, gematria, ciphers, divine, etiologies, brackets, retold, mainline, haftarot, chronology, frameworks, binomials, sums, vocabulary, reception, witnesses, source_find, week, masorah, els, places, patterns, workbench, notebook, notes, precision, reader, neighbourhood, dossier, findings, export (+ _common: dependencies, parameter checks)
+│       │                           #   align, synopsis, poetics, corpus, domains, senses, dating (+ theophoric), syntax (+ voices), borrowing, labels, segments, ketiv, citations, echoes, mirrors, meter, roots, refrains, psalms, pentateuch, dialogue, forms, gematria, ciphers, divine, etiologies, brackets, retold, mainline, haftarot, chronology, frameworks, binomials, sums, vocabulary, reception, cocited, witnesses, source_find, week, masorah, els, places, patterns, workbench, notebook, notes, precision, reader, neighbourhood, dossier, findings, export (+ _common: dependencies, parameter checks)
 │       ├── models/                 # pydantic response models, one module per route module + common
 │       ├── patterns.py             # pattern search: the query language, the word table, matching (§16.46)
 │       ├── workbench.py            # the workbench: sets of verses, contrast by G², a pattern checked against shuffles (§16.64)
@@ -269,7 +270,7 @@ bible-similarity/
 │       ├── i18n/                   # interface strings: en.ts (the core; page groups register themselves), he.ts (same shape), pages/ per page group, imported by the modules that read it
 │       ├── context/                # te'amim / niqqud / consonants, interface-language and theme (auto / light / dark) preferences
 │       ├── components/             # HebrewText, controls, hit card, unit picker, paged list + pager, jump box (Ctrl+K), layout + footer, the toaster (what a save did, M177), the Display menu (text display, language, theme, copy link), the pin star, the copy buttons (`CopyButton.tsx`), a page's section strip (`SectionStrip.tsx`), the unit page's panel registry (UnitPanels)
-│       ├── pages/                  # the start page with the books, findings, book, unit, compare, search, discoveries, phrases, sequences, synopses, changes (+ rewrites), poetry, wordplay, names, domains, structure, acrostics, roots, refrains, forms, gematria, ciphers, names of God, masorah, equal values, letters at equal skips, places (the map), place lists, the geographic arc, places named together, query, workbench, notebook, psalms, reader, map, network, style, shifts, language, pentateuch, lemma, eval, sums, vocabulary, reception, other witnesses, source finder, glossary, tours, week, about, the index of every page (`/pages`)
+│       ├── pages/                  # the start page with the books, findings, book, unit, compare, search, discoveries, phrases, sequences, synopses, changes (+ rewrites), poetry, wordplay, names, domains, structure, acrostics, roots, refrains, forms, gematria, ciphers, names of God, masorah, equal values, letters at equal skips, places (the map), place lists, the geographic arc, places named together, query, workbench, notebook, psalms, reader, map, network, style, shifts, language, pentateuch, lemma, eval, sums, vocabulary, reception, verses cited together, other witnesses, source finder, glossary, tours, week, about, the index of every page (`/pages`)
 │       └── styles/                 # global.css (tokens: colours, the scales, the chart palettes; base, layout, what pages share); pages/<Page>.css and components/<Component>.css, each imported by its module (D150); scales.test.ts holds every stylesheet to the scales (M176)
 ├── video/                          # two short films about the project: scripts, voice, score, subtitles,
 │                                   #   a line-art page rendered in Edge (video/README.md; renders in video/out/, gitignored)
@@ -370,6 +371,7 @@ bible-similarity/
 | 11e¹⁶'''''''''' | `bsim sums` | verses, words, `chronology.numbers`, sequences, ETCBC and Sefaria links | `artifacts/sums/{lists,items,parallels}.parquet` + `sums.meta.json` (§16.75) |
 | 11e¹⁶ʹ | `bsim vocabulary` | verses, words, `dating.early` / `late` | `artifacts/vocabulary/{books,lemmas}.parquet` + `vocabulary.meta.json` (§16.76) |
 | 11e¹⁶ʺ | `bsim reception` | verses, `raw/sefaria/links/*.csv` | `artifacts/reception/{citations,verses,chapters,books}.parquet` + `reception.meta.json` (§16.77) |
+| 11e¹⁶ʺ′ | `bsim cocited` | verses, `raw/sefaria/links/*.csv`, links, splits, the final verse lists (`bsim fuse`) | `artifacts/cocited/{pairs,passages}.parquet` + `cocited.meta.json` (§16.94) |
 | 11e¹⁶‴ | `bsim witnesses` | words, verses, sequences, chronology, `raw/samaritan/*.tf`, `raw/scrolls/*.tf` | `artifacts/witnesses/{verses,changes,books,scrolls,chronology}.parquet` + `witnesses.meta.json` (§16.78) |
 | 11e¹⁷ | `bsim masorah` | verses (display tokens), words, ketiv pairs | `artifacts/masorah/{middles,totals,books}.parquet` + `masorah.meta.json` (§16.55) |
 | 11e¹⁶' | `bsim els` | ketiv pairs, words, verses (the written letters, as `bsim masorah`; GPU) | `artifacts/els/{terms,draws}.parquet` + `els.meta.json` (§16.62) |

@@ -176,6 +176,9 @@ const PAGES = [
   '/laws',
   '/laws?pair=1',
   '/laws?view=laws&code=covenant',
+  '/cocited',
+  '/cocited?least=2&fused=out',
+  '/cocited?unit=v%3A0&known=1',
   '/neighbourhood/c%3A0%3A1?hops=1&off=fused',
   '/pages',
   '/pages?q=gematria',
@@ -1210,6 +1213,37 @@ test('the law codes: the known pairs, a pair side by side, the laws by code', as
   await expect(page.locator('.lw-law')).toContainText('Apodictic')
 })
 
+test('verses cited together: the claim, the known pairs, a lead with its sources, and the way in from a hit', async ({ page }) => {
+  await page.goto('/cocited')
+  await expect(page.locator('#cc-claim + p .dv-verdict')).toHaveText('Borne out')
+  await expect(page.getByText('1 of 2 found.')).toBeVisible()
+  await expect(page.locator('.cc-known li')).toHaveCount(2)
+  await expect(page.getByRole('rowheader', { name: 'Fused' })).toBeVisible()
+  await expect(page.locator('.cc-pair')).toHaveCount(3)
+  await expect(page.locator('.cc-pair').first()).toContainText('named in advance (Mishnah Yoma 8:9)')
+  // the leads: cited together twice, in neither verse's list
+  await page.getByRole('radio', { name: 'Twice or more' }).click()
+  await page.getByRole('radio', { name: 'No', exact: true }).click()
+  await expect(page).toHaveURL(/\/cocited\?least=2&fused=out$/)
+  await expect(page.locator('.cc-pair')).toHaveCount(1)
+  await expect(page.locator('.cc-pair .cc-lead')).toHaveText('not on the combined list')
+  await expect(page.locator('.cc-pair .cc-sources a')).toHaveText(['בבלי ברכות ב ע״א', 'ירושלמי ברכות א:א'])
+  await expect(page.locator('.cc-pair .cc-sources a').first()).toHaveAttribute('href', 'https://www.sefaria.org/Berakhot.2a.1?lang=he')
+  await page.reload()
+  await expect(page.locator('.cc-pair')).toHaveCount(1)
+  // a hit of a verse's list that the rabbis cite with it leads to their pair
+  await page.goto('/unit/v%3A0')
+  await page.locator('a.phrase-tag', { hasText: 'cited together · 2' }).click()
+  await expect(page).toHaveURL(/\/cocited\?unit=v%3A3$/)
+  await expect(page.locator('.unit-filter')).toBeVisible()
+  await expect(page.locator('.cc-pair')).toHaveCount(1)
+  // and the passage's findings name it among the parallels
+  await page.goto('/unit/v%3A5?found=all')
+  await page.getByRole('link', { name: /2 pairs of verses the rabbis cite together/ }).click()
+  await expect(page).toHaveURL(/\/cocited\?unit=v%3A5$/)
+  await expect(page.locator('.cc-pair')).toHaveCount(2)
+})
+
 test('a selection is in the URL: a reload keeps it, Back undoes it', async ({ page }) => {
   await page.goto('/map')
   const first = page.locator('.cluster-legend button').first()
@@ -1286,7 +1320,7 @@ test.describe('the offline app', () => {
 test.describe('the audit’s faults (M167)', () => {
   test('no table is left to the browser’s defaults', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
-    for (const path of ['/laws', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
+    for (const path of ['/laws', '/cocited', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
       await loads(page, path)
       await expect(page.locator('main table').first()).toBeVisible()
       const bare = await page.evaluate(() =>
@@ -2005,7 +2039,7 @@ test.describe('one way to filter (M174)', () => {
     '/brackets', '/ciphers', '/citations', '/network?view=directions', '/divisions', '/gematria-links', '/gematria?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA',
     '/ketiv', '/laws', '/laws?view=laws', '/mainline', '/place-links', '/places?p=1', '/prophetic', '/retold', '/shifts?q=all',
     '/structure?view=small', '/structure?view=small&list=verses', '/sums',
-    '/phrases?view=spread&all=1', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
+    '/phrases?view=spread&all=1', '/cocited', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
   ]
   for (const path of LISTS) {
     test(`the list of ${path} can be exported, its page and all of it`, async ({ page, request }) => {

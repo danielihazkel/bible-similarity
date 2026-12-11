@@ -31,6 +31,8 @@ describe('the dossier', () => {
     const verse = unit('v:0', 'verse')
     const chapter = unit('c:0:3', 'chapter')
     expect(entryFamily(entry({ kind: 'phrases', count: 1 }), verse)).toEqual({ group: 'parallels' })
+    expect(entryLink(entry({ kind: 'cocited', count: 2 }), verse)).toBe('/cocited?unit=v%3A0')
+    expect(entryFamily(entry({ kind: 'cocited', count: 2 }), verse)).toEqual({ group: 'parallels' })
     expect(entryFamily(entry({ kind: 'ketiv', count: 1 }), verse)).toEqual({ group: 'patterns', section: 'wordsNames' })
     expect(entryFamily(entry({ kind: 'reception', count: 1 }), verse)).toEqual({ group: 'patterns', section: 'narrative' })
     expect(entryFamily(entry({ kind: 'people', count: 1, key: '17' }), verse)).toEqual({ group: 'overview' })

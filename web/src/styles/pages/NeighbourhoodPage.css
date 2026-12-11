@@ -90,6 +90,7 @@
 .nbh-edge.nbh-sequence { stroke: var(--nbh-text); stroke-opacity: 1; }
 .nbh-edge.nbh-allusion { stroke: var(--nbh-text); stroke-dasharray: 2 4; }
 .nbh-edge.nbh-citation { stroke: var(--nbh-text); stroke-dasharray: 8 4; stroke-opacity: 1; }
+.nbh-edge.nbh-cocited { stroke: var(--nbh-text); stroke-dasharray: 10 3 2 3; }
 .nbh-edge.nbh-borrowing { stroke: var(--nbh-chapters); stroke-opacity: 1; }
 .nbh-edge.nbh-echo { stroke: var(--nbh-chapters); stroke-dasharray: 8 4; }
 .nbh-edge.nbh-fused { stroke: var(--nbh-fused); stroke-opacity: 0.45; }
@@ -100,6 +101,7 @@
 .nbh-swatch.nbh-sequence { border-top-color: var(--nbh-text); }
 .nbh-swatch.nbh-allusion { border-top: 3px dotted var(--nbh-text); }
 .nbh-swatch.nbh-citation { border-top: 3px dashed var(--nbh-text); }
+.nbh-swatch.nbh-cocited { border-top: 3px double var(--nbh-text); }
 .nbh-swatch.nbh-borrowing { border-top-color: var(--nbh-chapters); }
 .nbh-swatch.nbh-echo { border-top: 3px dashed var(--nbh-chapters); }
 .nbh-swatch.nbh-fused { border-top-color: var(--nbh-fused); opacity: 0.6; }

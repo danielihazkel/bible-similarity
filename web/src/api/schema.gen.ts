@@ -2824,6 +2824,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cocited": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cocited
+         * @description The claim and its shuffles, the pairs named in advance, the gold's scores.
+         */
+        get: operations["cocited_api_cocited_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cocited/pairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cocited Pairs
+         * @description A page of pairs, the most cited first, each with both verses and its passages; `fused`:
+         *     in a fused list of the two verses or in neither, `least`: passages citing both, `between`:
+         *     of two books, `unit`: a verse of the pair inside it.
+         */
+        get: operations["cocited_pairs_api_cocited_pairs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/witnesses": {
         parameters: {
             query?: never;
@@ -4834,6 +4876,183 @@ export interface components {
             /** Text */
             text: string;
         };
+        /**
+         * CocitedKnown
+         * @description A pair named in advance (`cocited.known`).
+         */
+        CocitedKnown: {
+            /** Where */
+            where: string;
+            /** Where He */
+            where_he: string;
+            /** A Vid */
+            a_vid: number;
+            /** B Vid */
+            b_vid: number;
+            /** A Ref */
+            a_ref: string;
+            /** A Ref He */
+            a_ref_he: string;
+            /** B Ref */
+            b_ref: string;
+            /** B Ref He */
+            b_ref_he: string;
+            /** Found */
+            found: boolean;
+            /** Pair Id */
+            pair_id: number | null;
+            /** Passages */
+            passages: number;
+            /** Long Only */
+            long_only: boolean;
+        };
+        /**
+         * CocitedPair
+         * @description Two verses one rabbinic passage cites together.
+         */
+        CocitedPair: {
+            /** Pair Id */
+            pair_id: number;
+            /** A Ref */
+            a_ref: string;
+            /** A Ref He */
+            a_ref_he: string;
+            /** B Ref */
+            b_ref: string;
+            /** B Ref He */
+            b_ref_he: string;
+            /** Passages */
+            passages: number;
+            /** Corpora */
+            corpora: number;
+            /** By Corpus */
+            by_corpus: {
+                [key: string]: number;
+            };
+            /** Fused Rank */
+            fused_rank: number | null;
+            /** Sefaria */
+            sefaria: boolean;
+            /** Known */
+            known: string | null;
+            /** Known He */
+            known_he: string | null;
+            /** Same Book */
+            same_book: boolean;
+            a_verse: components["schemas"]["Verse"];
+            b_verse: components["schemas"]["Verse"];
+            /** Sources */
+            sources: components["schemas"]["CocitedSource"][];
+        };
+        /** CocitedPairs */
+        CocitedPairs: {
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+            /** Items */
+            items: components["schemas"]["CocitedPair"][];
+            /** Corpus */
+            corpus: ("mishnah" | "tosefta" | "bavli" | "yerushalmi" | "midrash") | null;
+            /** Fused */
+            fused: ("in" | "out") | null;
+            /** Least */
+            least: number;
+            /** Known */
+            known: boolean;
+            /** Between */
+            between: boolean;
+            /** Book */
+            book: number | null;
+            /** Unit */
+            unit: string | null;
+        };
+        /** CocitedResponse */
+        CocitedResponse: {
+            /** Citations */
+            citations: number;
+            /** Passages */
+            passages: number;
+            /** Passages Used */
+            passages_used: number;
+            /** Passages Long */
+            passages_long: number;
+            /** Pairs */
+            pairs: number;
+            /** Pairs Repeated */
+            pairs_repeated: number;
+            /** Pairs Between Books */
+            pairs_between_books: number;
+            /** Pairs Sefaria */
+            pairs_sefaria: number;
+            /** By Corpus */
+            by_corpus: {
+                [key: string]: number;
+            };
+            /** In Fused */
+            in_fused: number;
+            /** Share */
+            share: number;
+            /** Null */
+            null: {
+                [key: string]: number;
+            };
+            /** Null Max */
+            null_max: {
+                [key: string]: number;
+            };
+            /** P */
+            p: {
+                [key: string]: number;
+            };
+            /** Holds */
+            holds: boolean;
+            /** Book Holds */
+            book_holds: boolean;
+            /** Leads */
+            leads: number;
+            /** Known */
+            known: components["schemas"]["CocitedKnown"][];
+            /** Known Found */
+            known_found: number;
+            /** Known Holds */
+            known_holds: boolean;
+            /** Gold */
+            gold: {
+                [key: string]: unknown;
+            } | null;
+            /** Max Verses */
+            max_verses: number;
+            /** Top K */
+            top_k: number;
+            /** Shuffles */
+            shuffles: number;
+            /** Alpha */
+            alpha: number;
+            /** Lead Min Passages */
+            lead_min_passages: number;
+            /** Window */
+            window: number;
+        };
+        /**
+         * CocitedSource
+         * @description A passage that cites both verses.
+         */
+        CocitedSource: {
+            /**
+             * Corpus
+             * @enum {string}
+             */
+            corpus: "mishnah" | "tosefta" | "bavli" | "yerushalmi" | "midrash";
+            /** Cite */
+            cite: string;
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
         /** CollectionIn */
         CollectionIn: {
             /** Name */
@@ -5596,7 +5815,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "phrases" | "sequences" | "changes" | "borrowing" | "wordplay" | "alliteration" | "rhymes" | "typescenes" | "discoveries" | "seams" | "names" | "acrostic" | "dating" | "structure" | "speech" | "voices" | "network" | "divisions" | "ketiv" | "citations" | "allusions" | "mirrors" | "echoes" | "meter" | "roots" | "refrains" | "psalms" | "pentateuch" | "dialogue" | "forms" | "places" | "people" | "ciphers" | "divine" | "gematria" | "reception" | "witnesses" | "laws" | "labels";
+            kind: "phrases" | "sequences" | "changes" | "borrowing" | "wordplay" | "alliteration" | "rhymes" | "typescenes" | "discoveries" | "seams" | "names" | "acrostic" | "dating" | "structure" | "speech" | "voices" | "network" | "divisions" | "ketiv" | "citations" | "allusions" | "mirrors" | "echoes" | "meter" | "roots" | "refrains" | "psalms" | "pentateuch" | "dialogue" | "forms" | "places" | "people" | "ciphers" | "divine" | "gematria" | "reception" | "witnesses" | "laws" | "cocited" | "labels";
             /**
              * Scope
              * @enum {string}
@@ -6136,7 +6355,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "witnesses_parallel" | "witnesses_known";
+            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "cocited" | "cocited_known" | "witnesses_parallel" | "witnesses_known";
             /**
              * Verdict
              * @enum {string}
@@ -6784,6 +7003,8 @@ export interface components {
             preview: string | null;
             link: components["schemas"]["GoldLink"] | null;
             phrase: components["schemas"]["PhraseInfo"] | null;
+            /** Cocited */
+            cocited: number | null;
         };
         /**
          * Identity
@@ -16494,6 +16715,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReceptionCitationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cocited_api_cocited_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CocitedResponse"];
+                };
+            };
+        };
+    };
+    cocited_pairs_api_cocited_pairs_get: {
+        parameters: {
+            query?: {
+                corpus?: ("mishnah" | "tosefta" | "bavli" | "yerushalmi" | "midrash") | null;
+                fused?: ("in" | "out") | null;
+                least?: number;
+                known?: boolean;
+                between?: boolean;
+                unit?: string | null;
+                limit?: number;
+                offset?: number;
+                book?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CocitedPairs"];
                 };
             };
             /** @description Validation Error */

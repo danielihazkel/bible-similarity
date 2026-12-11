@@ -619,6 +619,22 @@ export type ProphForm = 'messenger' | 'woe' | 'nations' | 'lawsuit' | 'call'
 export type LawsResponse = S['LawsResponse']
 export type LawList = S['LawList']
 export type Law = S['Law']
+export type CocitedCorpus = S['CocitedSource']['corpus']
+export type CocitedSource = S['CocitedSource']
+export type CocitedPair = S['CocitedPair']
+export type CocitedPairs = S['CocitedPairs']
+export type CocitedKnown = S['CocitedKnown']
+/** A list's scores on a gold: `recall@k`, `mrr@10`, `ndcg@10`, `queries` */
+export type GoldScores = Record<string, number>
+/** `/cocited`'s gold block: the final lists on the dev gold at each least number of passages */
+export type CocitedGold = {
+  split: string
+  systems: Record<string, string>
+  sefaria: Record<string, GoldScores>
+  sefaria_pairs: number
+  at: Record<string, { pairs: number; queries: number; also_sefaria: number | null; results: Record<string, GoldScores> }>
+}
+export type CocitedResponse = Omit<S['CocitedResponse'], 'gold'> & { gold: CocitedGold | null }
 export type LawPairs = S['LawPairs']
 export type LawPair = S['LawPair']
 export type LawSynopsis = S['LawSynopsis']
@@ -906,6 +922,8 @@ export type FindingKey =
   | 'mainline'
   | 'prophetic'
   | 'laws'
+  | 'cocited'
+  | 'cocited_known'
   | 'borrowing'
   | 'citations'
   | 'voices'

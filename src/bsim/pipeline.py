@@ -468,6 +468,12 @@ def stage_reception(cfg: dict[str, Any], log: Log) -> None:
     run_reception(cfg, log=log)
 
 
+def stage_cocited(cfg: dict[str, Any], log: Log) -> None:
+    from bsim.analysis.cocitation import run_cocited
+
+    run_cocited(cfg, log=log)
+
+
 def stage_witnesses(cfg: dict[str, Any], log: Log) -> None:
     from bsim.analysis.witnesses import run_witnesses
 
@@ -571,6 +577,7 @@ STAGES: dict[str, str] = {
     "sums": "stage_sums",
     "vocabulary": "stage_vocabulary",
     "reception": "stage_reception",
+    "cocited": "stage_cocited",
     "witnesses": "stage_witnesses",
     "masorah": "stage_masorah",
     "els": "stage_els",
@@ -658,6 +665,7 @@ DEPS: dict[str, tuple[str, ...]] = {
     "sums": (*_CORPUS, "build-links", "build-golds", "sequences"),
     "vocabulary": (*_CORPUS,),
     "reception": ("download", *_CORPUS),
+    "cocited": ("download", *_CORPUS, "build-links", *_TOPK),
     "witnesses": ("download", *_CORPUS, "sequences", "chronology"),
     "masorah": (*_CORPUS, "ketiv"),
     "els": (*_CORPUS, "ketiv"),
@@ -691,6 +699,7 @@ RAW: dict[str, tuple[str, ...]] = {
     "theophoric": ("lexicon/HebrewStrong.xml",),
     "haftarot": ("leyning/*",),
     "reception": ("sefaria/links/*",),
+    "cocited": ("sefaria/links/*",),
     "witnesses": ("samaritan/*", "scrolls/*"),
 }
 

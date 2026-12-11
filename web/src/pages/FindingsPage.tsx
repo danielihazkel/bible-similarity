@@ -74,6 +74,8 @@ const PAGES: Record<FindingKey, { to: string; nav: NavKey }> = {
   reception_law: { to: '/reception', nav: 'reception' },
   reception_bavli: { to: '/reception', nav: 'reception' },
   reception_known: { to: '/reception', nav: 'reception' },
+  cocited: { to: '/cocited', nav: 'cocited' },
+  cocited_known: { to: '/cocited?known=1', nav: 'cocited' },
   witnesses_parallel: { to: '/witnesses', nav: 'witnesses' },
   witnesses_known: { to: '/witnesses', nav: 'witnesses' },
   ciphers_known: { to: '/ciphers?known=1', nav: 'ciphers' },

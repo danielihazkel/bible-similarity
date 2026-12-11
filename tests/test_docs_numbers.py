@@ -206,6 +206,30 @@ CHECKS = [
         str,
     ),
     (
+        r"passages that cite two to six verses give ([\d,]+) pairs",
+        "cocited/cocited.meta.json",
+        ("pairs",),
+        lambda x: f"{x:,}",
+    ),
+    (
+        r"In ([\d.]+) % of the pairs one verse has the other in its fused top 50",
+        "cocited/cocited.meta.json",
+        ("share",),
+        lambda x: f"{100 * x:.2f}",
+    ),
+    (
+        r"([\d,]+) pairs cited together twice or more are not on it either",
+        "cocited/cocited.meta.json",
+        ("leads",),
+        lambda x: f"{x:,}",
+    ),
+    (
+        r"twice or more [\d.]+ / [\d.]+ / ([\d.]+) \(276 pairs",
+        "cocited/cocited.meta.json",
+        ("gold", "at", "2", "results", "fused", "ndcg@10"),
+        f3,
+    ),
+    (
         r"\| `self` \| fused \| [^|]+ \| ([+−\-][\d.]+) \[",
         "eval/supervision_experiments.json",
         ("results", "self", "gains", "openbible", "fused", "mean"),

@@ -1230,6 +1230,23 @@ SOURCES: tuple[Source, ...] = (
         ),  # fmt: skip
     ),
     Source(
+        "cocited",
+        "cocited",
+        (
+            Table("cocited_pairs", "pairs"),
+            Table("cocited_passages", "passages"),
+        ),
+        "cocited.meta.json",
+        keys(
+            "cocited",
+            "citations", "passages", "passages_used", "passages_long", "pairs", "pairs_repeated",
+            "pairs_between_books", "pairs_sefaria", "by_corpus", "in_fused", "share", "null",
+            "null_max", "p", "holds", "book_holds", "leads", "known", "known_found",
+            "known_holds", "gold", "max_verses", "top_k", "shuffles", "alpha",
+            "lead_min_passages", "window",
+        ),  # fmt: skip
+    ),
+    Source(
         "witnesses",
         "witnesses",
         (

@@ -388,6 +388,15 @@ export const findEn = {
       title: 'The citations the tradition knows are there',
       text: (v: V) => `${numEn(n(v, 'found'))} of ${numEn(n(v, 'of'))} known citations found, among them the Shema’s “when you lie down and when you rise” in Mishnah Berakhot 1:3.`,
     },
+    cocited: {
+      title: 'The rabbis cite together what is alike',
+      text: (v: V) =>
+        `Of the ${numEn(n(v, 'pairs'))} pairs of verses that one passage of the Mishnah, the Tosefta, a Talmud or a midrash cites, ${pct(n(v, 'share'))} have one verse among the other’s ${numEn(n(v, 'top_k'))} most alike on the combined list. With the verses dealt again over the same citations it is ${(n(v, 'null') * 100).toFixed(1)}%, and ${(n(v, 'book') * 100).toFixed(1)}% when they are dealt inside each book (p ${fp(n(v, 'p'))}, ${numEn(n(v, 'shuffles'))} shuffles).`,
+    },
+    cocited_known: {
+      title: 'The pairs the tradition reads together are there',
+      text: (v: V) => `${numEn(n(v, 'found'))} of ${numEn(n(v, 'of'))} pairs named in advance found, among them the two “takings” of Kiddushin 2a and the Passover and the daily offering “in its time” of Pesachim 66a.`,
+    },
     frameworks_cycle: {
       title: 'The judges’ cycle breaks down through the book',
       text: (v: V) =>

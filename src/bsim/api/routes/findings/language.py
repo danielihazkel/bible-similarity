@@ -234,6 +234,28 @@ def _reception(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding 
     return build
 
 
+def _cocited(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
+    """Verses cited together: the pairs in a fused list of either verse against the verses
+    shuffled over the citations; the pairs named in advance found."""
+
+    def build(meta: Meta, conn: sqlite3.Connection, alpha: float) -> Finding | None:
+        c = meta.get("cocited") or {}
+        if not c.get("pairs"):
+            return None
+        if key == "cocited":
+            values = {"share": c.get("share"), "null": (c.get("null") or {}).get("canon"),
+                      "book": (c.get("null") or {}).get("book"),
+                      "p": (c.get("p") or {}).get("canon"), "pairs": c.get("pairs"),
+                      "top_k": c.get("top_k"), "shuffles": c.get("shuffles")}  # fmt: skip
+            holds = bool(c.get("holds"))
+        else:
+            values = {"found": c.get("known_found"), "of": len(c.get("known") or [])}
+            holds = bool(c.get("known_holds"))
+        return Finding(key=key, verdict="holds" if holds else "fails", values=values)
+
+    return build
+
+
 def _witnesses(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
     """Other witnesses: the Samaritan's pluses in the Torah's parallel verses (against the
     parallel label shifted round each book); the known readings and the Samaritan Flood."""

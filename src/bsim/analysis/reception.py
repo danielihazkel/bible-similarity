@@ -126,6 +126,7 @@ MIDRASH_HE = {
     "Sifrei Devarim": ("ספרי דברים", 1), "Shir HaShirim Rabbah": ("שיר השירים רבה", 2),
     "Ruth Rabbah": ("רות רבה", 2), "Esther Rabbah": ("אסתר רבה", 2),
     "Kohelet Rabbah": ("קהלת רבה", 2), "Eichah Rabbah": ("איכה רבה", 2),
+    "Eikhah Rabbah": ("איכה רבה", 2),  # Sefaria's title
     "Pirkei DeRabbi Eliezer": ("פרקי דרבי אליעזר", 1),
 }  # fmt: skip
 

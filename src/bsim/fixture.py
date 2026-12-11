@@ -2767,6 +2767,62 @@ def write_laws(cfg):
     (out / "laws.meta.json").write_text(json.dumps(meta), "utf-8")
 
 
+def write_cocited(cfg):
+    """A `bsim cocited` run (§16.94), made up: v0 / v3 cited together by a Mishnah and a Bavli
+    passage (a known pair, in v0's fused list), v1 / v5 by one midrash, v2 / v5 by two passages
+    and in no fused list (a lead)."""
+    out = resolve_path(cfg, "artifacts") / "cocited"
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [(1, 0, 3, 0, 0, 1, 0, 2, 2, 1, 0, 1, 0, 0, 2, 0, "Mishnah Yoma 8:9"),
+         (2, 2, 5, 0, 1, 0, 0, 2, 2, 0, 0, 1, 1, 0, None, 0, None),
+         (3, 1, 5, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, None, 0, None)],
+        columns=["pair_id", "a", "b", "a_book", "b_book", "same_book", "same_chapter", "passages",
+                 "corpora", "mishnah", "tosefta", "bavli", "yerushalmi", "midrash", "fused_rank",
+                 "sefaria", "known"],
+    ).astype({"fused_rank": "Int64"}).to_parquet(out / "pairs.parquet", index=False)  # fmt: skip
+    site = "https://www.sefaria.org/"
+    pd.DataFrame(
+        [(1, "mishnah", "Mishnah Yoma 8:9", "משנה יומא ח:ט", f"{site}Mishnah_Yoma.8.9?lang=he"),
+         (1, "bavli", "Yoma 85b:3", "בבלי יומא פה ע״ב", f"{site}Yoma.85b.3?lang=he"),
+         (2, "bavli", "Berakhot 2a:1", "בבלי ברכות ב ע״א", f"{site}Berakhot.2a.1?lang=he"),
+         (2, "yerushalmi", "Jerusalem Talmud Berakhot 1:1:2", "ירושלמי ברכות א:א",
+          f"{site}Jerusalem_Talmud_Berakhot.1.1.2?lang=he"),
+         (3, "midrash", "Bereshit Rabbah 61:4", "בראשית רבה סא:ד",
+          f"{site}Bereshit_Rabbah.61.4?lang=he")],
+        columns=["pair_id", "corpus", "cite", "cite_he", "url"],
+    ).to_parquet(out / "passages.parquet", index=False)  # fmt: skip
+    row = {"recall@1": 0.1, "recall@5": 0.2, "recall@10": 0.3, "recall@50": 0.5, "mrr@10": 0.15,
+           "ndcg@10": 0.18, "queries": 2}  # fmt: skip
+    modes = ("lexical", "semantic", "fused")
+    meta = {
+        "citations": 9, "passages": 6, "passages_used": 5, "passages_long": 1, "pairs": 3,
+        "pairs_repeated": 2, "pairs_between_books": 2, "pairs_sefaria": 0,
+        "by_corpus": {"mishnah": 1, "tosefta": 0, "bavli": 2, "yerushalmi": 1, "midrash": 1},
+        "in_fused": 1, "share": 0.3333, "null": {"canon": 0.05, "book": 0.1},
+        "null_max": {"canon": 0.2, "book": 0.3}, "p": {"canon": 0.01, "book": 0.02},
+        "holds": True, "book_holds": True, "leads": 1,
+        "known": [
+            {"a": "Genesis 1:1", "b": "Genesis 2:1", "where": "Mishnah Yoma 8:9", "a_vid": 0,
+             "b_vid": 3, "found": True, "pair_id": 1, "passages": 2, "long_only": False},
+            {"a": "Genesis 1:2", "b": "Genesis 2:2", "where": "Kiddushin 2a", "a_vid": 1,
+             "b_vid": 4, "found": False, "pair_id": None, "passages": 0, "long_only": True},
+        ],
+        "known_found": 1, "known_holds": False,
+        "gold": {
+            "split": "dev", "systems": {"lexical": "lx", "semantic": "sm", "fused": "fused"},
+            "sefaria": {m: {**row, "ndcg@10": 0.4} for m in modes}, "sefaria_pairs": 4,
+            "at": {"1": {"pairs": 4, "queries": 3, "also_sefaria": 0.25,
+                         "results": {m: row for m in modes}},
+                   "2": {"pairs": 2, "queries": 2, "also_sefaria": 0.5,
+                         "results": {m: {**row, "ndcg@10": 0.3} for m in modes}}},
+        },
+        "max_verses": 6, "top_k": 50, "shuffles": 200, "alpha": 0.05, "lead_min_passages": 2,
+        "window": 2,
+    }  # fmt: skip
+    (out / "cocited.meta.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+
+
 def write_prophetic(cfg):
     """A `bsim prophetic` run (§16.92), made up: a woe saying at v1 (named in advance), a
     messenger formula at v2, a nations oracle over v0-v2; the reader's marks on v1 and v2."""
@@ -2918,6 +2974,7 @@ def build_fixture_db(tmp_path, semantic="sm"):
     write_mainline(cfg)
     write_prophetic(cfg)
     write_laws(cfg)
+    write_cocited(cfg)
     return cfg, run_build_db(cfg, log=lambda _: None)
 
 

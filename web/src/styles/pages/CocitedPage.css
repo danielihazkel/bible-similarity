@@ -1,0 +1,17 @@
+/* CocitedPage.tsx's own rules (D150): loaded with its chunk. */
+
+/* ---------- Verses cited together (§16.94) ---------- */
+
+.cc-known { list-style: none; padding: 0; margin: var(--space-2) 0; }
+.cc-known li { margin: var(--space-1) 0; }
+
+.cc-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4) var(--space-8); }
+.cc-sides p { margin: var(--space-1) 0; }
+
+.cc-sources { margin: var(--space-2) 0 0; }
+
+/* a pair the combined list does not hold: a lead */
+.cc-lead { color: var(--accent); font-weight: 600; }
+
+/* links inside a line of text are underlined (axe: link-in-text-block) */
+.cocited-page p a, .cc-known a { text-decoration: underline; text-underline-offset: 2px; }

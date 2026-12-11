@@ -157,6 +157,9 @@ INDEXES = (
     "CREATE INDEX sums_parallels_by_book ON sums_parallels (a_book, b_book)",
     "CREATE UNIQUE INDEX vocabulary_lemmas_by_lemma ON vocabulary_lemmas (lemma)",
     "CREATE INDEX reception_citations_by_verse ON reception_citations (verse_id, corpus)",
+    "CREATE UNIQUE INDEX cocited_pairs_by_verses ON cocited_pairs (a, b)",
+    "CREATE INDEX cocited_pairs_by_b ON cocited_pairs (b)",
+    "CREATE INDEX cocited_passages_by_pair ON cocited_passages (pair_id)",
     "CREATE INDEX witnesses_verses_by_verse ON witnesses_verses (verse_id)",
     "CREATE INDEX witnesses_verses_by_plus ON witnesses_verses (plus)",
     "CREATE INDEX witnesses_changes_by_verse ON witnesses_changes (verse_id, witness)",
@@ -231,6 +234,7 @@ def similar(
         "SELECT m.rank, m.tgt_id, m.score, m.lex_score, m.lex_rank, m.sem_score, m.sem_rank,"
         " m.phr_score, m.phr_rank,"
         " m.link_level, m.link_type, p.score AS phrase_score, p.n_tokens AS phrase_tokens,"
+        " c.passages AS cocited,"
         " t.label_en, t.label_he, t.book_id, t.start_verse_id, t.end_verse_id"
         " FROM matches m"
         " JOIN units s ON s.unit_id = m.src_id"
@@ -238,6 +242,9 @@ def similar(
         " LEFT JOIN phrases p ON m.unit_type = 'verse'"
         " AND p.a = min(s.start_verse_id, t.start_verse_id)"
         " AND p.b = max(s.start_verse_id, t.start_verse_id)"
+        " LEFT JOIN cocited_pairs c ON m.unit_type = 'verse'"
+        " AND c.a = min(s.start_verse_id, t.start_verse_id)"
+        " AND c.b = max(s.start_verse_id, t.start_verse_id)"
         f"{joins}"
         " WHERE m.unit_type = ? AND m.mode = ? AND m.src_id = ?"
         + "".join(f" AND {w}" for w in where)

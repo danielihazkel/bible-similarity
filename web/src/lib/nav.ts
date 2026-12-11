@@ -48,6 +48,7 @@ export const NAV: NavEntry[] = [
       { to: '/borrowing', key: 'borrowing' },
       { to: '/typescenes', key: 'typescenes' },
       { to: '/citations', key: 'citations' },
+      { to: '/cocited', key: 'cocited' },
       { to: '/source', key: 'sourceFind' },
     ],
   },

@@ -15,7 +15,8 @@ pairs as positives, split by the same rule, so only pairs between two train book
 `llm` (D140, §16.84) is Claude's answers on train-book queue pairs (`bsim llm-triage`, `bsim
 llm-train`), from runs whose calibration held: `real` with `p_real` at least
 `llm_train.min_p` as positives, `not` with `p_real` at most `llm_train.max_p_not` as hard
-negatives, split by the same rule. `llm_pool` (§16.83) is dev judgement and is refused.
+negatives, split by the same rule. `llm_pool` (§16.83) is dev judgement and is refused, and so
+is `cocited` (§16.94), a gold that is only reported.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ EXTRA_SOURCES = {
 LABELS = "labels"  # your labels (paths.labels), not a file under data_processed
 LLM = "llm"  # Claude's answers on train-book queue pairs (`bsim llm-train`, §16.84)
 DEV_ONLY = ("llm_pool",)  # Claude's judgements of dev pairs (`bsim llm-pool`): never trained on
+REPORT_ONLY = ("cocited",)  # verses the rabbis cite together (§16.94): a gold to report only
 SEFARIA = "sefaria"
 
 
@@ -143,6 +145,8 @@ def extra_links(cfg: dict[str, Any], source: str) -> pd.DataFrame:
         return llm_links(cfg)
     if source in DEV_ONLY:
         raise RuntimeError(f"{source!r} is dev judgement (§16.83): it never trains a model")
+    if source in REPORT_ONLY:
+        raise RuntimeError(f"{source!r} is a gold to report (§16.94): it never trains a model")
     if source not in EXTRA_SOURCES:
         known = sorted([*EXTRA_SOURCES, LABELS, LLM])
         raise RuntimeError(f"unknown extra_pairs source {source!r}; known: {known}")

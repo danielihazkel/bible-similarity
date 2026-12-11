@@ -1931,6 +1931,36 @@ CREATE TABLE reception_books (
     total INTEGER NOT NULL
 );
 
+-- `bsim cocited` (§16.94): verses one rabbinic passage cites together (Sefaria's links, CC BY 4.0:
+-- which passage cites which verses; no rabbinic text)
+CREATE TABLE cocited_pairs (
+    pair_id INTEGER PRIMARY KEY,    -- the most cited first
+    a INTEGER NOT NULL,             -- verse ids, a < b; never a verse's neighbour
+    b INTEGER NOT NULL,
+    a_book INTEGER NOT NULL,
+    b_book INTEGER NOT NULL,
+    same_book INTEGER NOT NULL,
+    same_chapter INTEGER NOT NULL,
+    passages INTEGER NOT NULL,      -- passages that cite both (each of at most cocited.max_verses verses)
+    corpora INTEGER NOT NULL,       -- ... and the corpora they are of
+    mishnah INTEGER NOT NULL,       -- the passages of each corpus
+    tosefta INTEGER NOT NULL,
+    bavli INTEGER NOT NULL,
+    yerushalmi INTEGER NOT NULL,
+    midrash INTEGER NOT NULL,
+    fused_rank INTEGER,             -- the better rank of the two verses' fused lists; NULL: in neither
+    sefaria INTEGER NOT NULL,       -- 1: Sefaria links the two verses as well
+    known TEXT                      -- where the tradition joins them (cocited.known), else NULL
+);
+
+CREATE TABLE cocited_passages (
+    pair_id INTEGER NOT NULL,
+    corpus TEXT NOT NULL,           -- mishnah | tosefta | bavli | yerushalmi | midrash
+    cite TEXT NOT NULL,             -- the passage as Sefaria cites it
+    cite_he TEXT NOT NULL,          -- ... in Hebrew
+    url TEXT NOT NULL               -- the passage on Sefaria, in Hebrew
+);
+
 -- `bsim witnesses` (§16.78): the Samaritan Pentateuch (DT-UCPH) and the Dead Sea Scrolls (ETCBC,
 -- Abegg), both CC BY-NC 4.0, aligned to the MT word by word
 CREATE TABLE witnesses_verses (

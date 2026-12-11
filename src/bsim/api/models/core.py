@@ -59,6 +59,7 @@ class Hit(Breakdown):
     preview: str | None = None  # larger units: start of the first verse's display text
     link: GoldLink | None = None  # None: not a Sefaria-linked pair
     phrase: PhraseInfo | None = None  # verse hits sharing an aligned phrase with the source
+    cocited: int | None = None  # verse hits: rabbinic passages citing the two together (§16.94)
 
 
 class SimilarResponse(ApiModel):

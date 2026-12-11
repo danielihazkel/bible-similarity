@@ -1797,6 +1797,25 @@ reception:                    # `bsim reception`: where the Mishnah, the Tosefta
   seed: 53
   alpha: 0.05
 
+cocited:                      # `bsim cocited`: verses one rabbinic passage cites together (DESIGN.md §16.94); everything below fixed before the first run
+  # the passages are `reception`'s (its corpora, `exclude`, `folio` and `max_span` hold here too), and one corpus more, of this stage only, so that `bsim reception`'s counts do not move:
+  midrash: [Midrash, '^(Bereshit Rabbah|Shemot Rabbah|Vayikra Rabbah|Bamidbar Rabbah|Devarim Rabbah|Sifrei Bamidbar|Sifrei Devarim|Shir HaShirim Rabbah|Ruth Rabbah|Esther Rabbah|Kohelet Rabbah|Eikhah Rabbah|Pirkei DeRabbi Eliezer)$']   # the midrashim with a Hebrew name in `reception.MIDRASH_HE`
+  max_verses: 6               # a passage that cites more verses than this is a list of proofs, left out (of the Mishnah's, the Tosefta's and the Talmuds' passages citing two verses or more, 95 % cite at most six: counted on the citations, before any pair was scored)
+  top_k: 50                   # the claim: a pair counts when either verse has the other within this rank of its fused list
+  shuffles: 200               # the verses shuffled over the citations: over the canon, and inside each book
+  seed: 61
+  alpha: 0.05
+  lead_min_passages: 2        # a lead: cited together by this many passages and in neither verse's fused list
+  gold_min_passages: [1, 2]   # the gold, scored at each: pairs cited together by at least this many passages (dev split; reported, never trained on)
+  known:                      # [verse, verse, where]: pairs the tradition reads together, each to be found among the pairs
+    - ["Numbers 9:2", "Numbers 28:2", "Pesachim 66a"]             # במועדו: the Passover offering as the daily one (a gezerah shavah)
+    - ["Deuteronomy 24:1", "Genesis 23:13", "Kiddushin 2a"]       # קיחה קיחה משדה עפרון (a gezerah shavah)
+    - ["Ezekiel 36:25", "Jeremiah 17:13", "Mishnah Yoma 8:9"]     # who purifies Israel
+    - ["Exodus 17:11", "Numbers 21:8", "Mishnah Rosh Hashanah 3:8"]   # Moses' hands and the bronze serpent
+    - ["Ruth 2:4", "Judges 6:12", "Mishnah Berakhot 9:5"]         # greeting with the Name
+    - ["Proverbs 31:30", "Song of Songs 3:11", "Mishnah Taanit 4:8"]   # the daughters of Jerusalem
+    - ["Psalms 1:1", "Malachi 3:16", "Pirkei Avot 3:2"]           # two who sit together
+
 witnesses:                    # `bsim witnesses`: the Samaritan Pentateuch and the Dead Sea Scrolls against the MT, word by word (DESIGN.md §16.78); everything below fixed before the first run
   sp_books: {Genesis: Gen, Exodus: Exod, Leviticus: Lev, Numbers: Num, Deuteronomy: Deut}
   books:                      # the scrolls' book labels -> OSIS (both in the WLC's verse numbers)
@@ -2235,6 +2254,8 @@ serve:                        # `bsim serve` (DESIGN.md §10)
     verses: 4                 # verses shown with each finding
   mainline:                   # /mainline/pauses (DESIGN.md §16.91)
     verses: 4                 # a pause's verses sent with it, at most
+  cocited:                    # /cocited/pairs (DESIGN.md §16.94)
+    max_sources: 12           # passages listed with a pair, at most (their number is always given)
   neighbourhood:              # /neighbourhood/{unit}: a unit's parallels two hops out, as a graph (DESIGN.md §11.1, D149)
     k: 6                      # hits of each node's fused list followed (?k=, at most max_k)
     max_k: 10

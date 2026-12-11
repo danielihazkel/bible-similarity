@@ -14,6 +14,9 @@ import type {
   LawPairs,
   LawsResponse,
   LawSynopsis,
+  CocitedCorpus,
+  CocitedPairs,
+  CocitedResponse,
   ProphItems,
   PropheticResponse,
   NeighbourhoodResponse,
@@ -613,6 +616,33 @@ export const useLawPairs = (q: { order: 'score' | 'canon'; code?: LawCode; known
 /** One matched pair side by side. */
 export const useLawPair = (id: number) =>
   useQuery({ queryKey: ['law-pair', id], queryFn: ({ signal }) => getJson<LawSynopsis>(`/laws/pair/${id}`, {}, signal), ...forever })
+
+/** Verses cited together (§16.94): the claim, the pairs named in advance, the gold's scores. */
+export const useCocited = () =>
+  useQuery({ queryKey: ['cocited'], queryFn: ({ signal }) => getJson<CocitedResponse>('/cocited', {}, signal), ...forever })
+
+/** A page of pairs one rabbinic passage cites together, the most cited first. */
+export const useCocitedPairs = (q: { corpus?: CocitedCorpus; fused?: 'in' | 'out'; least: number; known: boolean; between: boolean; unit?: string; limit: number; offset: number }) => {
+  const params = {
+    corpus: q.corpus,
+    fused: q.fused,
+    least: q.least > 1 ? q.least : undefined,
+    known: q.known ? 'true' : undefined,
+    between: q.between ? 'true' : undefined,
+    unit: q.unit,
+    limit: q.limit,
+    offset: q.offset,
+  }
+  return listed(
+    useQuery({
+      queryKey: ['cocited-pairs', q],
+      queryFn: ({ signal }) => getJson<CocitedPairs>('/cocited/pairs', params, signal),
+      placeholderData: keepPreviousData,
+      ...forever,
+    }),
+    params,
+  )
+}
 
 /** The key of a pair in either order. */
 export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)

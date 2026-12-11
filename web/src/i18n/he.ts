@@ -54,6 +54,7 @@ import { theoHe } from './pages/he/theophoric'
 import { mlHe } from './pages/he/mainline'
 import { prophHe } from './pages/he/prophetic'
 import { lawsHe } from './pages/he/laws'
+import { ccHe } from './pages/he/cocited'
 import { wtHe } from './pages/he/witnesses'
 import { chHe } from './pages/he/chronology'
 import { smHe } from './pages/he/sums'
@@ -182,6 +183,7 @@ export const he: Messages = {
     ciphers: { label: 'אתב״ש ואלב״ם', hint: 'שמות שמוסתרים בהמרת אותיות: בבל שנכתבת ששך' },
     masorah: { label: 'מניין המסורה', hint: 'האות, התיבה והפסוק שבאמצע התורה, ומספר הפסוקים בכל ספר, כפי שנמנים בנוסח הזה' },
     psalms: { label: 'תהלים', hint: 'סוגי גונקל מן הצורה הנמנית; היכן פונות הקינות' },
+    cocited: { label: 'צוטטו יחד', hint: 'שני פסוקים שקטע אחד במשנה, בתלמוד או במדרש מצטט: הזוגות, מקורותיהם, ואלה שהרשימות מחמיצות' },
     laws: { label: 'קובצי החוקים', hint: 'ספר הברית, קובץ הקדושה וחוקי דברים: צורת כל חוק, החוקים שניתנו שוב, זה בצד זה' },
     prophetic: { label: 'צורות נבואיות', hint: 'נוסחת השליח, דברי „הוי”, נבואות על הגויים, הריב, ההקדשה לנבואה' },
     poetry: { label: 'שירה', hint: 'צלעות פסוק מקבילות' },
@@ -316,6 +318,8 @@ export const he: Messages = {
   hit: {
     phraseTitle: (n: number, score: string) => `צירוף משותף מיושר: ${n} ערכים, ציון ${score}`,
     phrase: (n: number) => `צירוף · ${n}`,
+    cocited: (n: number) => `צוטטו יחד · ${n}`,
+    cocitedTitle: (n: number) => `${countHe(n, 'קטע אחד בספרות חז״ל מצטט', 'שני קטעים בספרות חז״ל מצטטים', 'קטעים בספרות חז״ל מצטטים')} את שני הפסוקים יחד: להצגתם`,
     unpin: 'ביטול נעיצה',
     changes: 'שינויים',
     sharedWords: 'מילים משותפות',
@@ -641,6 +645,7 @@ export const he: Messages = {
   ml: mlHe,
   proph: prophHe,
   laws: lawsHe,
+  cc: ccHe,
   wt: wtHe,
   gloss: glossHe,
   tr: trHe,

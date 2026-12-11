@@ -31,14 +31,16 @@ Chosen by the owner from a survey of the docs, the pipeline and the viewer: a li
 ✔ The public repo says under what terms its code may be used, and has a release to point to.
 
 ## M179: Verses cited together (§16.94, D168; proposed P2)
-- [ ] `analysis/cocitation.py`, `bsim cocited` (`cocited` in `bsim all`, after `reception`): the verse pairs one rabbinic passage cites, from the reception stage's citations (a passage with a verse; `reception.read_citations`, `corpus_of`, `cite_he`, `sefaria_url` reused). A passage that cites more than `cocited.max_verses` left out; a pair's weight its passages and its corpora; neighbouring verses left out as `retrieve/filters.py` does
-- [ ] Corpora: the four of `reception`, and the Midrash as corpora of this stage's own config, so that `bsim reception`'s numbers do not move
-- [ ] The claim, fixed before the first run: co-cited pairs stand in each other's fused top 50 more often than under a shuffle that keeps each passage's size and each verse's number of citations
-- [ ] Known answers, written in config before the first run: pairs the tradition joins (gezerah shavah), each to be found
-- [ ] A fourth gold, reported only: `cocited` on the dev split by the Sefaria split rule, scored for the lexical, semantic and fused lists; its overlap with Sefaria's own links reported; it never trains (`extra_pairs: [cocited]` refused, as `llm_pool` is)
-- [ ] DB `cocited_pairs`, `cocited_passages`; API `/cocited`, `/cocited/pairs`; a `cocited` kind among the neighbourhood's edges and a line on a hit card; Findings `cocited`, the dossier, exports
-- [ ] Viewer: `/cocited` (Parallels: the claim, the known pairs, the pairs with "not in the fused list" as a filter, each with its passages linked to Sefaria in Hebrew); English and Hebrew
-- [ ] Tests: the pairs and their weights, the long passage left out, the shuffle, the gold and its refusal in training, the stage on a toy corpus, the API, the exports, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+- [x] `analysis/cocitation.py`, `bsim cocited` (`cocited` in `bsim all`, after `reception`): the verse pairs one rabbinic passage cites, from the reception stage's citations (a passage with a verse; `reception.read_citations`, `corpus_of`, `cite_he`, `sefaria_url` reused). A passage that cites more than `cocited.max_verses` left out; a pair's weight its passages and its corpora; neighbouring verses left out as `retrieve/filters.py` does
+- [x] Corpora: the four of `reception`, and the Midrash as corpora of this stage's own config, so that `bsim reception`'s numbers do not move
+- [x] The claim, fixed before the first run: co-cited pairs stand in each other's fused top 50 more often than under a shuffle that keeps each passage's size and each verse's number of citations
+- [x] Known answers, written in config before the first run: pairs the tradition joins (gezerah shavah), each to be found
+- [x] A fourth gold, reported only: `cocited` on the dev split by the Sefaria split rule, scored for the lexical, semantic and fused lists; its overlap with Sefaria's own links reported; it never trains (`extra_pairs: [cocited]` refused, as `llm_pool` is)
+- [x] DB `cocited_pairs`, `cocited_passages`; API `/cocited`, `/cocited/pairs`; a `cocited` kind among the neighbourhood's edges and a line on a hit card; Findings `cocited`, the dossier, exports
+- [x] Viewer: `/cocited` (Parallels: the claim, the known pairs, the pairs with "not in the fused list" as a filter, each with its passages linked to Sefaria in Hebrew); English and Hebrew
+- [x] Tests: the pairs and their weights, the long passage left out, the shuffle, the gold and its refusal in training, the stage on a toy corpus, the API, the exports, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+Result: 27,873 pairs from 11,285 passages; 18.95 % in a fused top 50 against 0.71 % shuffled (p 0.005); 7 of 7 known pairs found, none on the fused list; 1,821 leads; the gold on dev at nDCG@10 0.035 fused (0.092 at twice or more) against 0.193 on Sefaria's (§16.94, RESULTS.md).
 
 ✔ Pairs the rabbis read together are listed with their sources, and the lists are scored against a gold that is not Sefaria's editors' choice.
 

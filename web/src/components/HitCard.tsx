@@ -60,6 +60,11 @@ export function HitCard(p: Props) {
             {m.hit.phrase(hit.phrase.n_tokens)}
           </span>
         )}
+        {hit.cocited != null && (
+          <Link className="phrase-tag" to={`/cocited?unit=${encodeURIComponent(hit.unit.unit_id)}`} title={m.hit.cocitedTitle(hit.cocited)}>
+            {m.hit.cocited(hit.cocited)}
+          </Link>
+        )}
         <ScoreBreakdown hit={hit} mode={mode} phrases={p.phrases} />
         <span className="hit-actions">
           <LabelButtons a={source.unit_id} b={hit.unit.unit_id} mode={mode} score={hit.score} />

@@ -151,6 +151,7 @@ def similar(
                 phrase=None
                 if r["phrase_score"] is None
                 else PhraseInfo(score=r["phrase_score"], n_tokens=r["phrase_tokens"]),
+                cocited=r["cocited"],
             )
         )
     phrases = (state.meta.get("fusion") or {}).get("unit_phrases") or {}

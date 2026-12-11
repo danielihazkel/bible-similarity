@@ -6,7 +6,8 @@ hits as nodes, `hops` times, until `max_nodes`. An edge of these lists is `fused
 `semantic` where that list alone ranks the pair within `k`, `phrase` where the two share a phrase
 (§16.1), `known` where a gold set links them. Among the nodes found, more edges from what is
 stored: a significant parallel sequence (§16.7) or allusion (§16.32) with a side in each node,
-a resolved citation (§16.31) from one into the other, and between chapters an echo (§16.36),
+a resolved citation (§16.31) from one into the other, two verses one rabbinic passage cites
+together (§16.94, `cocited`), and between chapters an echo (§16.36),
 `borrowing` where the parallel sequences decide a direction. Nothing is added as a node by these.
 Laid out by a seeded spring layout with the unit fixed in the middle, as the network is (§16.17).
 """
@@ -23,8 +24,8 @@ from bsim.store.db import similar
 
 # an edge is drawn in the colour of its first kind in this order
 KINDS = (
-    "citation", "known", "sequence", "allusion", "borrowing", "echo", "phrase", "lexical",
-    "semantic", "fused",
+    "citation", "known", "sequence", "allusion", "cocited", "borrowing", "echo", "phrase",
+    "lexical", "semantic", "fused",
 )  # fmt: skip
 
 
@@ -105,6 +106,8 @@ def neighbourhood(
             [s, e],
         ).fetchall():
             join(inside(vid, vid), inside(tgt, tgt), "citation")
+    for a, b in queries.cocited_between(conn, list(span.values())):
+        join(inside(a, a), inside(b, b), "cocited")
     if utype == "chapter":
         ids = list(hop)
         marks = ",".join("?" * len(ids))

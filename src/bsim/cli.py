@@ -325,6 +325,18 @@ def reception(config: ConfigOpt = None) -> None:
 
 
 @app.command()
+def cocited(config: ConfigOpt = None) -> None:
+    """Verses one rabbinic passage cites together, against the fused lists (§16.94)."""
+    from bsim.analysis.cocitation import run_cocited
+
+    try:
+        run_cocited(load_config(config), log=typer.echo)
+    except RuntimeError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(code=1) from e
+
+
+@app.command()
 def witnesses(config: ConfigOpt = None) -> None:
     """The Samaritan Pentateuch and the Dead Sea Scrolls against the MT, word by word."""
     from bsim.analysis.witnesses import run_witnesses

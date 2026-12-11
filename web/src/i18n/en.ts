@@ -46,6 +46,7 @@ import type { theoEn } from './pages/theophoric'
 import type { mlEn } from './pages/mainline'
 import type { prophEn } from './pages/prophetic'
 import type { lawsEn } from './pages/laws'
+import type { ccEn } from './pages/cocited'
 import type { wtEn } from './pages/witnesses'
 import type { chEn } from './pages/chronology'
 import type { smEn } from './pages/sums'
@@ -175,6 +176,7 @@ const core = {
     ciphers: { label: 'Atbash and albam', hint: 'Names hidden by a letter swap: Babel written ששך' },
     masorah: { label: 'The Masorah’s counts', hint: 'The middle letter, word and verse of the Torah, and each book’s verses, counted on this text' },
     psalms: { label: 'Psalms', hint: 'Gunkel\'s genres from the counted form; where the laments turn' },
+    cocited: { label: 'Cited together', hint: 'Two verses one passage of the Mishnah, a Talmud or a midrash cites: the pairs, their sources, and the ones the lists miss' },
     laws: { label: 'Law codes', hint: 'The Covenant, Holiness and Deuteronomic codes: each law’s form, the laws given again, side by side' },
     prophetic: { label: 'Prophetic forms', hint: 'The messenger formula, woe sayings, oracles against the nations, the lawsuit, the call' },
     poetry: { label: 'Poetry', hint: 'Parallel verse halves' },
@@ -319,6 +321,8 @@ const core = {
   hit: {
     phraseTitle: (n: number, score: string) => `Aligned shared phrase: ${n} lemmas, score ${score}`,
     phrase: (n: number) => `phrase · ${n}`,
+    cocited: (n: number) => `cited together · ${n}`,
+    cocitedTitle: (n: number) => `${n} rabbinic ${n === 1 ? 'passage cites' : 'passages cite'} the two verses together: see them`,
     unpin: 'Unpin',
     changes: 'Changes',
     sharedWords: 'Shared words',
@@ -654,6 +658,7 @@ export interface Groups {
   ml: typeof mlEn
   proph: typeof prophEn
   laws: typeof lawsEn
+  cc: typeof ccEn
   wt: typeof wtEn
   gloss: typeof glossEn
   tr: typeof trEn

@@ -15,7 +15,7 @@ import '../i18n/pages/neighbourhood'
 import '../styles/pages/NeighbourhoodPage.css'
 
 // the kinds an edge can have, in the order its colour is chosen (api/neighbourhood.KINDS)
-const KINDS = ['citation', 'known', 'sequence', 'allusion', 'borrowing', 'echo', 'phrase', 'lexical', 'semantic', 'fused'] as const
+const KINDS = ['citation', 'known', 'sequence', 'allusion', 'cocited', 'borrowing', 'echo', 'phrase', 'lexical', 'semantic', 'fused'] as const
 const KS = [4, 6, 10]
 const HOPS = [1, 2]
 const W = 960
