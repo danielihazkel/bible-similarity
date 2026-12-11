@@ -112,6 +112,7 @@ def test_deps_name_earlier_stages():
         "echoes",
         "masorah",
         "els",
+        "spelling",
         "build-db",
     }
 

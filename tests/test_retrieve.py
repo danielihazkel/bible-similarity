@@ -143,6 +143,8 @@ def test_real_topk_acceptance():
     if not path.exists():
         pytest.skip("bm25_lemma top-k not built")
     proc = resolve_path(cfg, "data_processed")
+    if not (proc / "verses.parquet").exists():  # artifacts copied without the corpus
+        pytest.skip("corpus not built")
     refs = pd.read_parquet(proc / "verses.parquet", columns=["verse_id", "ref"])
     vid = dict(zip(refs.ref, refs.verse_id, strict=True))
     df = read_topk(path)

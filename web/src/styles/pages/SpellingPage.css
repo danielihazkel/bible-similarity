@@ -1,0 +1,19 @@
+/* SpellingPage.tsx's own rules (D150): loaded with its chunk. */
+
+/* ---------- Full and defective spelling (§16.95) ---------- */
+
+.spl-known { list-style: none; padding: 0; margin: var(--space-2) 0; }
+.spl-known li { margin: var(--space-1) 0; }
+
+.spl-search { display: inline-flex; align-items: center; gap: var(--space-2); }
+.spl-search input { width: 9rem; }
+
+.spl-detail { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); margin: var(--space-4) 0; }
+.spl-detail h3 { margin: 0 0 var(--space-1); }
+.spl-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4) var(--space-8); align-items: start; }
+.spl-tables caption { text-align: start; font-weight: 600; padding-bottom: var(--space-1); }
+
+.spl-words tr.spl-open > th { border-inline-start: 3px solid var(--accent); }
+
+/* links inside a line of text are underlined (axe: link-in-text-block) */
+.spelling-page p a, .spl-known a { text-decoration: underline; text-underline-offset: 2px; }

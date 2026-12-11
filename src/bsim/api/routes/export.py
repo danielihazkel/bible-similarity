@@ -48,6 +48,7 @@ from bsim.api.routes import (
     roots,
     segments,
     senses,
+    spelling,
     sums,
     witnesses,
 )
@@ -113,6 +114,7 @@ EXPORTS: dict[str, Callable[..., dict[str, Any]]] = {
     "reception-citations": reception.reception_citations,
     "witness-pluses": witnesses.witnesses_pluses,
     "cocited-pairs": cocited.cocited_pairs,
+    "spelling-lemmas": spelling.spelling_lemmas,
 }
 SKIPPED = {
     "verse", "verses", "a_verse", "b_verse", "text_display", "display_tokens", "matrix", "marks",

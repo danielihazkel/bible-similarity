@@ -18,8 +18,9 @@ A pair takes the first layer that decides it; when cited and borrowed disagree i
 citations and sequences that the network misses (weight `explicit_weight`).
 
 Checks fixed in advance (`meta.checks`): the language direction against the citations, against
-the spelling sign of the borrowing sequences (spelling is not among the profile's features, though
-the plene דויד is) and against the borrowing directions (not independent: the borrowing vote uses
+the spelling sign of the borrowing sequences (independent until M180: the profile now has the
+share of full spellings, `plene_share`, so agreement is expected) and against the borrowing
+directions (not independent: the borrowing vote uses
 the same language features). A check with fewer than `min_check` decided cases is reported as
 underpowered. Also: how many language directions run against the canon order, and the cycles of the
 book graph drawn from the explicit layers alone (two books each drawing on the other).

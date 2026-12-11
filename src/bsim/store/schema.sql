@@ -1297,6 +1297,7 @@ CREATE TABLE dating_chapters (
     cohortative_wayyiqtol REAL NOT NULL,
     david_plene REAL NOT NULL,
     yah_short REAL NOT NULL,        -- the short ‑יה of names built on God's name (§16.90); stored, not in the model unless dating.features has it
+    plene_share REAL NOT NULL,      -- full spellings among the forms written two ways (§16.95); stored, not in the model unless dating.features has it
     score REAL,                     -- NULL: too few Hebrew words
     drivers TEXT NOT NULL           -- JSON features pushing the score up most
 ) WITHOUT ROWID;
@@ -1316,7 +1317,8 @@ CREATE TABLE dating_books (
     directional_he REAL NOT NULL,
     cohortative_wayyiqtol REAL NOT NULL,
     david_plene REAL NOT NULL,
-    yah_short REAL NOT NULL
+    yah_short REAL NOT NULL,
+    plene_share REAL NOT NULL
 );
 
 -- Personal names built on God's name (`bsim theophoric`, §16.90): each name's forms, and per book.
@@ -1930,6 +1932,49 @@ CREATE TABLE reception_books (
     yerushalmi INTEGER NOT NULL,
     total INTEGER NOT NULL
 );
+
+-- Full and defective spelling (`bsim spelling`, §16.95): the forms written two ways (a lemma with
+-- its morphology, its spellings alike but for ו / י), per lemma, per book, per lemma and book.
+CREATE TABLE spelling_forms (
+    form_id INTEGER NOT NULL,       -- a lemma with its morphology and consonant skeleton
+    lemma TEXT NOT NULL,            -- Strong's key, prefixes stripped (entities.lemma)
+    morph TEXT NOT NULL,            -- OSHB morphology without the prefixes
+    skeleton TEXT NOT NULL,         -- the spelling without ו / י after its first letter
+    form TEXT NOT NULL,             -- one spelling
+    matres INTEGER NOT NULL,        -- its vowel letters
+    full INTEGER NOT NULL,          -- more of them than the form's sparest spelling
+    n INTEGER NOT NULL,
+    early INTEGER NOT NULL,         -- occurrences in dating.early / dating.late
+    late INTEGER NOT NULL,
+    PRIMARY KEY (form_id, form)
+) WITHOUT ROWID;
+
+CREATE TABLE spelling_lemmas (
+    lemma TEXT PRIMARY KEY,
+    spare TEXT,                     -- its most written form's commonest spare / full spelling
+    fuller TEXT,
+    forms INTEGER NOT NULL,         -- forms written two ways
+    n INTEGER NOT NULL,             -- their occurrences
+    full INTEGER NOT NULL,          -- ... in a full spelling
+    early_n INTEGER NOT NULL,
+    early_full INTEGER NOT NULL,
+    late_n INTEGER NOT NULL,
+    late_full INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE spelling_books (
+    book_id INTEGER PRIMARY KEY,
+    n INTEGER NOT NULL,
+    full INTEGER NOT NULL
+);
+
+CREATE TABLE spelling_lemma_books (
+    lemma TEXT NOT NULL,
+    book_id INTEGER NOT NULL,
+    n INTEGER NOT NULL,
+    full INTEGER NOT NULL,
+    PRIMARY KEY (lemma, book_id)
+) WITHOUT ROWID;
 
 -- `bsim cocited` (§16.94): verses one rabbinic passage cites together (Sefaria's links, CC BY 4.0:
 -- which passage cites which verses; no rabbinic text)

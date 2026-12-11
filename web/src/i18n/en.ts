@@ -51,6 +51,7 @@ import type { wtEn } from './pages/witnesses'
 import type { chEn } from './pages/chronology'
 import type { smEn } from './pages/sums'
 import type { vcEn } from './pages/vocabulary'
+import type { splEn } from './pages/spelling'
 import type { glossEn } from './pages/glossary'
 import type { trEn } from './pages/tours'
 import type { wkEn } from './pages/week'
@@ -170,6 +171,7 @@ const core = {
     week: { label: 'This week’s parasha', hint: 'The coming Shabbat’s Torah portion, its haftarah and what the analyses found in it' },
     tours: { label: 'Guided tours', hint: 'Four short walks through the strongest findings, a sentence on each page' },
     glossary: { label: 'Glossary', hint: 'The statistics and search terms the pages use (p, q, G², nDCG …), each in a few words' },
+    spelling: { label: 'Spelling', hint: 'Words written with and without a vowel letter (דוד, דויד): by book, and fuller in the late books' },
     vocabulary: { label: 'Vocabulary', hint: 'New words book by book against Heaps’ law, words found once, each word’s first use' },
     sums: { label: 'Do the sums add up?', hint: 'Lists against the totals the text states (Num 1, Ezra 2), and the numbers of parallel passages' },
     els: { label: 'Letters at equal skips', hint: 'Names at equal skips in the Torah, counted against shuffles: no codes' },
@@ -650,6 +652,7 @@ export interface Groups {
   bn: typeof bnEn
   sm: typeof smEn
   vc: typeof vcEn
+  spl: typeof splEn
   rc: typeof rcEn
   sf: typeof sfEn
   prc: typeof prcEn

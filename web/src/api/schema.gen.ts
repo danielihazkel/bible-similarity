@@ -2866,6 +2866,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/spelling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Spelling
+         * @description The claim and its shuffle, the known answers, the parallel verses, the books.
+         */
+        get: operations["spelling_api_spelling_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spelling/lemmas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Spelling Lemmas
+         * @description A page of the lemmas written two ways: the most written first, or (`gap`) those the late
+         *     books spell fuller than the early ones by the most; `q`: a spelling.
+         */
+        get: operations["spelling_lemmas_api_spelling_lemmas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spelling/lemma/{lemma}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Spelling Lemma
+         * @description A lemma's spellings, form by form, and the books each stands in; empty for a lemma
+         *     written one way.
+         */
+        get: operations["spelling_lemma_api_spelling_lemma__lemma__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/witnesses": {
         parameters: {
             query?: never;
@@ -6355,7 +6417,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "cocited" | "cocited_known" | "witnesses_parallel" | "witnesses_known";
+            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "cocited" | "cocited_known" | "spelling" | "spelling_known" | "spelling_parallels" | "witnesses_parallel" | "witnesses_known";
             /**
              * Verdict
              * @enum {string}
@@ -11258,6 +11320,191 @@ export interface components {
             };
             /** Books */
             books: components["schemas"]["SpeechBook"][];
+        };
+        /**
+         * SpellingBook
+         * @description A book's occurrences of the forms written two ways.
+         */
+        SpellingBook: {
+            /** Book Id */
+            book_id: number;
+            /** N */
+            n: number;
+            /** Full */
+            full: number;
+        };
+        /**
+         * SpellingForm
+         * @description One spelling of a form.
+         */
+        SpellingForm: {
+            /** Form Id */
+            form_id: number;
+            /** Morph */
+            morph: string;
+            /** Form */
+            form: string;
+            /** Full */
+            full: boolean;
+            /** N */
+            n: number;
+            /** Early */
+            early: number;
+            /** Late */
+            late: number;
+        };
+        /**
+         * SpellingKnown
+         * @description A known answer (`spelling.known`): a side of a half in some books, or a count.
+         */
+        SpellingKnown: {
+            /** Lemma */
+            lemma: string;
+            /** Spare */
+            spare: string | null;
+            /** Fuller */
+            fuller: string | null;
+            /** Book Ids */
+            book_ids: number[];
+            /** Side */
+            side: ("spare" | "full") | null;
+            /** Expected */
+            expected: number | null;
+            /** N */
+            n: number;
+            /** Full */
+            full: number;
+            /** Share */
+            share: number | null;
+            /** Holds */
+            holds: boolean;
+        };
+        /**
+         * SpellingLemma
+         * @description A lemma with a form written two ways.
+         */
+        SpellingLemma: {
+            /** Lemma */
+            lemma: string;
+            /** Spare */
+            spare: string | null;
+            /** Fuller */
+            fuller: string | null;
+            /** Forms */
+            forms: number;
+            /** N */
+            n: number;
+            /** Full */
+            full: number;
+            /** Early N */
+            early_n: number;
+            /** Early Full */
+            early_full: number;
+            /** Late N */
+            late_n: number;
+            /** Late Full */
+            late_full: number;
+        };
+        /**
+         * SpellingLemmaDetail
+         * @description A lemma's spellings and where each stands; empty when it is written one way.
+         */
+        SpellingLemmaDetail: {
+            /** Lemma */
+            lemma: string;
+            /** Spare */
+            spare: string | null;
+            /** Fuller */
+            fuller: string | null;
+            /** N */
+            n: number;
+            /** Full */
+            full: number;
+            /** Forms */
+            forms: components["schemas"]["SpellingForm"][];
+            /** Books */
+            books: components["schemas"]["SpellingBook"][];
+        };
+        /** SpellingLemmas */
+        SpellingLemmas: {
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+            /** Items */
+            items: components["schemas"]["SpellingLemma"][];
+            /**
+             * Order
+             * @enum {string}
+             */
+            order: "n" | "gap";
+            /** Q */
+            q: string | null;
+        };
+        /**
+         * SpellingParallel
+         * @description Spelling-only differences between two books' parallel verses.
+         */
+        SpellingParallel: {
+            /** A Book */
+            a_book: number;
+            /** B Book */
+            b_book: number;
+            /** Pairs */
+            pairs: number;
+            /** A Fuller */
+            a_fuller: number;
+            /** B Fuller */
+            b_fuller: number;
+        };
+        /** SpellingResponse */
+        SpellingResponse: {
+            /** Words */
+            words: number;
+            /** Forms */
+            forms: number;
+            /** Two Ways */
+            two_ways: number;
+            /** Occurrences */
+            occurrences: number;
+            /** Full */
+            full: number;
+            /** Lemmas */
+            lemmas: number;
+            /** Claim */
+            claim: {
+                [key: string]: unknown;
+            };
+            /** Rest */
+            rest: {
+                [key: string]: unknown;
+            } | null;
+            /** Shuffles */
+            shuffles: number;
+            /** Alpha */
+            alpha: number;
+            /** Known */
+            known: components["schemas"]["SpellingKnown"][];
+            /** Known Holds */
+            known_holds: boolean;
+            /** Synoptic */
+            synoptic: {
+                [key: string]: unknown;
+            } | null;
+            /** Parallel Pairs */
+            parallel_pairs: number | null;
+            /** Parallels */
+            parallels: components["schemas"]["SpellingParallel"][];
+            /** Books */
+            books: components["schemas"]["SpellingBook"][];
+            /** Early */
+            early: number[];
+            /** Late */
+            late: number[];
+            /** Gap Min */
+            gap_min: number;
         };
         /** StructureBasis */
         StructureBasis: {
@@ -16774,6 +17021,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CocitedPairs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    spelling_api_spelling_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpellingResponse"];
+                };
+            };
+        };
+    };
+    spelling_lemmas_api_spelling_lemmas_get: {
+        parameters: {
+            query?: {
+                order?: "n" | "gap";
+                q?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpellingLemmas"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    spelling_lemma_api_spelling_lemma__lemma__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lemma: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpellingLemmaDetail"];
                 };
             };
             /** @description Validation Error */

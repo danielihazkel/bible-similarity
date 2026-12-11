@@ -34,7 +34,7 @@ export const echoEn = {
     `${label}: the same direction in ${numEn(agree)} of ${numEn(n)} (sign test p ${fp(p)}).`,
   underpowered: (label: string, n: number) => `${label}: ${countEn(n, 'case', 'cases')}, too few to judge.`,
   checkNote:
-    'The borrowing estimates already use the same language features, so that agreement is expected; the spelling check is the independent one (only the full spelling דויד is on both sides). Every check leans on the canon order too: the accepted borrowings run from the earlier book to the later, and citations look only backwards.',
+    'The borrowing estimates already use the same language features, so that agreement is expected; the spelling check was the independent one until the language profile took the share of full spellings as a feature, and is now expected too. Every check leans on the canon order too: the accepted borrowings run from the earlier book to the later, and citations look only backwards.',
   backward: (n: number, of: number, gap: number) =>
     `${numEn(n)} of the ${countEn(of, 'language direction', 'language directions')} (profiles at least ${gap} apart) run against the canon order: the earlier book looks later. Leads, not findings — one feature can carry a score.`,
   cycles: (pairs: string[]) =>

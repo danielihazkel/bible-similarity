@@ -137,6 +137,18 @@ def mainline(config: ConfigOpt = None) -> None:
 
 
 @app.command()
+def spelling(config: ConfigOpt = None) -> None:
+    """Full and defective spelling: the forms written two ways, by book; fuller late (§16.95)."""
+    from bsim.analysis.spelling import run_spelling
+
+    try:
+        run_spelling(load_config(config), log=typer.echo)
+    except RuntimeError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(code=1) from e
+
+
+@app.command()
 def theophoric(config: ConfigOpt = None) -> None:
     """Personal names built on God's name: their forms by book, the short ending late (§16.90)."""
     from bsim.analysis.theophoric import run_theophoric

@@ -15,6 +15,9 @@ import type {
   LawsResponse,
   LawSynopsis,
   CocitedCorpus,
+  SpellingLemmaDetail,
+  SpellingLemmas,
+  SpellingResponse,
   CocitedPairs,
   CocitedResponse,
   ProphItems,
@@ -616,6 +619,33 @@ export const useLawPairs = (q: { order: 'score' | 'canon'; code?: LawCode; known
 /** One matched pair side by side. */
 export const useLawPair = (id: number) =>
   useQuery({ queryKey: ['law-pair', id], queryFn: ({ signal }) => getJson<LawSynopsis>(`/laws/pair/${id}`, {}, signal), ...forever })
+
+/** Full and defective spelling (§16.95): the claim, the known answers, the books. */
+export const useSpelling = () =>
+  useQuery({ queryKey: ['spelling'], queryFn: ({ signal }) => getJson<SpellingResponse>('/spelling', {}, signal), ...forever })
+
+/** A page of the lemmas written two ways. */
+export const useSpellingLemmas = (q: { order: 'n' | 'gap'; q?: string; limit: number; offset: number }) => {
+  const params = { order: q.order === 'n' ? undefined : q.order, q: q.q, limit: q.limit, offset: q.offset }
+  return listed(
+    useQuery({
+      queryKey: ['spelling-lemmas', q],
+      queryFn: ({ signal }) => getJson<SpellingLemmas>('/spelling/lemmas', params, signal),
+      placeholderData: keepPreviousData,
+      ...forever,
+    }),
+    params,
+  )
+}
+
+/** One lemma's spellings and where each stands (empty for a lemma written one way). */
+export const useSpellingLemma = (lemma: string | undefined) =>
+  useQuery({
+    queryKey: ['spelling-lemma', lemma],
+    queryFn: ({ signal }) => getJson<SpellingLemmaDetail>(`/spelling/lemma/${encodeURIComponent(lemma ?? '')}`, {}, signal),
+    enabled: lemma !== undefined,
+    ...forever,
+  })
 
 /** Verses cited together (§16.94): the claim, the pairs named in advance, the gold's scores. */
 export const useCocited = () =>

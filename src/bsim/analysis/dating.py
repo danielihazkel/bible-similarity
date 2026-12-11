@@ -18,7 +18,9 @@ the context of a feature (no David, no first-person pronoun) sits at the mean:
 - `cohortative_wayyiqtol`: first-person singular wayyiqtols written with a final ה (ואשלחה);
 - `david_plene`: דויד among the spellings of David;
 - `yah_short` (M163, §16.90): the short ending ‑יה among the endings of names built on God's
-  name (ירמיה against ירמיהו), the names by HebrewStrong's derivations.
+  name (ירמיה against ירמיהו), the names by HebrewStrong's derivations;
+- `plene_share` (M180, §16.95): full spellings among the forms written two ways (דויד, קול,
+  אליהם against דוד, קל, אלהם); it generalises `david_plene`.
 
 Every feature is computed and stored; the model learns from `dating.features`.
 
@@ -72,6 +74,7 @@ FEATURES = (
     "cohortative_wayyiqtol",
     "david_plene",
     "yah_short",
+    "plene_share",
 )
 
 
@@ -86,10 +89,15 @@ def model_features(dc: dict[str, Any]) -> tuple[list[str], list[str]]:
 
 
 def word_flags(
-    words: pd.DataFrame, lexemes: set[str], yah: frozenset[str] | set[str] = frozenset()
+    words: pd.DataFrame,
+    lexemes: set[str],
+    yah: frozenset[str] | set[str] = frozenset(),
+    plene: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Per Hebrew word the counts (numerator, denominator) each feature needs. `yah`: the lemmas
-    of names ending in God's name (§16.90), whose ending is long ‑יהו or short ‑יה."""
+    of names ending in God's name (§16.90), whose ending is long ‑יהו or short ‑יה. `plene`: per
+    word of `words`, `plene_var` (a form written two ways) and `plene_full` (in a full spelling;
+    `spelling.flags`, §16.95); without it both are 0."""
     morph = words.morph.fillna("").astype(str)
     hebrew = ~morph.str.startswith("A")
     w = words[hebrew]
@@ -128,6 +136,8 @@ def word_flags(
                 any(x in yah for x in lm) and c.endswith("יה")
                 for lm, c in zip(lem, cons, strict=True)
             ],
+            "plene_var": 0 if plene is None else plene.plene_var[hebrew].to_numpy(),
+            "plene_full": 0 if plene is None else plene.plene_full[hebrew].to_numpy(),
         }
     )
     return out.astype({c: int for c in out.columns if c != "verse_id"})
@@ -143,6 +153,7 @@ RATES = {
     "cohortative_wayyiqtol": ("way1cs_h", "way1cs"),
     "david_plene": ("david_plene", "david"),
     "yah_short": ("yah_short", "yah_end"),
+    "plene_share": ("plene_full", "plene_var"),
 }
 
 
@@ -298,15 +309,16 @@ def run_dating(cfg: dict[str, Any], log: Log = print) -> Path:
             raise RuntimeError(f"dating: unknown book {o!r}")
     verses = pd.read_parquet(proc / "verses.parquet", columns=["verse_id", "book_id", "chapter"])
     words = pd.read_parquet(
-        proc / "words.parquet", columns=["verse_id", "surface", "lemma", "morph"]
+        proc / "words.parquet", columns=["verse_id", "idx", "surface", "lemma", "morph", "kq"]
     )
+    from bsim.analysis.spelling import flags as spelling_flags
     from bsim.analysis.theophoric import names as theophoric_names
 
     strong = resolve_path(cfg, "data_raw") / "lexicon" / "HebrewStrong.xml"
     # without the lexicon: no names, yah_short at its prior
     theo = theophoric_names(strong) if strong.exists() else None
     yah = set(theo[theo.divine == "yah"].lemma) if theo is not None else set()
-    flags = word_flags(words, {str(x) for x in dc["lexemes"]}, yah)
+    flags = word_flags(words, {str(x) for x in dc["lexemes"]}, yah, spelling_flags(words))
     per_verse = flags.groupby("verse_id").sum()
     per_verse = per_verse.reindex(verses.verse_id, fill_value=0)
     chap_key = verses.book_id.astype(str) + ":" + verses.chapter.astype(str)

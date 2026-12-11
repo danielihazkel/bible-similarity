@@ -651,7 +651,7 @@ dating:                       # `bsim dating`: a Late Biblical Hebrew profile pe
   poetic_share: 0.5           # ... and any chapter with this share of parallel verse halves (poems inside prose)
   drivers: 3                  # features listed per chapter as pushing its score up
   driver_min: 0.25            # a driver's contribution (coefficient × standardized value) must exceed this
-  features: [lbh_lexemes, anokhi, inf_abs, et_suffix, directional_he, cohortative_wayyiqtol, david_plene]   # what the model learns from (every feature is stored); M163: yah_short (the short ‑יה of names built on God's name) joins only if the held-out AUC, with and without the lexemes, and the synoptic test are no worse with it (fixed before measuring)
+  features: [lbh_lexemes, anokhi, inf_abs, et_suffix, directional_he, cohortative_wayyiqtol, david_plene, plene_share]   # what the model learns from (every feature is stored); M180: plene_share (full spellings among the forms written two ways) joined by the same rule: held-out AUC 0.948 -> 0.970, without the lexemes 0.895 -> 0.952, Chronicles later in 24 of 24 parallels as before. M163: yah_short (the short ‑יה of names built on God's name) joins only if the held-out AUC, with and without the lexemes, and the synoptic test are no worse with it (fixed before measuring)
   lexemes: [4438, 107, 1002, 4082, 1881, 6901, 948, 3187, 3791, 3664, 2165, 1595, 7980]   # מלכות אגרת בירה מדינה דת קבל בוץ יחש כתב כנס זמן גנזים שלט
   min_words: 150              # Hebrew words a chapter needs to be scored
   shrink: 20                  # pseudo-counts pulling a chapter's rates towards the training mean
@@ -662,6 +662,19 @@ dating:                       # `bsim dating`: a Late Biblical Hebrew profile pe
     max_q: 0.05               # parallel sequences (`bsim sequences`) used
     min_words: 40             # Hebrew words on each side
     examples: 8
+
+spelling:                     # `bsim spelling`: full and defective spelling, the same form written with and without a vowel letter (DESIGN.md §16.95); everything below fixed before the first run
+  # a form is a lemma with its morphology (prefixes stripped, the qere of a ketiv left out); its spellings are those alike but for ו / י after the first letter; a spelling is full when it has a vowel letter that another spelling of the form leaves out
+  shuffles: 1000              # the claim (late books spell the same forms fuller than early ones, `dating.late` / `dating.early`): the book groups shuffled over each form's occurrences
+  seed: 71
+  alpha: 0.05
+  parallel_min: 20            # spelling-only differences a pair of book groups needs for its direction to be tested (`dating.synoptic`: Samuel and Kings against Chronicles)
+  known:                      # fixed before the first run. `side`: the share of full spellings of the lemma in these books falls under a half (spare) or over it (full); `full`: the number of full spellings in the whole Bible
+    - {lemma: "1732", books: [1Sam, 2Sam, 1Kgs, 2Kgs], side: spare}   # דוד in Samuel and Kings
+    - {lemma: "1732", books: [1Chr, 2Chr], side: full}                # דויד in Chronicles
+    - {lemma: "1732", books: [Ezra, Neh], side: full}                 # ... and in Ezra and Nehemiah
+    - {lemma: "1732", books: [Ps], side: spare}                       # דוד in the Psalms
+    - {lemma: "3389", full: 5}                                        # ירושלים with its yod five times (Jer 26:18; Esth 2:6; 1 Chr 3:5; 2 Chr 25:1; 32:9), the Masorah's count
 
 mainline:                     # `bsim mainline`: the narrative main line and where a story pauses (DESIGN.md §16.91); everything below fixed before the first run
   domains: [N, D, "?"]        # BHSA clause domains of the narrator (N narrative, D discourse outside quotation, ? undecided), quoted speech left out
@@ -2256,6 +2269,8 @@ serve:                        # `bsim serve` (DESIGN.md §10)
     verses: 4                 # a pause's verses sent with it, at most
   cocited:                    # /cocited/pairs (DESIGN.md §16.94)
     max_sources: 12           # passages listed with a pair, at most (their number is always given)
+  spelling:                   # /spelling/lemmas (DESIGN.md §16.95)
+    gap_min: 10               # ?order=gap: occurrences a lemma needs in the early books and in the late ones
   neighbourhood:              # /neighbourhood/{unit}: a unit's parallels two hops out, as a graph (DESIGN.md §11.1, D149)
     k: 6                      # hits of each node's fused list followed (?k=, at most max_k)
     max_k: 10

@@ -14,6 +14,7 @@ const FEATURES_EN = {
   cohortative_wayyiqtol: 'ואשלחה-type first-person forms',
   david_plene: 'David spelled דויד',
   yah_short: 'names ending ‑יה rather than ‑יהו (ירמיה, not ירמיהו)',
+  plene_share: 'full spelling where a word is written two ways (קול, not קל)',
 }
 
 export const datEn = {

@@ -1247,6 +1247,22 @@ SOURCES: tuple[Source, ...] = (
         ),  # fmt: skip
     ),
     Source(
+        "spelling",
+        "spelling",
+        (
+            Table("spelling_forms", "forms"),
+            Table("spelling_lemmas", "lemmas"),
+            Table("spelling_books", "books"),
+            Table("spelling_lemma_books", "lemma_books"),
+        ),
+        "spelling.meta.json",
+        keys(
+            "spelling",
+            "words", "forms", "two_ways", "occurrences", "full", "lemmas", "claim", "rest",
+            "shuffles", "alpha", "known", "known_holds", "parallels",
+        ),  # fmt: skip
+    ),
+    Source(
         "witnesses",
         "witnesses",
         (

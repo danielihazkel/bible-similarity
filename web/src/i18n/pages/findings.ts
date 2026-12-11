@@ -388,6 +388,19 @@ export const findEn = {
       title: 'The citations the tradition knows are there',
       text: (v: V) => `${numEn(n(v, 'found'))} of ${numEn(n(v, 'of'))} known citations found, among them the Shema’s “when you lie down and when you rise” in Mishnah Berakhot 1:3.`,
     },
+    spelling: {
+      title: 'The late books write the same words fuller',
+      text: (v: V) =>
+        `Of the words that can be written with or without a vowel letter (דוד, דויד), the late books write ${(n(v, 'late') * 100).toFixed(1)}% full and Genesis–Kings ${(n(v, 'early') * 100).toFixed(1)}%, over ${numEn(n(v, 'forms'))} forms; with the books dealt again over each form’s own occurrences the gap is ${(n(v, 'null') * 100).toFixed(1)} points on average (p ${fp(n(v, 'p'))}, ${numEn(n(v, 'shuffles'))} shuffles).`,
+    },
+    spelling_known: {
+      title: 'David’s spelling falls where it is known to',
+      text: (v: V) => `${numEn(n(v, 'found'))} of ${numEn(n(v, 'of'))} known answers as expected: דוד in Samuel, Kings and the Psalms, דויד in Chronicles, Ezra and Nehemiah, and ירושלים with its yod the five times the Masorah counts.`,
+    },
+    spelling_parallels: {
+      title: 'Chronicles is the fuller side of its parallels',
+      text: (v: V) => `Where Chronicles and Samuel–Kings write the same form in two spellings, Chronicles has the fuller one in ${numEn(n(v, 'later'))} of ${numEn(n(v, 'of'))} (sign test p ${fp(n(v, 'p'))}).`,
+    },
     cocited: {
       title: 'The rabbis cite together what is alike',
       text: (v: V) =>

@@ -65,7 +65,7 @@ CHECKS = [
         str,
     ),
     (
-        r"agrees with the spelling sign in (\d+) of \d+ \(p 5e-7\)",
+        r"agrees with the spelling sign in (\d+) of \d+, which is expected",
         "echoes/echoes.meta.json",
         ("checks", "spelling", "agree"),
         str,
@@ -203,6 +203,36 @@ CHECKS = [
         r"by the aligned verses themselves also (\d+);",
         "laws/laws.meta.json",
         ("known_strict",),
+        str,
+    ),
+    (
+        r"([\d,]+) forms \(a lemma with its morphology\) are written with and without",
+        "spelling/spelling.meta.json",
+        ("two_ways",),
+        lambda x: f"{x:,}",
+    ),
+    (
+        r"The late books write ([\d.]+) % of them full and Genesis–Kings",
+        "spelling/spelling.meta.json",
+        ("claim", "late_full"),
+        lambda x: f"{100 * x:.1f}",
+    ),
+    (
+        r"Chronicles has the fuller spelling in (\d+) of the 297 words",
+        "spelling/spelling.meta.json",
+        ("parallels", "synoptic", "later_fuller"),
+        str,
+    ),
+    (
+        r"late-language feature \(`plene_share`, by M163's rule\): held-out AUC 0\.948 → ([\d.]+),",
+        "dating/dating.meta.json",
+        ("held_out_auc",),
+        f3,
+    ),
+    (
+        r"After it the echoes direct 578 of 2,684 chapter pairs \((\d+) by language",
+        "echoes/echoes.meta.json",
+        ("bases", "language"),
         str,
     ),
     (

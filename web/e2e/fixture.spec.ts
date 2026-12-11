@@ -178,6 +178,8 @@ const PAGES = [
   '/laws?view=laws&code=covenant',
   '/cocited',
   '/cocited?least=2&fused=out',
+  '/spelling',
+  '/spelling?lemma=7225',
   '/cocited?unit=v%3A0&known=1',
   '/neighbourhood/c%3A0%3A1?hops=1&off=fused',
   '/pages',
@@ -1213,6 +1215,31 @@ test('the law codes: the known pairs, a pair side by side, the laws by code', as
   await expect(page.locator('.lw-law')).toContainText('Apodictic')
 })
 
+test('spelling: the claim, the known answers, a word’s spellings, and the line on its concordance page', async ({ page }) => {
+  await page.goto('/spelling')
+  await expect(page.locator('#spl-claim + p .dv-verdict')).toHaveText('Borne out')
+  await expect(page.getByText('1 of 2 as expected.')).toBeVisible()
+  await expect(page.locator('.spl-known li')).toHaveCount(2)
+  await expect(page.getByText(/Chronicles has the fuller one in 21 of the 25/)).toBeVisible()
+  await expect(page.locator('table.spl-words tbody tr')).toHaveCount(2)
+  await page.getByRole('button', { name: 'The spellings of ראשת / ראשית' }).click()
+  await expect(page).toHaveURL(/\/spelling\?lemma=7225$/)
+  const detail = page.locator('.spl-detail')
+  await expect(detail.locator('table').first().locator('tbody tr')).toHaveCount(2)
+  await expect(detail.locator('table').first()).toContainText('defective')
+  await page.reload()
+  await expect(detail.locator('table').nth(1).locator('tbody tr')).toHaveCount(2)
+  // a spelling finds its word
+  await page.getByRole('searchbox', { name: 'A spelling' }).fill('אלהים')
+  await page.getByRole('button', { name: 'Find' }).click()
+  await expect(page.locator('table.spl-words tbody tr')).toHaveCount(1)
+  // the concordance page says the word is written two ways, and leads back
+  await page.goto('/lemma/7225')
+  await expect(page.locator('.conc-spelling')).toContainText('Written two ways:')
+  await page.locator('.conc-spelling a').click()
+  await expect(page).toHaveURL(/\/spelling\?lemma=7225$/)
+})
+
 test('verses cited together: the claim, the known pairs, a lead with its sources, and the way in from a hit', async ({ page }) => {
   await page.goto('/cocited')
   await expect(page.locator('#cc-claim + p .dv-verdict')).toHaveText('Borne out')
@@ -1320,7 +1347,7 @@ test.describe('the offline app', () => {
 test.describe('the audit’s faults (M167)', () => {
   test('no table is left to the browser’s defaults', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
-    for (const path of ['/laws', '/cocited', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
+    for (const path of ['/laws', '/cocited', '/spelling?lemma=7225', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
       await loads(page, path)
       await expect(page.locator('main table').first()).toBeVisible()
       const bare = await page.evaluate(() =>
@@ -2039,7 +2066,7 @@ test.describe('one way to filter (M174)', () => {
     '/brackets', '/ciphers', '/citations', '/network?view=directions', '/divisions', '/gematria-links', '/gematria?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA',
     '/ketiv', '/laws', '/laws?view=laws', '/mainline', '/place-links', '/places?p=1', '/prophetic', '/retold', '/shifts?q=all',
     '/structure?view=small', '/structure?view=small&list=verses', '/sums',
-    '/phrases?view=spread&all=1', '/cocited', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
+    '/phrases?view=spread&all=1', '/cocited', '/spelling', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
   ]
   for (const path of LISTS) {
     test(`the list of ${path} can be exported, its page and all of it`, async ({ page, request }) => {

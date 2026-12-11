@@ -234,6 +234,36 @@ def _reception(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding 
     return build
 
 
+def _spelling(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
+    """Full and defective spelling: the late books fuller for the same forms; the known answers;
+    Chronicles the fuller side of its parallels."""
+
+    def build(meta: Meta, conn: sqlite3.Connection, alpha: float) -> Finding | None:
+        m = meta.get("spelling") or {}
+        c = m.get("claim")
+        if not c:
+            return None
+        if key == "spelling":
+            values = {"early": c.get("early_full"), "late": c.get("late_full"), "p": c.get("p"),
+                      "null": c.get("null_mean"), "forms": c.get("forms"),
+                      "occurrences": c.get("occurrences"),
+                      "shuffles": m.get("shuffles")}  # fmt: skip
+            holds = bool(c.get("holds"))
+        elif key == "spelling_known":
+            known = m.get("known") or []
+            values = {"found": sum(bool(k.get("holds")) for k in known), "of": len(known)}
+            holds = bool(m.get("known_holds"))
+        else:
+            s = (m.get("parallels") or {}).get("synoptic")
+            if not s or not s.get("tested"):
+                return None
+            values = {"later": s.get("later_fuller"), "of": s.get("pairs"), "p": s.get("p")}
+            holds = bool(s.get("holds"))
+        return Finding(key=key, verdict="holds" if holds else "fails", values=values)
+
+    return build
+
+
 def _cocited(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
     """Verses cited together: the pairs in a fused list of either verse against the verses
     shuffled over the citations; the pairs named in advance found."""

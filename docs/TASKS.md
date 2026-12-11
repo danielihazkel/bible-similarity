@@ -45,14 +45,16 @@ Result: 27,873 pairs from 11,285 passages; 18.95 % in a fused top 50 against 0.7
 ✔ Pairs the rabbis read together are listed with their sources, and the lists are scored against a gold that is not Sefaria's editors' choice.
 
 ## M180: Full and defective spelling (§16.95, D169; proposed P3)
-- [ ] `analysis/spelling.py`, `bsim spelling` (`spelling` in `bsim all`): OSHB's written forms (prefixes stripped) by lemma and morphology; the forms of one group that differ only in ו / י as vowel letters (the skeleton `wordplay` uses) are the fuller and the sparer spellings of one word
-- [ ] The claim, fixed before the first run: the late books (`dating.late`) spell the same forms fuller than the early ones (`dating.early`), against the book groups shuffled over each form's occurrences (the null of `theophoric`)
-- [ ] Known answers in config before the first run: דוד / דויד (Samuel and Kings spare, Chronicles full) and the others chosen then
-- [ ] Parallel verses: among the aligned pairs of `diffs`, the changes that are spelling only, and which side is fuller
-- [ ] The dating feature `plene_share` (it generalises `david_plene`), stored for every chapter; by M163's rule it joins `dating.features` only if the held-out AUC, with and without the lexemes, and the synoptic test are no worse with it
-- [ ] DB `spelling_forms`, `spelling_lemmas`, `spelling_books`; API `/spelling`, a spelling line on `/lemma`; Findings `spelling`, exports
-- [ ] Viewer: `/spelling` (Patterns → Words and names: the claim, the known answers, the books, the words written both ways), the concordance page's line; English and Hebrew. Not here: the scrolls' spellings (§16.78)
-- [ ] Tests: the groups and the vowel letters, the within-form share, the shuffle, the stage on a toy corpus, the dating feature and the feature list, the API, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+- [x] `analysis/spelling.py`, `bsim spelling` (`spelling` in `bsim all`): OSHB's written forms (prefixes stripped) by lemma and morphology; the forms of one group that differ only in ו / י as vowel letters (the skeleton `wordplay` uses) are the fuller and the sparer spellings of one word
+- [x] The claim, fixed before the first run: the late books (`dating.late`) spell the same forms fuller than the early ones (`dating.early`), against the book groups shuffled over each form's occurrences (the null of `theophoric`)
+- [x] Known answers in config before the first run: דוד / דויד (Samuel and Kings spare, Chronicles full) and the others chosen then
+- [x] Parallel verses: among the aligned pairs of `diffs`, the changes that are spelling only, and which side is fuller
+- [x] The dating feature `plene_share` (it generalises `david_plene`), stored for every chapter; by M163's rule it joins `dating.features` only if the held-out AUC, with and without the lexemes, and the synoptic test are no worse with it
+- [x] DB `spelling_forms`, `spelling_lemmas`, `spelling_books`; API `/spelling`, a spelling line on `/lemma`; Findings `spelling`, exports
+- [x] Viewer: `/spelling` (Patterns → Words and names: the claim, the known answers, the books, the words written both ways), the concordance page's line; English and Hebrew. Not here: the scrolls' spellings (§16.78)
+- [x] Tests: the groups and the vowel letters, the within-form share, the shuffle, the stage on a toy corpus, the dating feature and the feature list, the API, Findings and a public server (pytest); the page in both languages, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+Result: 2,169 forms written two ways; the late books 52.9 % full against 32.5 % (20.4 points, 8.9 under the shuffle, p 0.001); 5 of 5 known answers; Chronicles the fuller side in 262 of 297 parallel words; `plene_share` adopted (held-out AUC 0.948 → 0.970, 0.895 → 0.952 without the lexemes, the synoptic test unchanged), at the cost of the echoes' independent spelling check (§16.95, RESULTS.md).
 
 ✔ For a word written two ways, where each spelling stands; whether the late books' fuller spelling holds for the same forms, and whether it helps the late-language profile.
 

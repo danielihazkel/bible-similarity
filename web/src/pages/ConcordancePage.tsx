@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { useBooks, useLemma } from '../api/hooks'
+import { useBooks, useLemma, useSpellingLemma } from '../api/hooks'
 import { ExportCsv } from '../components/ExportCsv'
 import { HebrewText } from '../components/HebrewText'
 import { PagedList } from '../components/Pager'
@@ -12,6 +12,7 @@ import type { Highlight } from '../lib/highlight'
 import { unitLink } from '../lib/links'
 import { parsePage, useQueryParams } from '../lib/urlState'
 import '../i18n/pages/vocabulary'
+import '../i18n/pages/spelling'
 
 const PAGE_SIZE = 50
 
@@ -48,6 +49,8 @@ export function ConcordancePage() {
           {c.first.hapax && ` · ${m.vc.hapaxNote}`}
         </p>
       )}
+
+      <SpellingLine lemma={c.lemma} />
 
       <section aria-label={m.concordance.byBook}>
         <h2>{m.concordance.byBook}</h2>
@@ -112,5 +115,30 @@ export function ConcordancePage() {
         )}
       </PagedList>
     </div>
+  )
+}
+
+/** A word written two ways (§16.95): its spellings with their counts, and the way to its books. */
+function SpellingLine({ lemma }: { lemma: string }) {
+  const t = useLocale().m.spl
+  const d = useSpellingLemma(lemma).data
+  if (!d || d.n === 0) return null
+  const counts = new Map<string, number>()
+  for (const f of d.forms) counts.set(f.form, (counts.get(f.form) ?? 0) + f.n)
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4)
+  return (
+    <p className="muted small conc-spelling">
+      {t.twoWays}{' '}
+      {top.map(([form, n], i) => (
+        <span key={form}>
+          {i > 0 && ' · '}
+          <span className="he-label" dir="rtl" lang="he">
+            {form}
+          </span>{' '}
+          {n.toLocaleString('en-US')}
+        </span>
+      ))}{' '}
+      · <Link to={`/spelling?lemma=${encodeURIComponent(lemma)}`}>{t.where}</Link>
+    </p>
   )
 }

@@ -62,6 +62,7 @@ const LabelsPage = lazy(() => import('./pages/LabelsPage').then((m) => ({ defaul
 const EvalPage = lazy(() => import('./pages/EvalPage').then((m) => ({ default: m.EvalPage })))
 const NetworkPage = lazy(() => import('./pages/NetworkPage').then((m) => ({ default: m.NetworkPage })))
 const LawsPage = lazy(() => import('./pages/LawsPage').then((m) => ({ default: m.LawsPage })))
+const SpellingPage = lazy(() => import('./pages/SpellingPage').then((m) => ({ default: m.SpellingPage })))
 const CocitedPage = lazy(() => import('./pages/CocitedPage').then((m) => ({ default: m.CocitedPage })))
 const PropheticPage = lazy(() => import('./pages/PropheticPage').then((m) => ({ default: m.PropheticPage })))
 const MainlinePage = lazy(() => import('./pages/MainlinePage').then((m) => ({ default: m.MainlinePage })))
@@ -157,6 +158,7 @@ export function App() {
           <Route path="prophetic" element={<PropheticPage />} />
           <Route path="laws" element={<LawsPage />} />
           <Route path="cocited" element={<CocitedPage />} />
+          <Route path="spelling" element={<SpellingPage />} />
           <Route path="pentateuch" element={<PentateuchPage />} />
           <Route path="citations" element={<CitationsPage />} />
           <Route path="findings" element={<FindingsPage />} />

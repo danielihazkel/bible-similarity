@@ -59,6 +59,7 @@ import { wtHe } from './pages/he/witnesses'
 import { chHe } from './pages/he/chronology'
 import { smHe } from './pages/he/sums'
 import { vcHe } from './pages/he/vocabulary'
+import { splHe } from './pages/he/spelling'
 import { glossHe } from './pages/he/glossary'
 import { trHe } from './pages/he/tours'
 import { wkHe } from './pages/he/week'
@@ -177,6 +178,7 @@ export const he: Messages = {
     week: { label: 'פרשת השבוע', hint: 'הפרשה של השבת הקרובה, ההפטרה שלה ומה שהניתוחים מצאו בה' },
     tours: { label: 'סיורים מודרכים', hint: 'ארבעה סיורים קצרים בממצאים החזקים, משפט על כל עמוד' },
     glossary: { label: 'מילון מונחים', hint: 'מונחי הסטטיסטיקה והחיפוש שהעמודים משתמשים בהם (p, q, G², nDCG …), כל אחד בכמה מילים' },
+    spelling: { label: 'כתיב מלא וחסר', hint: 'מילים שנכתבות עם אם קריאה ובלעדיה (דוד, דויד): לפי ספר, ומלא יותר בספרים המאוחרים' },
     vocabulary: { label: 'אוצר המילים', hint: 'מילים חדשות ספר אחר ספר מול חוק היפס, מילים יחידאיות, השימוש הראשון בכל מילה' },
     sums: { label: 'האם החשבון מסתדר?', hint: 'רשימות מול הסכומים שהכתוב נותן (במדבר א, עזרא ב), והמספרים של כתובים מקבילים' },
     els: { label: 'אותיות בדילוג שווה', hint: 'שמות בדילוג שווה בתורה, נספרים מול ערבובים: אין צפנים' },
@@ -637,6 +639,7 @@ export const he: Messages = {
   bn: bnHe,
   sm: smHe,
   vc: vcHe,
+  spl: splHe,
   rc: rcHe,
   sf: sfHe,
   prc: prcHe,

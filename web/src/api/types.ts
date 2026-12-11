@@ -619,6 +619,26 @@ export type ProphForm = 'messenger' | 'woe' | 'nations' | 'lawsuit' | 'call'
 export type LawsResponse = S['LawsResponse']
 export type LawList = S['LawList']
 export type Law = S['Law']
+/** `/spelling`'s claim: the share of full spellings late and early, and its shuffle */
+export type SpellingClaim = {
+  early_full: number | null
+  late_full: number | null
+  difference: number
+  null_mean: number
+  null_max: number
+  p: number
+  holds: boolean
+  occurrences: number
+  early_n: number
+  late_n: number
+  forms: number
+  forms_both: number
+}
+export type SpellingSynoptic = { pairs: number; later_fuller: number; earlier_fuller: number; p: number | null; tested: boolean; holds: boolean }
+export type SpellingResponse = Omit<S['SpellingResponse'], 'claim' | 'rest' | 'synoptic'> & { claim: SpellingClaim; rest: SpellingClaim | null; synoptic: SpellingSynoptic | null }
+export type SpellingLemma = S['SpellingLemma']
+export type SpellingLemmas = S['SpellingLemmas']
+export type SpellingLemmaDetail = S['SpellingLemmaDetail']
 export type CocitedCorpus = S['CocitedSource']['corpus']
 export type CocitedSource = S['CocitedSource']
 export type CocitedPair = S['CocitedPair']
@@ -924,6 +944,9 @@ export type FindingKey =
   | 'laws'
   | 'cocited'
   | 'cocited_known'
+  | 'spelling'
+  | 'spelling_known'
+  | 'spelling_parallels'
   | 'borrowing'
   | 'citations'
   | 'voices'

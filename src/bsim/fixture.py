@@ -903,6 +903,7 @@ def write_inputs(cfg, tmp_path):
         "cohortative_wayyiqtol",
         "david_plene",
         "yah_short",
+        "plene_share",
     ]
     date_dir = art / "dating"
     date_dir.mkdir(parents=True, exist_ok=True)
@@ -2767,6 +2768,59 @@ def write_laws(cfg):
     (out / "laws.meta.json").write_text(json.dumps(meta), "utf-8")
 
 
+def write_spelling(cfg):
+    """A `bsim spelling` run (§16.95), made up: ראשית written spare (ראשת, 2 in book 0) and full
+    (ראשית, 3 in book 1); a second lemma with no late occurrence."""
+    out = resolve_path(cfg, "artifacts") / "spelling"
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [
+            (1, "7225", "Ncfsa", "ראשת", "ראשת", 0, 0, 2, 2, 0),
+            (1, "7225", "Ncfsa", "ראשת", "ראשית", 1, 1, 3, 0, 3),
+            (2, "430", "Ncmpa", "אלהם", "אלהם", 0, 0, 1, 1, 0),
+            (2, "430", "Ncmpa", "אלהם", "אלהים", 1, 1, 4, 4, 0),
+        ],
+        columns=["form_id", "lemma", "morph", "skeleton", "form", "matres", "full", "n", "early",
+                 "late"],
+    ).to_parquet(out / "forms.parquet")  # fmt: skip
+    pd.DataFrame(
+        [
+            ("430", "אלהם", "אלהים", 1, 5, 4, 5, 4, 0, 0),
+            ("7225", "ראשת", "ראשית", 1, 5, 3, 2, 0, 3, 3),
+        ],
+        columns=["lemma", "spare", "fuller", "forms", "n", "full", "early_n", "early_full",
+                 "late_n", "late_full"],
+    ).to_parquet(out / "lemmas.parquet")  # fmt: skip
+    pd.DataFrame([(0, 7, 4), (1, 3, 3)], columns=["book_id", "n", "full"]).to_parquet(
+        out / "books.parquet"
+    )
+    pd.DataFrame(
+        [("430", 0, 5, 4), ("7225", 0, 2, 0), ("7225", 1, 3, 3)],
+        columns=["lemma", "book_id", "n", "full"],
+    ).to_parquet(out / "lemma_books.parquet")
+    claim = {"early_full": 0.5714, "late_full": 1.0, "difference": 0.4286, "null_mean": 0.1,
+             "null_max": 0.3, "p": 0.01, "holds": True, "occurrences": 10, "early_n": 7,
+             "late_n": 3, "forms": 2, "forms_both": 1}  # fmt: skip
+    meta = {
+        "words": 40, "forms": 12, "two_ways": 2, "occurrences": 10, "full": 7, "lemmas": 2,
+        "claim": claim, "rest": {**claim, "p": 0.04}, "shuffles": 100, "alpha": 0.05,
+        "known": [
+            {"lemma": "7225", "books": ["Gen"], "side": "spare", "expected": None, "n": 2,
+             "full": 0, "share": 0.0, "holds": True},
+            {"lemma": "430", "books": [], "side": None, "expected": 5, "n": 5, "full": 4,
+             "share": None, "holds": False},
+        ],
+        "known_holds": False,
+        "parallels": {
+            "pairs": 25,
+            "by_books": [{"a_book": 0, "b_book": 1, "pairs": 25, "a_fuller": 4, "b_fuller": 21}],
+            "synoptic": {"pairs": 25, "later_fuller": 21, "earlier_fuller": 4, "p": 0.0009,
+                         "tested": True, "holds": True},
+        },
+    }  # fmt: skip
+    (out / "spelling.meta.json").write_text(json.dumps(meta), "utf-8")
+
+
 def write_cocited(cfg):
     """A `bsim cocited` run (§16.94), made up: v0 / v3 cited together by a Mishnah and a Bavli
     passage (a known pair, in v0's fused list), v1 / v5 by one midrash, v2 / v5 by two passages
@@ -2975,6 +3029,7 @@ def build_fixture_db(tmp_path, semantic="sm"):
     write_prophetic(cfg)
     write_laws(cfg)
     write_cocited(cfg)
+    write_spelling(cfg)
     return cfg, run_build_db(cfg, log=lambda _: None)
 
 

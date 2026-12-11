@@ -76,6 +76,7 @@ export const NAV: NavEntry[] = [
         { to: '/roots', key: 'roots' },
         { to: '/binomials', key: 'binomials' },
         { to: '/vocabulary', key: 'vocabulary' },
+        { to: '/spelling', key: 'spelling' },
         { to: '/domains', key: 'domains' },
         { to: '/names', key: 'names' },
         { to: '/divine', key: 'divine' },

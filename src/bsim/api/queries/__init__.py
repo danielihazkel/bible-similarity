@@ -321,6 +321,12 @@ from bsim.api.queries.senses import (
     lemma_shift,
     shifts_page,
 )
+from bsim.api.queries.spelling import (
+    spelling_books,
+    spelling_labels,
+    spelling_lemma,
+    spelling_lemmas_page,
+)
 from bsim.api.queries.sums import sums_items, sums_lists, sums_parallels_page
 from bsim.api.queries.syntax import (
     dialogue_targets,
@@ -410,6 +416,10 @@ __all__ = [
     "cocited_pairs_page",
     "cocited_sources",
     "cocited_touching",
+    "spelling_books",
+    "spelling_labels",
+    "spelling_lemma",
+    "spelling_lemmas_page",
     "corpus_lemma_total",
     "count",
     "dating_books",
