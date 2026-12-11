@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "bible-similarity"
+abstract: >-
+  For every verse, chapter, parasha and Masoretic pericope of the Hebrew Bible, the most similar
+  units by wording, by meaning and by both, with pattern analyses of the text and a web viewer.
+authors:
+  - family-names: Ezekiel
+    given-names: Daniel
+repository-code: "https://github.com/danielihazkel/bible-similarity"
+license: MIT
+version: 0.1.0
+keywords:
+  - Hebrew Bible
+  - Tanakh
+  - text similarity
+  - intertextuality
+  - digital humanities

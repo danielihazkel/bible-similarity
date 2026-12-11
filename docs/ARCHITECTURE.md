@@ -87,9 +87,10 @@ The system has two halves:
 ```
 bible-similarity/
 ├── README.md
+├── LICENSE / CITATION.cff          # the code: MIT (D167); the data keeps its sources' terms (README, docs/DEPLOY.md)
 ├── CLAUDE.md
 ├── pyproject.toml / uv.lock        # uv-managed; torch from the cu126 index, in the default `ml` group (left out of the public image)
-├── docs/                           # ARCHITECTURE, DESIGN (§16 in design/ANALYSES.md), TASKS (finished ones in TASKS_DONE), RESULTS (metrics only), DEPLOY (a public copy); genealogy/PROGRESS.md (the family tree's hand-off)
+├── docs/                           # ARCHITECTURE, DESIGN (§16 in design/ANALYSES.md), TASKS (finished ones in TASKS_DONE), RESULTS (metrics only), DEPLOY (a public copy); releases/ (notes per version); genealogy/PROGRESS.md (the family tree's hand-off)
 ├── curation/genealogy/             # the family tree's review files, one per block (keys and references only; §16.63)
 ├── configs/
 │   ├── default.yaml                # all paths, hyperparameters, k, seeds

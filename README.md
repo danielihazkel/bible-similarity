@@ -42,13 +42,28 @@ Your labels: mark pairs on Discoveries or in a passage's similar list as *real*,
 
 Viewer development: run `uv run bsim serve` and, in `web/`, `npm run dev` (http://localhost:5173, proxies `/api`). `npm run lint` and `npm test` check the frontend; `npm run e2e` runs the Playwright smoke and accessibility tests against `bsim serve` (the real DB), and `npm run e2e:fixture` the same kind of checks against `bsim fixture-serve`, a tiny synthetic DB that needs no data or model (what CI runs). After changing an API response model, run `npm run gen:api` (in `web/`) to regenerate the API schema types; `tsc` then reports any hand-written type in `src/api/types.ts` that no longer matches.
 
-## Data & licenses
+## Licence
+
+The code and the docs of this repository are under the [MIT licence](LICENSE). To cite the project, see [CITATION.cff](CITATION.cff).
+
+The licence covers what is in the repository, and the repository holds no data: no text of the Bible beyond single verses quoted in tests, no downloaded source, no model and no result. `bsim download` fetches the sources below, each under its own terms, and what you build from them (the results DB, a fine-tuned encoder, a public copy of the viewer) carries those terms, not the MIT licence. Four of the sources allow non-commercial use only, and two are share-alike: [docs/DEPLOY.md](docs/DEPLOY.md), step 4, says what each asks of a copy you publish.
+
+The family tree's review files (`curation/genealogy/`) name each person by the key STEPBible's TIPNR gives them (CC BY 4.0); the links and their proof verses are this project's.
+
+## Data and their terms
 - Hebrew text and morphology: [OSHB morphhb](https://github.com/openscriptures/morphhb) (WLC: public domain; morphology: CC BY 4.0)
-- Display text: Sefaria, *Miqra according to the Masorah* (CC-BY-SA)
-- Parasha boundaries and cross-links: [Sefaria-Export](https://github.com/Sefaria/Sefaria-Export)
+- Display text: Sefaria, *Miqra according to the Masorah* (CC BY-SA)
+- Parasha boundaries, cross-links and the rabbinic citations of each verse: [Sefaria-Export](https://github.com/Sefaria/Sefaria-Export) (the links: CC BY 4.0)
 - Word senses and semantic domains: [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) (© United Bible Societies, adapted from the Semantic Dictionary of Biblical Hebrew; CC BY-SA 4.0)
-- Strong's parts of speech: [OpenScriptures HebrewLexicon](https://github.com/openscriptures/HebrewLexicon) (CC BY 4.0)
-- Clauses, phrases and their functions: [ETCBC BHSA](https://github.com/ETCBC/bhsa) (Eep Talstra Centre for Bible and Computer; CC BY-NC 4.0)
+- Strong's parts of speech and name types: [OpenScriptures HebrewLexicon](https://github.com/openscriptures/HebrewLexicon) (CC BY 4.0)
+- A second gold set, and places with their coordinates: OpenBible.info cross-references and Geocoding (CC BY)
+- Which person or place each name is: STEPBible TIPNR (CC BY 4.0)
+- The base map: Natural Earth (public domain)
+- Haftarot: Hebcal leyning (BSD 2-Clause)
+- The Masorah's reference figures: Ginsburg's Masorah, 1897 (public domain)
+- Clauses, phrases and their functions: [ETCBC BHSA](https://github.com/ETCBC/bhsa) (Eep Talstra Centre for Bible and Computer; **CC BY-NC 4.0**)
+- A third gold set, also extra training pairs of the encoder: the ETCBC parallels (**CC BY-NC 4.0**)
+- Other witnesses: the Samaritan Pentateuch (DT-UCPH) and the Dead Sea Scrolls (ETCBC `dss`) (**CC BY-NC 4.0**)
 - Models: [BEREL 3.0](https://huggingface.co/dicta-il/BEREL_3.0) (Apache-2.0), [BGE-M3](https://huggingface.co/BAAI/bge-m3) (MIT)
 
-The data is downloaded by `bsim download` and is not stored in this repository. For personal and research use.
+The viewer's footer credits the sources of what it shows, and says "For personal and research use": that is about the data a server shows, which the non-commercial sources limit, not about the code.

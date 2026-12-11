@@ -3,6 +3,8 @@ name = "bsim"
 version = "0.1.0"
 description = "Top-k similar verses, chapters, parashiyot and pericopes in the Hebrew Bible"
 readme = "README.md"
+license = "MIT"                # the code; each data source keeps its own terms (README, docs/DEPLOY.md)
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "numpy>=1.26",

@@ -20,7 +20,7 @@ FROM python:3.11.14-slim AS app
 COPY --from=ghcr.io/astral-sh/uv:0.9.20 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-default-groups --no-install-project
 COPY src/ src/
 COPY configs/ configs/

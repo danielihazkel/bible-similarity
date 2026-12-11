@@ -19,10 +19,13 @@ Finished milestones (M0–M141, M144–M146, H1–H5) are in [TASKS_DONE.md](TAS
 Chosen by the owner from a survey of the docs, the pipeline and the viewer: a licence and a release, three analyses, a phone round. Not chosen: pericope lists, a labelling sprint, a test run for the model in use, backup and restore of the personal data, the split of `api/hooks.ts`, more tours. Dropped: words in sevens, which §16.2 already tested (`leitwort_numbers`, the divisors 6 to 13). Every analysis milestone as M163–M166 were: every tunable value in `configs/default.yaml`, the claims and the known answers fixed in config before the first run, a `Source` in `store/analyses.py`, the tables in `store/schema.sql`, the fixture, Findings and the dossier, an export, the page in both catalogs and its own stylesheet (D150), the stage in `bsim all`; pytest, vitest, fixture e2e with axe, smoke on the real build.
 
 ## M178: A licence and a first release (D167; proposed P1)
-- [ ] `LICENSE`: MIT (the owner's choice, 2026-12-10), 2026, the git author's name; `license` in `pyproject.toml` and `web/package.json`
-- [ ] README: "For personal and research use" replaced by what holds: the code MIT, each data source under its own terms (the table of `docs/DEPLOY.md`, step 4), no data, model or result in the repo
-- [ ] `git ls-files` gone through for third-party content (the fonts and icons of `web/public`, `curation/genealogy`, the fixture's texts), with a notice where one is owed
-- [ ] `CITATION.cff`; release notes drawn from RESULTS.md
+- [x] `LICENSE`: MIT (the owner's choice, 2026-12-10), 2026, the git author's name; `license` and `license-files` in `pyproject.toml`, `license` in `web/package.json` and `video/package.json` (and their lock files' root entries)
+- [x] README: "For personal and research use" replaced by what holds: the code MIT, each data source under its own terms (`docs/DEPLOY.md`, step 4), no data, model or result in the repo; the sources the list lacked added (OpenBible, TIPNR, Natural Earth, Hebcal, Ginsburg, the ETCBC parallels, the Samaritan Pentateuch, the scrolls)
+- [x] `git ls-files` gone through (1,089 files): no third-party file. The icons are drawn by `web/scripts/icons.mjs`, the fonts come from npm, the fixture's six verses are made up; pointed verses are quoted singly in tests; `curation/genealogy` names people by TIPNR's keys (CC BY 4.0), now credited in the README
+- [x] Not changed: the viewer's footer still says "For personal and research use" (D4): it is about the data a server shows, which the non-commercial sources limit
+- [x] `CITATION.cff`; release notes drawn from RESULTS.md (`docs/releases/v0.1.0.md`)
+- [x] The public image carries the licence (`Dockerfile` copies `LICENSE` beside the README); a wheel built from the image's context has `License-Expression: MIT` and the file. The image itself not rebuilt
+- [x] Checks: `uv lock --check`, `npm ci --dry-run` in `web/`, ruff, pytest (no code changed)
 - [ ] The tag `v0.1.0` and the GitHub release: at the owner's word in that session only
 
 ✔ The public repo says under what terms its code may be used, and has a release to point to.
