@@ -52,6 +52,7 @@ import type { chEn } from './pages/chronology'
 import type { smEn } from './pages/sums'
 import type { vcEn } from './pages/vocabulary'
 import type { splEn } from './pages/spelling'
+import type { tmEn } from './pages/teamim'
 import type { glossEn } from './pages/glossary'
 import type { trEn } from './pages/tours'
 import type { wkEn } from './pages/week'
@@ -180,6 +181,7 @@ const core = {
     psalms: { label: 'Psalms', hint: 'Gunkel\'s genres from the counted form; where the laments turn' },
     cocited: { label: 'Cited together', hint: 'Two verses one passage of the Mishnah, a Talmud or a midrash cites: the pairs, their sources, and the ones the lists miss' },
     laws: { label: 'Law codes', hint: 'The Covenant, Holiness and Deuteronomic codes: each law’s form, the laws given again, side by side' },
+    teamim: { label: 'Accents (te’amim)', hint: 'Every accent by name: the rare ones word by word, the tradition’s counts, verses chanted alike' },
     prophetic: { label: 'Prophetic forms', hint: 'The messenger formula, woe sayings, oracles against the nations, the lawsuit, the call' },
     poetry: { label: 'Poetry', hint: 'Parallel verse halves' },
     wordplay: { label: 'Wordplay', hint: 'Sound-alike words' },
@@ -266,7 +268,7 @@ const core = {
 
   modes: {
     label: 'Similarity mode',
-    names: { lexical: 'Lexical', semantic: 'Semantic', fused: 'Fused', structural: 'Structural', domain: 'Domains', syntax: 'Clauses' } satisfies Record<Mode, string>,
+    names: { lexical: 'Lexical', semantic: 'Semantic', fused: 'Fused', structural: 'Structural', domain: 'Domains', syntax: 'Clauses', teamim: 'Chant' } satisfies Record<Mode, string>,
     hints: {
       lexical: 'Shared wording: BM25 / TF-IDF over OSHB lemmas, formulas down-weighted',
       semantic: 'Shared meaning: fine-tuned BEREL embeddings (CSLS)',
@@ -277,6 +279,7 @@ const core = {
         'Same semantic fields, any words: BM25 / TF-IDF over the SDBH domain of each word in context (Move, Weak, Waterbodies…)',
       syntax:
         'Built the same way, any words: BM25 / TF-IDF over the BHSA clauses — their types, the functions of their phrases in order, narration or speech',
+      teamim: 'Chanted alike, any words: BM25 over runs of the verse’s accents (te’amim), the prose books and the poetic books apart. Verses only',
     } satisfies Record<Mode, string>,
     score: (mode: string) => `${mode} score`,
     top: 'Top',
@@ -653,6 +656,7 @@ export interface Groups {
   sm: typeof smEn
   vc: typeof vcEn
   spl: typeof splEn
+  tm: typeof tmEn
   rc: typeof rcEn
   sf: typeof sfEn
   prc: typeof prcEn

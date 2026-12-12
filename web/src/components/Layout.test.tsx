@@ -75,7 +75,7 @@ describe('Layout navigation', () => {
       'Letters and numbers',
       'Narrative',
     ])
-    expect(lists.reduce((n, l) => n + l.querySelectorAll('a').length, 0)).toBe(34) // the main line (M164), the prophetic forms (M165), spelling (M180)
+    expect(lists.reduce((n, l) => n + l.querySelectorAll('a').length, 0)).toBe(35) // the main line (M164), the prophetic forms (M165), spelling (M180), the accents (M181)
   })
 
   it('opens the current page’s group with the phone menu', () => {

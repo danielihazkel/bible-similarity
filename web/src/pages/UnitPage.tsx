@@ -32,7 +32,7 @@ import { unitLabel, verseRef } from '../lib/names'
 import { clauseBreaks, colonBreaks } from '../lib/cola'
 import { isFound } from '../lib/dossier'
 import { diffHighlight, highlightFor, type Highlight } from '../lib/highlight'
-import { DEFAULT_K, DEFAULT_MODE, parseExclude, parseK, parseMode, useQueryParams } from '../lib/urlState'
+import { DEFAULT_K, DEFAULT_MODE, MODES, parseExclude, parseK, parseMode, useQueryParams, VERSE_MODES } from '../lib/urlState'
 import '../i18n/pages/meter'
 import '../i18n/pages/patterns'
 import '../i18n/pages/reader'
@@ -54,7 +54,8 @@ function UnitView({ detail }: { detail: UnitDetail }) {
   const { unit, verses } = detail
   const [params, update] = useQueryParams()
   const { search } = useLocation()
-  const mode = parseMode(params.get('mode'))
+  const modes = unit.unit_type === 'verse' ? VERSE_MODES : MODES
+  const mode = parseMode(params.get('mode'), modes)
   const k = parseK(params.get('k'))
   const exclude = parseExclude(params.get('exclude'), unit.unit_type)
   const similar = useSimilar(unit.unit_id, mode, k, exclude)
@@ -278,7 +279,7 @@ function UnitView({ detail }: { detail: UnitDetail }) {
         <div className="results-head">
           <h2>{m.unit.similarOf(unit.unit_type)}</h2>
           <div className="toolbar results-bar">
-            <ModeToggle value={mode} onChange={(m) => update({ mode: m === DEFAULT_MODE ? null : m })} />
+            <ModeToggle modes={modes} value={mode} onChange={(m) => update({ mode: m === DEFAULT_MODE ? null : m })} />
             <KSelect value={k} onChange={(v) => update({ k: v === DEFAULT_K ? null : String(v) })} />
             <ExcludeMenu type={unit.unit_type} value={exclude} onChange={(v) => update({ exclude: v.join(',') })} />
             {isVerse && (

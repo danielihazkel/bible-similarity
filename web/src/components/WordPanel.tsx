@@ -11,6 +11,7 @@ import '../i18n/pages/ciphers'
 import '../i18n/pages/domains'
 import '../i18n/pages/gematria'
 import '../i18n/pages/roots'
+import '../i18n/pages/teamim'
 import '../styles/components/WordPanel.css'
 
 const CIPHERS: CipherName[] = ['atbash', 'albam']
@@ -22,11 +23,14 @@ export function WordPanel({
   displayIdx,
   onClose,
   notes,
+  accents,
 }: {
   verse: Verse
   displayIdx: number
   onClose: () => void
   notes?: { label: string; text: string }[]
+  /** the word's accents by name (the layered reader, §16.96): keys of `m.tm.names` */
+  accents?: string[]
 }) {
   const { m, locale } = useLocale()
   const words = useWords(verse.verse_id)
@@ -52,6 +56,11 @@ export function WordPanel({
           {m.word.close}
         </button>
       </div>
+      {accents && accents.length > 0 && (
+        <p className="small word-accents">
+          <b>{m.tm.wordAccents}</b> <Link to="/teamim">{accents.map((a) => m.tm.names[a] ?? a).join(' · ')}</Link>
+        </p>
+      )}
       {notes && notes.length > 0 && (
         <ul className="word-notes small" aria-label={m.word.layers}>
           {notes.map((n, i) => (

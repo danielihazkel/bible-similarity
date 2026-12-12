@@ -65,6 +65,7 @@ export const NAV: NavEntry[] = [
         { to: '/forms', key: 'forms' },
         { to: '/psalms', key: 'psalms' },
         { to: '/prophetic', key: 'prophetic' },
+        { to: '/teamim', key: 'teamim' },
         { to: '/wordplay', key: 'wordplay' },
         { to: '/brackets', key: 'brackets' },
         { to: '/divisions', key: 'divisions' },

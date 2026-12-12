@@ -348,7 +348,13 @@ function ReaderView({ detail }: { detail: UnitDetail }) {
         })}
       </ol>
       {word ? (
-        <WordPanel verse={word.verse} displayIdx={word.idx} onClose={() => setWord(undefined)} notes={decorate(word.verse, rv.get(word.verse.verse_id))(word.idx)?.notes} />
+        <WordPanel
+          verse={word.verse}
+          displayIdx={word.idx}
+          onClose={() => setWord(undefined)}
+          notes={decorate(word.verse, rv.get(word.verse.verse_id))(word.idx)?.notes}
+          accents={(rv.get(word.verse.verse_id)?.teamim?.[word.idx] ?? '').split(' ').filter(Boolean)}
+        />
       ) : (
         <p className="muted small hint">{m.word.clickHint}</p>
       )}

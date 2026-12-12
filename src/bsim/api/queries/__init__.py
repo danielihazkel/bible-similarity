@@ -342,6 +342,12 @@ from bsim.api.queries.syntax import (
     voice_pairs,
     voice_speakers,
 )
+from bsim.api.queries.teamim import (
+    teamim_accent,
+    teamim_accents,
+    teamim_common,
+    teamim_words_page,
+)
 from bsim.api.queries.vocabulary import vocabulary_books, vocabulary_lemma
 from bsim.api.queries.witnesses import (
     witnesses_books,
@@ -420,6 +426,10 @@ __all__ = [
     "spelling_labels",
     "spelling_lemma",
     "spelling_lemmas_page",
+    "teamim_accent",
+    "teamim_accents",
+    "teamim_common",
+    "teamim_words_page",
     "corpus_lemma_total",
     "count",
     "dating_books",

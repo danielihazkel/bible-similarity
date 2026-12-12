@@ -149,6 +149,18 @@ def spelling(config: ConfigOpt = None) -> None:
 
 
 @app.command()
+def teamim(config: ConfigOpt = None) -> None:
+    """The accents verse by verse: the rare ones, the counts, neighbours by chant (§16.96)."""
+    from bsim.analysis.teamim import run_teamim
+
+    try:
+        run_teamim(load_config(config), log=typer.echo)
+    except RuntimeError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(code=1) from e
+
+
+@app.command()
 def theophoric(config: ConfigOpt = None) -> None:
     """Personal names built on God's name: their forms by book, the short ending late (§16.90)."""
     from bsim.analysis.theophoric import run_theophoric

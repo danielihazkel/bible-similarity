@@ -180,6 +180,9 @@ const PAGES = [
   '/cocited?least=2&fused=out',
   '/spelling',
   '/spelling?lemma=7225',
+  '/teamim',
+  '/teamim?accent=prose%3Ashalshelet&rare=prose%3Ashalshelet',
+  '/unit/v%3A0?mode=teamim',
   '/cocited?unit=v%3A0&known=1',
   '/neighbourhood/c%3A0%3A1?hops=1&off=fused',
   '/pages',
@@ -1215,6 +1218,40 @@ test('the law codes: the known pairs, a pair side by side, the laws by code', as
   await expect(page.locator('.lw-law')).toContainText('Apodictic')
 })
 
+test('the accents: the claim, the counts, the rare words, a verse by chant, and a word’s accents in the reader', async ({ page }) => {
+  await page.goto('/teamim')
+  await expect(page.locator('#tm-claim + p .dv-verdict')).toHaveText('Borne out')
+  await expect(page.getByText('1 of 2 as counted.')).toBeVisible()
+  await expect(page.locator('.tm-known li')).toHaveCount(2)
+  await expect(page.locator('.tm-known li').nth(1)).toContainText('Listed, not found here: B0 1:0, B0 1:1.')
+  await expect(page.locator('table.tm-scores tbody tr')).toHaveCount(2)
+  // the one rare accent's one word, and its accent book by book
+  const rare = page.locator('#tm-rare').locator('xpath=..')
+  await expect(rare.locator('tbody tr')).toHaveCount(1)
+  await expect(rare.locator('tbody tr')).toContainText('Shalshelet')
+  await page.getByRole('button', { name: 'Silluq · Prose books book by book' }).click()
+  await expect(page).toHaveURL(/\/teamim\?accent=prose%3Asilluq$/)
+  await expect(page.locator('.tm-detail tbody tr')).toHaveCount(2)
+  await page.reload()
+  await expect(page.locator('.tm-detail tbody tr')).toHaveCount(2)
+  // the commonest chant leads to its first verse's neighbours by chant
+  await page.locator('table.tm-common tbody tr').first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/unit\/v%3A1\?mode=teamim$/)
+  await expect(page.getByRole('radio', { name: 'Chant' })).toBeChecked()
+  await page.goto('/unit/v%3A0?mode=teamim')
+  await expect(page.locator('.hits .hit')).toHaveCount(2) // the neighbouring verses are hidden, as in every mode
+  // a chapter has no list by chant: the mode is not offered, and the address falls back
+  await page.goto('/unit/c%3A0%3A1?mode=teamim')
+  await expect(page.getByRole('radio', { name: 'Fused' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Chant' })).toHaveCount(0)
+  // the reader's word panel names the word's accent
+  await page.goto('/read/c%3A0%3A1')
+  await page.locator('.reader-text [data-word]').nth(3).click()
+  await expect(page.locator('.word-accents')).toHaveText('Accents Silluq')
+  await page.locator('.word-accents a').click()
+  await expect(page).toHaveURL(/\/teamim$/)
+})
+
 test('spelling: the claim, the known answers, a word’s spellings, and the line on its concordance page', async ({ page }) => {
   await page.goto('/spelling')
   await expect(page.locator('#spl-claim + p .dv-verdict')).toHaveText('Borne out')
@@ -1347,7 +1384,7 @@ test.describe('the offline app', () => {
 test.describe('the audit’s faults (M167)', () => {
   test('no table is left to the browser’s defaults', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
-    for (const path of ['/laws', '/cocited', '/spelling?lemma=7225', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
+    for (const path of ['/laws', '/cocited', '/spelling?lemma=7225', '/teamim', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
       await loads(page, path)
       await expect(page.locator('main table').first()).toBeVisible()
       const bare = await page.evaluate(() =>
@@ -2066,7 +2103,7 @@ test.describe('one way to filter (M174)', () => {
     '/brackets', '/ciphers', '/citations', '/network?view=directions', '/divisions', '/gematria-links', '/gematria?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA',
     '/ketiv', '/laws', '/laws?view=laws', '/mainline', '/place-links', '/places?p=1', '/prophetic', '/retold', '/shifts?q=all',
     '/structure?view=small', '/structure?view=small&list=verses', '/sums',
-    '/phrases?view=spread&all=1', '/cocited', '/spelling', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
+    '/phrases?view=spread&all=1', '/cocited', '/spelling', '/teamim', '/reception', '/reception?unit=v%3A0', '/witnesses', '/lemma/7225', '/domains/002',
   ]
   for (const path of LISTS) {
     test(`the list of ${path} can be exported, its page and all of it`, async ({ page, request }) => {

@@ -59,14 +59,16 @@ Result: 2,169 forms written two ways; the late books 52.9 % full against 32.5 % 
 ✔ For a word written two ways, where each spelling stands; whether the late books' fuller spelling holds for the same forms, and whether it helps the late-language profile.
 
 ## M181: Te'amim patterns (§16.96, D170; proposed P4)
-- [ ] `text/accents.py` names every accent of a token, in the prose system and in the poetic one (it knows the pauses and their levels only); the signs two accents share listed as such
-- [ ] `analysis/teamim.py`, `bsim teamim` (`teamim` in `bsim all`): each verse's accent sequence, the counts by book, every occurrence of the rare accents (shalshelet, qarne para, merkha kefula and the like)
-- [ ] Known answers in config before the first run: the tradition's counts of the rare accents (the seven shalshelets of the prose books among them), each with its source; a count that differs on MAM's text is said, not tuned away
-- [ ] A mode `bm25_teamim` over accent n-grams (as `lexical/morph.py` and `lexical/syntax.py` build theirs): its own mode, not fused (D32, D62), in the eval report with the other systems
-- [ ] The claim, fixed before the first run: verses chanted alike are built alike (they share `bm25_syntax` neighbours more than pairs matched for length)
-- [ ] DB `teamim_verses`, `teamim_rare`, `teamim_books`; API `/teamim`; the reader's word panel names a word's accent (no nineteenth toggle); Findings `teamim`, exports
-- [ ] Viewer: `/teamim` (Patterns → Poetry and form: the rare accents and their verses, the counts against the tradition's, the commonest sequences); the mode in the unit page's mode control; English and Hebrew
-- [ ] Tests: every accent named in both systems, the shared signs, the sequences and the rare ones, the mode's tokens, the stage on a toy corpus, the API, the reader, Findings and a public server (pytest); the page in both languages, the mode, the nav (vitest); fixture e2e with axe, smoke on the real build
+- [x] `text/teamim.py` names every accent of a token, in the prose system and in the poetic one (`text/accents.py` knows the pauses and their levels only, and is left as it is: four stages are fingerprinted on it); the signs two accents share listed as such
+- [x] `analysis/teamim.py`, `bsim teamim` (`teamim` in `bsim all`): each verse's accent sequence, the counts by book, every occurrence of the rare accents (shalshelet, qarne para, merkha kefula and the like)
+- [x] Known answers in config before the first run: the tradition's counts of the rare accents (the seven shalshelets of the prose books among them), each with its source; a count that differs on MAM's text is said, not tuned away
+- [x] A mode `bm25_teamim` over accent n-grams (as `lexical/morph.py` and `lexical/syntax.py` build theirs): its own mode, not fused (D32, D62), in the eval report with the other systems
+- [x] The claim, fixed before the first run: verses chanted alike are built alike (they share `bm25_syntax` neighbours more than pairs matched for length)
+- [x] DB `teamim_verses`, `teamim_rare`, `teamim_books`; API `/teamim`; the reader's word panel names a word's accent (no nineteenth toggle); Findings `teamim`, exports
+- [x] Viewer: `/teamim` (Patterns → Poetry and form: the rare accents and their verses, the counts against the tradition's, the commonest sequences); the mode in the unit page's mode control; English and Hebrew
+- [x] Tests: every accent named in both systems, the shared signs, the sequences and the rare ones, the mode's tokens, the stage on a toy corpus, the API, the reader, Findings and a public server (pytest); the page in both languages, the mode, the nav (vitest); fixture e2e with axe, smoke on the real build
+
+Result: 265,421 accents named on 23,206 verses (48 accents, 27 in prose and 21 in poetry); the tradition's counts 5 of 5 (7 shalshelets in prose and 39 in poetry, 16 qarne para with 16 galgals, 14 merkha kefula), verse for verse where the source lists them; 9 rare accents, 197 words; 13,431 whole-verse sequences. The claim holds: 2.0 % of a verse's first 10 neighbours by chant are among its first 50 by clause shape, against 0.4 % for verses of the same length (p 0.001). As retrieval the list scores dev nDCG@10 0.006. The mode is built by `bsim teamim` itself and scored there, so `bsim lexical`, the fusion and `bsim evaluate` are unchanged. The signs' totals were seen while the encoding was surveyed, before the counts were written in config (§16.96).
 
 ✔ Every rare accent can be listed and read in place, and a verse's neighbours by chant are one click away, with a number for what that likeness means.
 

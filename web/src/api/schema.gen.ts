@@ -2928,6 +2928,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teamim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Teamim
+         * @description The accents of both systems with their counts, the tradition's counts against the text,
+         *     the claim, the mode's dev scores, and each system's commonest whole-verse sequences.
+         */
+        get: operations["teamim_api_teamim_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teamim/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Teamim Words
+         * @description A page of the words that carry a rare accent, in canon order; `system` and `accent`
+         *     narrow it to one.
+         */
+        get: operations["teamim_words_api_teamim_words_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teamim/accent/{system}/{accent}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Teamim Accent
+         * @description An accent's counts book by book.
+         */
+        get: operations["teamim_accent_api_teamim_accent__system___accent__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/witnesses": {
         parameters: {
             query?: never;
@@ -5570,7 +5632,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax";
+            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
             /** Book */
             book: number | null;
             /** Cross Book */
@@ -6417,7 +6479,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "cocited" | "cocited_known" | "spelling" | "spelling_known" | "spelling_parallels" | "witnesses_parallel" | "witnesses_known";
+            key: "acrostics" | "divisions" | "dating" | "theophoric" | "mainline" | "prophetic" | "laws" | "borrowing" | "citations" | "voices" | "clauses" | "meter" | "cognate" | "echoes" | "sevens" | "chiasm" | "laments" | "root_leitworte" | "allusions" | "refrains" | "refrain_regular" | "refrain_turns" | "psalm_genres" | "psalm_forms" | "lament_turn" | "lament_turns" | "pentateuch_split" | "pentateuch_genesis" | "pentateuch_names" | "dialogue_deference" | "dialogue_particle" | "dialogue_last_word" | "forms_known" | "forms_chance" | "forms_parallel" | "forms_lists" | "ciphers_known" | "ciphers_jeremiah" | "ciphers_elsewhere" | "ciphers_albam" | "masorah_letter" | "masorah_words" | "masorah_verse" | "masorah_books" | "gematria_links" | "gematria_measures" | "gematria_genesis" | "place_lists_order" | "place_lists_districts" | "place_arc_order" | "place_arc_moves" | "place_arc_oracles" | "place_links_decay" | "place_links_known" | "els_counts" | "els_known" | "divine_elohistic" | "divine_doubled" | "etiology_echo" | "etiology_known" | "brackets_insertion" | "brackets_known" | "retold_claim" | "retold_known" | "haftarot_claim" | "haftarot_calendar" | "haftarot_known" | "chronology_known" | "chronology_syncs" | "chronology_digits" | "frameworks_cycle" | "frameworks_cycle_known" | "frameworks_verdicts" | "frameworks_verdicts_known" | "binomials_short" | "binomials_late" | "binomials_known" | "sums_lists" | "sums_parallels" | "vocabulary_late" | "vocabulary_known" | "reception_law" | "reception_bavli" | "reception_known" | "cocited" | "cocited_known" | "spelling" | "spelling_known" | "spelling_parallels" | "teamim" | "teamim_known" | "witnesses_parallel" | "witnesses_known";
             /**
              * Verdict
              * @enum {string}
@@ -9868,6 +9930,17 @@ export interface components {
             /** Gematria */
             gematria: number[];
             /**
+             * Teamim
+             * @default []
+             */
+            teamim: string[];
+            /**
+             * Teamim System
+             * @default prose
+             * @enum {string}
+             */
+            teamim_system: "prose" | "poetic";
+            /**
              * Places
              * @default {}
              */
@@ -10782,7 +10855,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax";
+            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
             /** K */
             k: number;
             /** Hits */
@@ -11109,7 +11182,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax";
+            mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
             /** K */
             k: number;
             /** Exclude */
@@ -11918,6 +11991,242 @@ export interface components {
             score: number;
             /** Preview */
             preview: string;
+        };
+        /**
+         * TeamimAccent
+         * @description An accent of one system and how often it is written.
+         */
+        TeamimAccent: {
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Accent */
+            accent: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "disjunctive" | "conjunctive";
+            /** N */
+            n: number;
+            /** Verses */
+            verses: number;
+            /** Books */
+            books: number;
+            /** Rare */
+            rare: boolean;
+        };
+        /** TeamimAccentDetail */
+        TeamimAccentDetail: {
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Accent */
+            accent: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "disjunctive" | "conjunctive";
+            /** N */
+            n: number;
+            /** Verses */
+            verses: number;
+            /** Books */
+            books: number;
+            /** Rare */
+            rare: boolean;
+            /** By Book */
+            by_book: components["schemas"]["TeamimBook"][];
+        };
+        /** TeamimBook */
+        TeamimBook: {
+            /** Book Id */
+            book_id: number;
+            /** N */
+            n: number;
+        };
+        /**
+         * TeamimClaim
+         * @description Chanted alike, built alike: the first neighbours by chant among a verse's neighbours by
+         *     clause shape, against neighbours redrawn among verses of the same length.
+         */
+        TeamimClaim: {
+            /** Verses */
+            verses: number;
+            /** Pairs */
+            pairs: number;
+            /** Shared */
+            shared: number;
+            /** Null Mean */
+            null_mean: number | null;
+            /** Null Max */
+            null_max: number | null;
+            /** P */
+            p: number;
+            /** Holds */
+            holds: boolean;
+            /** Top */
+            top: number;
+            /** Syntax Top */
+            syntax_top: number;
+            /** Min Accents */
+            min_accents: number;
+        };
+        /**
+         * TeamimKnown
+         * @description A count the tradition gives (`teamim.known`) against the text.
+         */
+        TeamimKnown: {
+            /** Accents */
+            accents: string[];
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Expected */
+            expected: number;
+            /** N */
+            n: number;
+            /** Listed */
+            listed: number | null;
+            /** Missing */
+            missing: string[];
+            /** Extra */
+            extra: string[];
+            /** Holds */
+            holds: boolean;
+        };
+        /** TeamimResponse */
+        TeamimResponse: {
+            /** Verses */
+            verses: number;
+            /** Poetic */
+            poetic: number;
+            /** Total */
+            total: number;
+            /** Rare Max */
+            rare_max: number;
+            /** Double */
+            double: number;
+            /** Sequences */
+            sequences: number;
+            /** Mode System */
+            mode_system: string;
+            /** Max N */
+            max_n: number;
+            claim: components["schemas"]["TeamimClaim"] | null;
+            /** Scores */
+            scores: components["schemas"]["TeamimScore"][];
+            /** Known */
+            known: components["schemas"]["TeamimKnown"][];
+            /** Known Holds */
+            known_holds: boolean;
+            /** Shared */
+            shared: components["schemas"]["TeamimShared"][];
+            /** Accents */
+            accents: components["schemas"]["TeamimAccent"][];
+            /** Common */
+            common: components["schemas"]["TeamimSequence"][];
+        };
+        /**
+         * TeamimScore
+         * @description A list's dev-split metrics by the Sefaria gold.
+         */
+        TeamimScore: {
+            /** System */
+            system: string;
+            /** Ndcg */
+            ndcg: number;
+            /** Mrr */
+            mrr: number;
+            /** Recall50 */
+            recall50: number;
+            /** Queries */
+            queries: number;
+        };
+        /**
+         * TeamimSequence
+         * @description A whole-verse accent sequence and the verses chanted to it.
+         */
+        TeamimSequence: {
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Seq */
+            seq: string[];
+            /** N */
+            n: number;
+            /** Verse Id */
+            verse_id: number;
+            /** Label En */
+            label_en: string;
+            /** Label He */
+            label_he: string;
+        };
+        /**
+         * TeamimShared
+         * @description A sign read as more than one accent, and whether the position tells them apart.
+         */
+        TeamimShared: {
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Sign */
+            sign: string;
+            /** Accents */
+            accents: string[];
+            /** Told Apart */
+            told_apart: boolean;
+        };
+        /**
+         * TeamimWord
+         * @description A word carrying a rare accent.
+         */
+        TeamimWord: {
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "prose" | "poetic";
+            /** Accent */
+            accent: string;
+            /** Verse Id */
+            verse_id: number;
+            /** Display Idx */
+            display_idx: number;
+            /** Word */
+            word: string;
+            /** Label En */
+            label_en: string;
+            /** Label He */
+            label_he: string;
+            /** Book Id */
+            book_id: number;
+        };
+        /** TeamimWords */
+        TeamimWords: {
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+            /** Items */
+            items: components["schemas"]["TeamimWord"][];
+            /** System */
+            system: ("prose" | "poetic") | null;
+            /** Accent */
+            accent: string | null;
         };
         /** TheophoricBook */
         TheophoricBook: {
@@ -12928,7 +13237,7 @@ export interface operations {
     similar_api_similar__unit_id__get: {
         parameters: {
             query?: {
-                mode?: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax";
+                mode?: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
                 k?: number | null;
                 /** @description comma-separated: neighbors, chapter, book, known */
                 exclude?: string;
@@ -12965,7 +13274,7 @@ export interface operations {
         parameters: {
             query?: {
                 unit_type?: string;
-                mode?: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax";
+                mode?: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
                 cross_book?: boolean;
                 unit?: string | null;
                 limit?: number;
@@ -17106,6 +17415,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpellingLemmaDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    teamim_api_teamim_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamimResponse"];
+                };
+            };
+        };
+    };
+    teamim_words_api_teamim_words_get: {
+        parameters: {
+            query?: {
+                system?: ("prose" | "poetic") | null;
+                accent?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamimWords"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    teamim_accent_api_teamim_accent__system___accent__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                system: "prose" | "poetic";
+                accent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamimAccentDetail"];
                 };
             };
             /** @description Validation Error */

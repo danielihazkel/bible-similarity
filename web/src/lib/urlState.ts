@@ -3,7 +3,10 @@ import { useCallback } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { Exclude, Mode, UnitType } from '../api/types'
 
+/** The modes every unit type has a list for (and discoveries). */
 export const MODES: Mode[] = ['lexical', 'semantic', 'fused', 'structural', 'domain', 'syntax']
+/** A verse also has its neighbours by chant (te'amim, §16.96). */
+export const VERSE_MODES: Mode[] = [...MODES, 'teamim']
 /** Free-text search has no morphology or word senses, so no structural or domain mode. */
 export const SEARCH_MODES: Mode[] = ['lexical', 'semantic', 'fused']
 export const K_OPTIONS = [10, 20, 50] as const

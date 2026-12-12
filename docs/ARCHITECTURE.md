@@ -121,6 +121,7 @@ bible-similarity/
 │   │   └── bhsa.py                 # `bsim syntax`: BHSA clauses / phrases on OSHB words, speakers (§16.26)
 │   ├── text/
 │   │   ├── accents.py              # te'amim: main pauses -> verse halves (cola) (§16.9)
+│   │   ├── teamim.py               # te'amim: every accent of a word by name, prose and poetic systems; the chant mode's tokens (§16.96)
 │   │   ├── ciphers.py              # atbash, albam and random letter swaps (§16.54)
 │   │   ├── gematria.py             # letter values in four systems (§16.53)
 │   │   ├── normalize.py            # strip points, maqaf, finals, prefix stripping
@@ -180,6 +181,7 @@ bible-similarity/
 │   │   ├── borrowing.py            # `bsim borrowing`: which side of a parallel looks later (§16.27)
 │   │   ├── theophoric.py           # `bsim theophoric`: names built on God's name, their spellings by book (§16.90)
 │   │   ├── spelling.py             # `bsim spelling`: the forms written with and without a vowel letter, by book; the late books fuller (§16.95)
+│   │   ├── teamim.py               # `bsim teamim`: the accents verse by verse, the rare ones, the tradition's counts, the list by chant (§16.96)
 │   │   ├── mainline.py             # `bsim mainline`: the narrator's wayyiqtol chain and where it pauses (§16.91)
 │   │   ├── prophetic.py            # `bsim prophetic`: the messenger formula, woe sayings, oracles against the nations, the lawsuit, the call (§16.92)
 │   │   ├── laws.py                 # `bsim laws`: the law codes cut into laws, each law's form, the laws another code gives again, side by side (§16.93)
@@ -245,7 +247,7 @@ bible-similarity/
 │       ├── align.py                # two verses' words linked through the encoder's token vectors, for Compare (§16.73)
 │       ├── synopsis.py             # parallel sequences chained into synopses: rows, columns, the lead book's order (§16.74)
 │       ├── routes/                 # /api endpoints, one router per feature: core, phrases, parallels,
-│       │                           #   align, synopsis, poetics, corpus, domains, senses, dating (+ theophoric), syntax (+ voices), borrowing, labels, segments, ketiv, citations, echoes, mirrors, meter, roots, refrains, psalms, pentateuch, dialogue, forms, gematria, ciphers, divine, etiologies, brackets, retold, mainline, haftarot, chronology, frameworks, binomials, sums, vocabulary, reception, cocited, spelling, witnesses, source_find, week, masorah, els, places, patterns, workbench, notebook, notes, precision, reader, neighbourhood, dossier, findings, export (+ _common: dependencies, parameter checks)
+│       │                           #   align, synopsis, poetics, corpus, domains, senses, dating (+ theophoric), syntax (+ voices), borrowing, labels, segments, ketiv, citations, echoes, mirrors, meter, roots, refrains, psalms, pentateuch, dialogue, forms, gematria, ciphers, divine, etiologies, brackets, retold, mainline, haftarot, chronology, frameworks, binomials, sums, vocabulary, reception, cocited, spelling, teamim, witnesses, source_find, week, masorah, els, places, patterns, workbench, notebook, notes, precision, reader, neighbourhood, dossier, findings, export (+ _common: dependencies, parameter checks)
 │       ├── models/                 # pydantic response models, one module per route module + common
 │       ├── patterns.py             # pattern search: the query language, the word table, matching (§16.46)
 │       ├── workbench.py            # the workbench: sets of verses, contrast by G², a pattern checked against shuffles (§16.64)
@@ -271,7 +273,7 @@ bible-similarity/
 │       ├── i18n/                   # interface strings: en.ts (the core; page groups register themselves), he.ts (same shape), pages/ per page group, imported by the modules that read it
 │       ├── context/                # te'amim / niqqud / consonants, interface-language and theme (auto / light / dark) preferences
 │       ├── components/             # HebrewText, controls, hit card, unit picker, paged list + pager, jump box (Ctrl+K), layout + footer, the toaster (what a save did, M177), the Display menu (text display, language, theme, copy link), the pin star, the copy buttons (`CopyButton.tsx`), a page's section strip (`SectionStrip.tsx`), the unit page's panel registry (UnitPanels)
-│       ├── pages/                  # the start page with the books, findings, book, unit, compare, search, discoveries, phrases, sequences, synopses, changes (+ rewrites), poetry, wordplay, names, domains, structure, acrostics, roots, refrains, forms, gematria, ciphers, names of God, masorah, equal values, letters at equal skips, places (the map), place lists, the geographic arc, places named together, query, workbench, notebook, psalms, reader, map, network, style, shifts, language, pentateuch, lemma, eval, sums, vocabulary, spelling, reception, verses cited together, other witnesses, source finder, glossary, tours, week, about, the index of every page (`/pages`)
+│       ├── pages/                  # the start page with the books, findings, book, unit, compare, search, discoveries, phrases, sequences, synopses, changes (+ rewrites), poetry, wordplay, names, domains, structure, acrostics, roots, refrains, forms, gematria, ciphers, names of God, masorah, equal values, letters at equal skips, places (the map), place lists, the geographic arc, places named together, query, workbench, notebook, psalms, reader, map, network, style, shifts, language, pentateuch, lemma, eval, sums, vocabulary, spelling, the accents (teamim), reception, verses cited together, other witnesses, source finder, glossary, tours, week, about, the index of every page (`/pages`)
 │       └── styles/                 # global.css (tokens: colours, the scales, the chart palettes; base, layout, what pages share); pages/<Page>.css and components/<Component>.css, each imported by its module (D150); scales.test.ts holds every stylesheet to the scales (M176)
 ├── video/                          # two short films about the project: scripts, voice, score, subtitles,
 │                                   #   a line-art page rendered in Edge (video/README.md; renders in video/out/, gitignored)
@@ -339,6 +341,7 @@ bible-similarity/
 | 11e | `bsim stylometry` | verses, words, units | `artifacts/stylometry/{points,book_delta,book_features}.parquet` + `.meta.json` (§16.6) |
 | 11f | `bsim senses` | verses, words, word senses, BEREL | `artifacts/senses/{lemmas,senses}.parquet` + `senses.meta.json` (§16.23) |
 | 11g | `bsim dating` | verses, words, parallelism, sequences, HebrewStrong.xml | `artifacts/dating/{chapters,books}.parquet` + `dating.meta.json` (§16.24) |
+| 11g‴ | `bsim teamim` | verses (the display tokens), `bm25_syntax`'s verse list, the links (dev scores) | `artifacts/teamim/{verses,accents,books,rare}.parquet`, `topk.parquet` (the mode `bm25_teamim`) + `teamim.meta.json` (§16.96) |
 | 11g″ | `bsim spelling` | verses, words, the aligned changes of `bsim diffs`, `dating.early` / `late` | `artifacts/spelling/{forms,lemmas,books,lemma_books}.parquet` + `spelling.meta.json` (§16.95) |
 | 11g' | `bsim theophoric` | verses, words, HebrewStrong.xml | `artifacts/theophoric/{names,books}.parquet` + `theophoric.meta.json` (§16.90) |
 | 11g'' | `bsim mainline` | verses, units, BHSA clauses (`bsim syntax`) | `artifacts/mainline/{pericopes,pauses,books,clauses}.parquet` + `mainline.meta.json` (§16.91) |

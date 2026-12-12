@@ -56,7 +56,7 @@ CREATE TABLE unit_members (
 
 CREATE TABLE matches (
     unit_type TEXT NOT NULL,
-    mode TEXT NOT NULL,             -- lexical | semantic | fused
+    mode TEXT NOT NULL,             -- lexical | semantic | fused | … (store/db.py MODES)
     src_id TEXT NOT NULL,
     rank INTEGER NOT NULL,          -- 1-based, self excluded
     tgt_id TEXT NOT NULL,
@@ -1974,6 +1974,43 @@ CREATE TABLE spelling_lemma_books (
     n INTEGER NOT NULL,
     full INTEGER NOT NULL,
     PRIMARY KEY (lemma, book_id)
+) WITHOUT ROWID;
+
+-- Te'amim (`bsim teamim`, §16.96): the accents of every verse by name (`text/teamim.py`), each
+-- accent's counts, and the words of the rare ones. The mode's list is in `matches` (mode teamim).
+CREATE TABLE teamim_verses (
+    verse_id INTEGER PRIMARY KEY,
+    system TEXT NOT NULL,           -- prose | poetic (Psalms, Proverbs, Job 3:2-42:6)
+    n INTEGER NOT NULL,             -- accents
+    seq TEXT NOT NULL               -- their names in order, space-joined
+);
+
+CREATE TABLE teamim_accents (
+    system TEXT NOT NULL,
+    accent TEXT NOT NULL,
+    kind TEXT NOT NULL,             -- disjunctive | conjunctive
+    n INTEGER NOT NULL,
+    verses INTEGER NOT NULL,
+    books INTEGER NOT NULL,
+    rare INTEGER NOT NULL,          -- at most teamim.rare_max in its system: its words are listed
+    PRIMARY KEY (system, accent)
+) WITHOUT ROWID;
+
+CREATE TABLE teamim_books (
+    book_id INTEGER NOT NULL,
+    system TEXT NOT NULL,
+    accent TEXT NOT NULL,
+    n INTEGER NOT NULL,
+    PRIMARY KEY (system, accent, book_id)
+) WITHOUT ROWID;
+
+CREATE TABLE teamim_rare (
+    system TEXT NOT NULL,
+    accent TEXT NOT NULL,
+    verse_id INTEGER NOT NULL,
+    display_idx INTEGER NOT NULL,   -- the word (verses.display_tokens)
+    word TEXT NOT NULL,
+    PRIMARY KEY (system, accent, verse_id, display_idx)
 ) WITHOUT ROWID;
 
 -- `bsim cocited` (§16.94): verses one rabbinic passage cites together (Sefaria's links, CC BY 4.0:

@@ -24,10 +24,14 @@ from bsim.api.models.reader import (
     ReaderWordplay,
 )
 from bsim.api.routes._common import Conn, State, unit_or_404, unprocessable
+from bsim.data.canon import BOOKS
 from bsim.data.lexicon import strong_key
+from bsim.text.accents import poetic
 from bsim.text.gematria import value
+from bsim.text.teamim import system_of, word_accents
 
 router = APIRouter()
+OSIS_OF = {b.book_id: b.osis for b in BOOKS}
 
 
 def _speech(
@@ -174,7 +178,11 @@ def reader(unit_id: str, state: State, conn: Conn) -> dict[str, Any]:
         )
         for g in queries.gaps_in(conn, first, last)
     }
-    tokens = {v: r["display_tokens"] for v, r in queries.verses_by_id(conn, vids).items()}
+    by_id = queries.verses_by_id(conn, vids)
+    tokens = {v: r["display_tokens"] for v, r in by_id.items()}
+    in_poetry = {
+        v: poetic(OSIS_OF[r["book_id"]], r["chapter"], r["verse"]) for v, r in by_id.items()
+    }
     # places (§16.57): each token naming one, and the places, most named first
     place_at: dict[int, dict[int, int]] = defaultdict(dict)
     for r in queries.place_tokens(conn, first, last):
@@ -256,6 +264,11 @@ def reader(unit_id: str, state: State, conn: Conn) -> dict[str, Any]:
                 ketiv=ketiv.get(v, []),
                 gap=gaps.get(v),
                 gematria=[value(t) for t in tokens.get(v, [])],
+                teamim=[
+                    " ".join(a)
+                    for a in word_accents(list(tokens.get(v, [])), in_poetry.get(v, False))
+                ],
+                teamim_system=system_of(in_poetry.get(v, False)),
                 places={str(t): p for t, p in sorted(place_at.get(v, {}).items())},
                 divine={str(t): n for t, n in sorted(divine.get(v, {}).items())},
                 reception=cited.get(v, {}),

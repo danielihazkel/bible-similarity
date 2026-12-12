@@ -2821,6 +2821,66 @@ def write_spelling(cfg):
     (out / "spelling.meta.json").write_text(json.dumps(meta), "utf-8")
 
 
+def write_teamim(cfg):
+    """A `bsim teamim` run (§16.96), made up: v0 with an etnahta, v2 with a shalshelet (the one
+    rare accent), the other four chanted alike; the mode's list is the verses' own."""
+    out = resolve_path(cfg, "artifacts") / "teamim"
+    out.mkdir(parents=True, exist_ok=True)
+    seqs = ["munah etnahta tipeha silluq", "tipeha silluq", "shalshelet silluq"]
+    seqs += ["tipeha silluq"] * 3
+    pd.DataFrame(
+        {"verse_id": range(6), "system": "prose", "n": [len(s.split()) for s in seqs], "seq": seqs}
+    ).to_parquet(out / "verses.parquet")
+    pd.DataFrame(
+        [
+            ("prose", "silluq", "disjunctive", 6, 6, 2, 0),
+            ("prose", "tipeha", "disjunctive", 5, 5, 2, 0),
+            ("prose", "etnahta", "disjunctive", 1, 1, 1, 0),
+            ("prose", "shalshelet", "disjunctive", 1, 1, 1, 1),
+            ("prose", "munah", "conjunctive", 1, 1, 1, 0),
+        ],
+        columns=["system", "accent", "kind", "n", "verses", "books", "rare"],
+    ).to_parquet(out / "accents.parquet")
+    pd.DataFrame(
+        [(0, "prose", "silluq", 5), (1, "prose", "silluq", 1), (0, "prose", "tipeha", 4),
+         (1, "prose", "tipeha", 1), (0, "prose", "etnahta", 1), (0, "prose", "shalshelet", 1),
+         (0, "prose", "munah", 1)],
+        columns=["book_id", "system", "accent", "n"],
+    ).to_parquet(out / "books.parquet")  # fmt: skip
+    pd.DataFrame(
+        [("prose", "shalshelet", 2, 0, "רֵאשִׁית")],
+        columns=["system", "accent", "verse_id", "display_idx", "word"],
+    ).to_parquet(out / "rare.parquet")
+    pd.DataFrame(
+        {
+            "unit_type": "verse",
+            "src_id": [r[0] for r in VERSE_ROWS],
+            "rank": np.array([r[2] for r in VERSE_ROWS], dtype=np.int32),
+            "tgt_id": [r[1] for r in VERSE_ROWS],
+            "score": np.float32(0.25),
+        }
+    ).to_parquet(out / "topk.parquet")
+    (out / "topk.meta.json").write_text(json.dumps({"config_hash": "abc"}), "utf-8")
+    scores = {"recall@50": 0.02, "mrr@10": 0.006, "ndcg@10": 0.006, "queries": 4.0}
+    meta = {
+        "verses": 6, "poetic": 0, "accents": 14, "rare": 1, "rare_words": 1, "rare_max": 50,
+        "double": 0, "sequences": 3, "system": "bm25_teamim", "max_n": 4,
+        "claim": {"verses": 5, "pairs": 20, "shared": 0.2, "null_mean": 0.05, "null_max": 0.1,
+                  "p": 0.01, "holds": True, "top": 10, "syntax_top": 50, "min_accents": 4},
+        "eval": {"bm25_teamim": scores, "bm25_syntax": {**scores, "ndcg@10": 0.03}},
+        "known": [
+            {"accents": ["shalshelet"], "system": "prose", "expected": 1, "n": 1, "listed": 1,
+             "missing": [], "extra": [], "holds": True},
+            {"accents": ["merkha_kefula"], "system": "prose", "expected": 2, "n": 0, "listed": 2,
+             "missing": ["B0 1:0", "B0 1:1"], "extra": [], "holds": False},
+        ],
+        "known_holds": False,
+        "shared": [{"system": "prose", "sign": "֖", "accents": ["tipeha", "mayela"],
+                    "told_apart": True}],
+    }  # fmt: skip
+    (out / "teamim.meta.json").write_text(json.dumps(meta), "utf-8")
+
+
 def write_cocited(cfg):
     """A `bsim cocited` run (§16.94), made up: v0 / v3 cited together by a Mishnah and a Bavli
     passage (a known pair, in v0's fused list), v1 / v5 by one midrash, v2 / v5 by two passages
@@ -3030,6 +3090,7 @@ def build_fixture_db(tmp_path, semantic="sm"):
     write_laws(cfg)
     write_cocited(cfg)
     write_spelling(cfg)
+    write_teamim(cfg)
     return cfg, run_build_db(cfg, log=lambda _: None)
 
 

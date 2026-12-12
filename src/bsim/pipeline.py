@@ -234,6 +234,12 @@ def stage_spelling(cfg: dict[str, Any], log: Log) -> None:
     run_spelling(cfg, log=log)
 
 
+def stage_teamim(cfg: dict[str, Any], log: Log) -> None:
+    from bsim.analysis.teamim import run_teamim
+
+    run_teamim(cfg, log=log)
+
+
 def stage_places(cfg: dict[str, Any], log: Log) -> None:
     from bsim.analysis.places import run_places
 
@@ -547,6 +553,7 @@ STAGES: dict[str, str] = {
     "dating": "stage_dating",
     "theophoric": "stage_theophoric",
     "spelling": "stage_spelling",
+    "teamim": "stage_teamim",
     "mainline": "stage_mainline",
     "prophetic": "stage_prophetic",
     "laws": "stage_laws",
@@ -636,6 +643,7 @@ DEPS: dict[str, tuple[str, ...]] = {
     "dating": ("download", *_CORPUS, "parallelism", "sequences"),
     "theophoric": ("download", *_CORPUS),
     "spelling": (*_CORPUS, "diffs"),
+    "teamim": (*_CORPUS, "build-links", "lexical-topk"),
     "mainline": (*_CORPUS, "syntax"),
     "prophetic": (*_CORPUS, "syntax"),
     "laws": (*_CORPUS, "syntax", *_TOPK),

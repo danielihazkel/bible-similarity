@@ -6,7 +6,7 @@ import type { components } from './schema.gen'
 
 type S = components['schemas']
 
-export type Mode = 'lexical' | 'semantic' | 'fused' | 'structural' | 'domain' | 'syntax'
+export type Mode = 'lexical' | 'semantic' | 'fused' | 'structural' | 'domain' | 'syntax' | 'teamim'
 export type SearchMode = 'lexical' | 'semantic' | 'fused'
 export type UnitType = 'verse' | 'chapter' | 'pericope' | 'parasha'
 export type Exclude = 'neighbors' | 'chapter' | 'book' | 'known'
@@ -639,6 +639,13 @@ export type SpellingResponse = Omit<S['SpellingResponse'], 'claim' | 'rest' | 's
 export type SpellingLemma = S['SpellingLemma']
 export type SpellingLemmas = S['SpellingLemmas']
 export type SpellingLemmaDetail = S['SpellingLemmaDetail']
+/** `/teamim`'s claim: neighbours by chant among neighbours by clause shape, against verses of the same length */
+export type TeamimClaim = { verses: number; pairs: number; shared: number; null_mean: number | null; null_max: number | null; p: number; holds: boolean; top: number; syntax_top: number; min_accents: number }
+export type TeamimResponse = Omit<S['TeamimResponse'], 'claim'> & { claim: TeamimClaim | null }
+export type TeamimAccent = S['TeamimAccent']
+export type TeamimAccentDetail = S['TeamimAccentDetail']
+export type TeamimWords = S['TeamimWords']
+export type TeamimSystem = 'prose' | 'poetic'
 export type CocitedCorpus = S['CocitedSource']['corpus']
 export type CocitedSource = S['CocitedSource']
 export type CocitedPair = S['CocitedPair']
@@ -947,6 +954,8 @@ export type FindingKey =
   | 'spelling'
   | 'spelling_known'
   | 'spelling_parallels'
+  | 'teamim'
+  | 'teamim_known'
   | 'borrowing'
   | 'citations'
   | 'voices'

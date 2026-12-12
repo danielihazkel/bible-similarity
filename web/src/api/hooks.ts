@@ -18,6 +18,10 @@ import type {
   SpellingLemmaDetail,
   SpellingLemmas,
   SpellingResponse,
+  TeamimAccentDetail,
+  TeamimResponse,
+  TeamimSystem,
+  TeamimWords,
   CocitedPairs,
   CocitedResponse,
   ProphItems,
@@ -644,6 +648,32 @@ export const useSpellingLemma = (lemma: string | undefined) =>
     queryKey: ['spelling-lemma', lemma],
     queryFn: ({ signal }) => getJson<SpellingLemmaDetail>(`/spelling/lemma/${encodeURIComponent(lemma ?? '')}`, {}, signal),
     enabled: lemma !== undefined,
+    ...forever,
+  })
+
+/** The accents (§16.96): counts, the tradition's counts, the claim, the commonest sequences. */
+export const useTeamim = () => useQuery({ queryKey: ['teamim'], queryFn: ({ signal }) => getJson<TeamimResponse>('/teamim', {}, signal), ...forever })
+
+/** A page of the words that carry a rare accent. */
+export const useTeamimWords = (q: { system?: TeamimSystem; accent?: string; limit: number; offset: number }) => {
+  const params = { system: q.system, accent: q.accent, limit: q.limit, offset: q.offset }
+  return listed(
+    useQuery({
+      queryKey: ['teamim-words', q],
+      queryFn: ({ signal }) => getJson<TeamimWords>('/teamim/words', params, signal),
+      placeholderData: keepPreviousData,
+      ...forever,
+    }),
+    params,
+  )
+}
+
+/** One accent book by book. */
+export const useTeamimAccent = (system: TeamimSystem | undefined, accent: string | undefined) =>
+  useQuery({
+    queryKey: ['teamim-accent', system, accent],
+    queryFn: ({ signal }) => getJson<TeamimAccentDetail>(`/teamim/accent/${system}/${encodeURIComponent(accent ?? '')}`, {}, signal),
+    enabled: system !== undefined && accent !== undefined,
     ...forever,
   })
 

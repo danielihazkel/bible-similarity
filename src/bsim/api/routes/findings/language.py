@@ -264,6 +264,31 @@ def _spelling(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding |
     return build
 
 
+def _teamim(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
+    """The accents: verses chanted alike are built alike; the tradition's counts of the rare
+    accents found in the text."""
+
+    def build(meta: Meta, conn: sqlite3.Connection, alpha: float) -> Finding | None:
+        m = meta.get("teamim") or {}
+        if key == "teamim":
+            c = m.get("claim")
+            if not c:
+                return None
+            values = {"shared": c.get("shared"), "null": c.get("null_mean"), "p": c.get("p"),
+                      "pairs": c.get("pairs"), "top": c.get("top"),
+                      "syntax_top": c.get("syntax_top")}  # fmt: skip
+            holds = bool(c.get("holds"))
+        else:
+            known = m.get("known") or []
+            if not known:
+                return None
+            values = {"found": sum(bool(k.get("holds")) for k in known), "of": len(known)}
+            holds = bool(m.get("known_holds"))
+        return Finding(key=key, verdict="holds" if holds else "fails", values=values)
+
+    return build
+
+
 def _cocited(key: str) -> Callable[[Meta, sqlite3.Connection, float], Finding | None]:
     """Verses cited together: the pairs in a fused list of either verse against the verses
     shuffled over the citations; the pairs named in advance found."""

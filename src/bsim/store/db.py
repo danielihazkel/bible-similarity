@@ -58,7 +58,8 @@ SYNTAX_TABLES = (
     "speech_books",
     "speakers",
 )
-MODES = ("lexical", "semantic", "fused", "structural", "domain", "syntax")
+MODES = ("lexical", "semantic", "fused", "structural", "domain", "syntax", "teamim")
+CHANT = "teamim"  # verses only, from `bsim teamim`'s own folder; no discoveries (§16.96)
 SIMILAR_EXCLUDES = (*EXCLUDES, "known")
 INDEXES = (
     # a verse by reference (/resolve, the jump box) and a book's verses (every `book=` filter)
@@ -160,6 +161,8 @@ INDEXES = (
     "CREATE UNIQUE INDEX cocited_pairs_by_verses ON cocited_pairs (a, b)",
     "CREATE INDEX cocited_pairs_by_b ON cocited_pairs (b)",
     "CREATE INDEX cocited_passages_by_pair ON cocited_passages (pair_id)",
+    "CREATE INDEX teamim_verses_by_seq ON teamim_verses (system, seq)",
+    "CREATE INDEX teamim_rare_by_verse ON teamim_rare (verse_id)",
     "CREATE INDEX spelling_forms_by_lemma ON spelling_forms (lemma)",
     "CREATE INDEX spelling_forms_by_form ON spelling_forms (form)",
     "CREATE INDEX spelling_forms_by_skeleton ON spelling_forms (skeleton)",
@@ -328,6 +331,9 @@ def _match_files(cfg: dict[str, Any]) -> list[tuple[str, str, str, Path]]:
                 cmd = "fuse" if mode == "fused" else "topk" if unit_type == "verse" else "units"
                 raise RuntimeError(f"{path} missing; run `bsim {cmd}` for {system!r} first")
             files.append((unit_type, mode, system, path))
+    chant = resolve_path(cfg, "artifacts") / "teamim" / "topk.parquet"
+    if chant.exists():  # optional, as the stage's tables are
+        files.append(("verse", CHANT, cfg["teamim"]["system"], chant))
     return files
 
 
@@ -468,7 +474,8 @@ def _write_db(
             expected[f"matches/{unit_type}/{mode}"] = len(df)
             n_known = int(df.link_level.notna().sum())
             log(f"  matches {unit_type}/{mode} ({system}): {len(df)} rows, {n_known} gold-linked")
-            found.append(discoveries(df, units, disc["max_rank"], window))
+            if mode != CHANT:  # a likeness of chant is not a parallel waiting to be found
+                found.append(discoveries(df, units, disc["max_rank"], window))
         found_df = pd.concat(found, ignore_index=True)
         _insert(conn, "discoveries", found_df, batch)
         expected["discoveries"] = len(found_df)
@@ -541,6 +548,8 @@ def _spot_check(conn: sqlite3.Connection, log: Log) -> None:
     if len(ids) < 2:
         return
     for mode in MODES:
+        if mode == CHANT:
+            continue
         hits = similar(conn, "verse", mode, f"v:{ids['Psalms 14:1']}", k=10)
         if f"v:{ids['Psalms 53:2']}" not in {h["tgt_id"] for h in hits}:
             log(f"  warning: Psalms 53:2 not in the {mode} top-10 of Psalms 14:1")

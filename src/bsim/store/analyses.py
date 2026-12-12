@@ -1263,6 +1263,22 @@ SOURCES: tuple[Source, ...] = (
         ),  # fmt: skip
     ),
     Source(
+        "teamim",
+        "teamim",
+        (
+            Table("teamim_verses", "verses"),
+            Table("teamim_accents", "accents"),
+            Table("teamim_books", "books"),
+            Table("teamim_rare", "rare"),
+        ),
+        "teamim.meta.json",
+        keys(
+            "teamim",
+            "verses", "poetic", "accents", "rare", "rare_words", "rare_max", "double",
+            "sequences", "system", "max_n", "claim", "eval", "known", "known_holds", "shared",
+        ),  # fmt: skip
+    ),
+    Source(
         "witnesses",
         "witnesses",
         (

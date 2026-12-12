@@ -74,6 +74,8 @@ const READER: ReaderResponse = {
       ketiv: [],
       gap: null,
       gematria: [913, 203, 86],
+      teamim: ['tipeha', 'munah', 'etnahta silluq'],
+      teamim_system: 'prose',
       places: { '0': 5 }, divine: { '1': 'elohim' }, reception: { mishnah: 2, tosefta: 0, bavli: 5, yerushalmi: 0, total: 7 }, witnesses: { sp: 3, scrolls: 1, scroll_variants: 2 }, mainline: { '0': 'background' }, prophetic: { '1': 'woe' },
     },
     {
@@ -88,6 +90,8 @@ const READER: ReaderResponse = {
       ketiv: [{ display: [3], ketiv: 'אר', qere: 'אוֹר', cls: 'vowel_letter' }],
       gap: { score: 0.98, kind: 'turn', mam: 'pe', chapter: false },
       gematria: [257, 86, 25, 207],
+      teamim: ['', 'merkha', '', 'silluq'],
+      teamim_system: 'prose',
       places: {}, divine: {}, reception: {}, witnesses: {}, mainline: {}, prophetic: {},
     },
   ],
@@ -445,6 +449,19 @@ describe('ReaderPage', () => {
     const plain = [...container.querySelectorAll<HTMLElement>('.reader-text [data-word]')].find((w) => !w.getAttribute('title'))!
     fireEvent.click(plain)
     await waitFor(() => expect(within(screen.getByLabelText('Word analysis')).queryByRole('list', { name: 'What the layers say about this word' })).toBeNull())
+  })
+
+  it('names a clicked word’s accents, linked to the accents page (§16.96)', async () => {
+    const { container } = renderAt('/read/c%3A0%3A1')
+    await waitFor(() => expect(container.querySelector('.reader-text .spk-0')).toBeTruthy())
+    const words = [...container.querySelectorAll<HTMLElement>('.reader-text [data-word]')]
+    fireEvent.click(words[2]) // the last word of Genesis 1:1 here: etnahta and silluq
+    const panel = await screen.findByLabelText('Word analysis')
+    const line = panel.querySelector('.word-accents')!
+    expect(line.textContent).toBe('Accents Etnahta · Silluq')
+    expect(line.querySelector('a')?.getAttribute('href')).toBe('/teamim')
+    fireEvent.click(words[3]) // a word joined to the next by no accent of its own
+    await waitFor(() => expect(screen.getByLabelText('Word analysis').querySelector('.word-accents')).toBeNull())
   })
 
   it('names the sets, the families and the key in Hebrew', async () => {

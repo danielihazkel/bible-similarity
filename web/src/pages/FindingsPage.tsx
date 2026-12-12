@@ -78,6 +78,8 @@ const PAGES: Record<FindingKey, { to: string; nav: NavKey }> = {
   spelling: { to: '/spelling', nav: 'spelling' },
   spelling_known: { to: '/spelling', nav: 'spelling' },
   spelling_parallels: { to: '/spelling', nav: 'spelling' },
+  teamim: { to: '/teamim', nav: 'teamim' },
+  teamim_known: { to: '/teamim', nav: 'teamim' },
   cocited_known: { to: '/cocited?known=1', nav: 'cocited' },
   witnesses_parallel: { to: '/witnesses', nav: 'witnesses' },
   witnesses_known: { to: '/witnesses', nav: 'witnesses' },

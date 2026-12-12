@@ -50,6 +50,7 @@ from bsim.api.routes import (
     senses,
     spelling,
     sums,
+    teamim,
     witnesses,
 )
 from bsim.api.routes import corpus as corpus_routes
@@ -115,6 +116,7 @@ EXPORTS: dict[str, Callable[..., dict[str, Any]]] = {
     "witness-pluses": witnesses.witnesses_pluses,
     "cocited-pairs": cocited.cocited_pairs,
     "spelling-lemmas": spelling.spelling_lemmas,
+    "teamim-words": teamim.teamim_words,
 }
 SKIPPED = {
     "verse", "verses", "a_verse", "b_verse", "text_display", "display_tokens", "matrix", "marks",

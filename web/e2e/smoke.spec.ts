@@ -69,6 +69,8 @@ const PAGES: [string, RegExp][] = [
   ['/domains/001001', /Beings/],
   ['/unit/c%3A0%3A1?mode=domain', /Genesis 1/],
   ['/unit/c%3A0%3A1?mode=syntax', /Genesis 1/],
+  ['/unit/v%3A0?mode=teamim', /Genesis 1:1/],
+  ['/teamim', /The accents/],
   ['/poetry?sort=antithetic', /Parallel halves/],
   ['/shifts', /Shifts/],
   ['/language?book=32', /Language/],
@@ -202,7 +204,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 async function checkA11y(page: Page) {
-  for (const path of ['/', '/compare?a=c%3A26%3A14&b=c%3A26%3A53', '/style?book=26', '/sequences/4', '/poetry', '/names?e=1732', '/unit/c%3A0%3A1', '/findings', '/sequences?view=arcs', '/network', '/network?view=directions', '/acrostics', '/divisions?book=14', '/ketiv', '/citations', '/phrases?view=spread', '/structure?view=small', '/eval', '/typescenes', '/wordplay?view=rhyme', '/poetry?view=pairs', '/poetry?view=meter', '/unit/c%3A31%3A3?halves=1&meter=1', '/roots', '/roots?view=key', '/root/1288', '/refrains', '/psalms', '/read/c%3A26%3A22?layers=mood%2Cspeakers', '/pentateuch', '/read/c%3A0%3A7?layers=sources', '/read/c%3A0%3A3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', '/domains', '/domains/001001', '/shifts', '/lemma/1350a', '/language?book=32', '/speech?book=2', '/speech?view=voices&voice=1732', '/speech?view=dialogue&book=7', '/forms', '/forms?view=lists', '/gematria?q=318', '/read/c%3A0%3A1?layers=gematria', '/gematria-links', '/ciphers', '/masorah', '/places', '/places?p=55', '/place-lists', '/place-arc', '/place-links', '/genealogy', '/genealogy?p=194', '/genealogy?p=1216', '/els', '/read/c%3A5%3A10?layers=places', '/query?q=%5Blemma%3D408%5D+%5Bform%3Djussive%5D', '/unit/c%3A0%3A22?syntax=1', '/labels', '/labels?tab=queue', '/notebook', '/borrowing', '/workbench?a=chapters%3A26%3A42-83&b=book%3A26', '/workbench?tab=check&q=%5Blemma%3D430%5D&set=chapters%3A26%3A42-83', '/divine?book=26', '/read/c%3A26%3A53?layers=divine', '/etiologies?order=strongest', '/brackets?order=strongest', '/retold?group=retold&order=most', '/haftarot?p=p%3AVayera', '/chronology', '/frameworks?k=hezekiah', '/binomials?pair=2091%2B3701', '/sums?list=num1', '/vocabulary', '/reception', '/reception?unit=v%3A5520', '/read/c%3A4%3A24?layers=reception', '/witnesses', '/witnesses?unit=v%3A2065', '/source?example=aleinu', '/read/c%3A1%3A20?layers=witnesses', '/glossary', '/tours', '/week?date=2019-08-01', '/findings?tour=parallels&step=1', '/synopses', '/synopses/13', '/neighbourhood/v%3A0', '/neighbourhood/c%3A26%3A23?hops=1', '/mainline', '/read/c%3A0%3A3?layers=mainline', '/prophetic', '/read/c%3A11%3A5?layers=prophetic', '/laws', '/laws?pair=4', '/cocited', '/cocited?least=2&fused=out', '/spelling', '/spelling?lemma=1732&order=gap']) {
+  for (const path of ['/', '/compare?a=c%3A26%3A14&b=c%3A26%3A53', '/style?book=26', '/sequences/4', '/poetry', '/names?e=1732', '/unit/c%3A0%3A1', '/findings', '/sequences?view=arcs', '/network', '/network?view=directions', '/acrostics', '/divisions?book=14', '/ketiv', '/citations', '/phrases?view=spread', '/structure?view=small', '/eval', '/typescenes', '/wordplay?view=rhyme', '/poetry?view=pairs', '/poetry?view=meter', '/unit/c%3A31%3A3?halves=1&meter=1', '/roots', '/roots?view=key', '/root/1288', '/refrains', '/psalms', '/read/c%3A26%3A22?layers=mood%2Cspeakers', '/pentateuch', '/read/c%3A0%3A7?layers=sources', '/read/c%3A0%3A3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', '/domains', '/domains/001001', '/shifts', '/lemma/1350a', '/language?book=32', '/speech?book=2', '/speech?view=voices&voice=1732', '/speech?view=dialogue&book=7', '/forms', '/forms?view=lists', '/gematria?q=318', '/read/c%3A0%3A1?layers=gematria', '/gematria-links', '/ciphers', '/masorah', '/places', '/places?p=55', '/place-lists', '/place-arc', '/place-links', '/genealogy', '/genealogy?p=194', '/genealogy?p=1216', '/els', '/read/c%3A5%3A10?layers=places', '/query?q=%5Blemma%3D408%5D+%5Bform%3Djussive%5D', '/unit/c%3A0%3A22?syntax=1', '/labels', '/labels?tab=queue', '/notebook', '/borrowing', '/workbench?a=chapters%3A26%3A42-83&b=book%3A26', '/workbench?tab=check&q=%5Blemma%3D430%5D&set=chapters%3A26%3A42-83', '/divine?book=26', '/read/c%3A26%3A53?layers=divine', '/etiologies?order=strongest', '/brackets?order=strongest', '/retold?group=retold&order=most', '/haftarot?p=p%3AVayera', '/chronology', '/frameworks?k=hezekiah', '/binomials?pair=2091%2B3701', '/sums?list=num1', '/vocabulary', '/reception', '/reception?unit=v%3A5520', '/read/c%3A4%3A24?layers=reception', '/witnesses', '/witnesses?unit=v%3A2065', '/source?example=aleinu', '/read/c%3A1%3A20?layers=witnesses', '/glossary', '/tours', '/week?date=2019-08-01', '/findings?tour=parallels&step=1', '/synopses', '/synopses/13', '/neighbourhood/v%3A0', '/neighbourhood/c%3A26%3A23?hops=1', '/mainline', '/read/c%3A0%3A3?layers=mainline', '/prophetic', '/read/c%3A11%3A5?layers=prophetic', '/laws', '/laws?pair=4', '/cocited', '/cocited?least=2&fused=out', '/spelling', '/spelling?lemma=1732&order=gap', '/teamim', '/teamim?accent=prose%3Ashalshelet&rare=prose%3Ashalshelet']) {
     await page.goto(path)
     await page.locator('h1').first().waitFor()
     await page.waitForLoadState('networkidle')
@@ -671,6 +673,29 @@ test('the prophetic forms: every passage named in advance found, Isaiah’s firs
   await expect(page.locator('.pf-item').first().locator('.verse-ref')).toHaveText(/^Isaiah 1:4 – Isaiah 1:9$/)
   await page.goto('/read/c%3A11%3A5?layers=prophetic')
   await expect(page.locator('.reader-text .pf-woe').first()).toBeVisible()
+})
+
+test('the accents: chanted alike and built alike, the tradition’s counts found, the seven shalshelets in place', async ({ page }) => {
+  await page.goto('/teamim')
+  await expect(page.locator('#tm-claim + p .dv-verdict')).toHaveText('Borne out')
+  await expect(page.getByText('5 of 5 as counted.')).toBeVisible()
+  await expect(page.locator('.tm-known li').first()).toHaveText('Shalshelet in the 21 prose books: 7 here, 7 counted, in the 7 verses the list names: as counted')
+  // the chant list is no way to find parallels: far below the structural one
+  const scores = page.locator('table.tm-scores tbody tr')
+  await expect(scores.first().locator('th')).toHaveText('Chant (accents)')
+  // the seven shalshelets of the prose books, word by word
+  await page.goto('/teamim?rare=prose%3Ashalshelet')
+  const rows = page.locator('#tm-rare').locator('xpath=..').locator('tbody tr')
+  await expect(rows).toHaveCount(7)
+  await expect(rows.first()).toContainText('Genesis 19:16')
+  await expect(rows.last()).toContainText('Ezra 5:15')
+  // a verse's neighbours by chant, and a word's accents in the reader
+  await page.goto('/unit/v%3A0?mode=teamim')
+  await expect(page.getByRole('radio', { name: 'Chant' })).toBeChecked()
+  await expect(page.locator('.hits .hit')).toHaveCount(10)
+  await page.goto('/read/c%3A0%3A1')
+  await page.locator('.reader-text [data-word]').first().click()
+  await expect(page.locator('.word-accents')).toHaveText('Accents Tipeha')
 })
 
 test('spelling: the late books fuller, David and Jerusalem as known, Chronicles the fuller side', async ({ page }) => {

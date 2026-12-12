@@ -70,6 +70,10 @@ class ReaderVerse(ApiModel):
     ketiv: list[ReaderKetiv]
     gap: ReaderGap | None  # flagged or a MAM break; None otherwise
     gematria: list[int]  # each display token's standard letter value (§16.53; 0: no letters)
+    # each display token's accents by name, space-joined ("" none), and the verse's system
+    # (§16.96): read from the text, so there with or without `bsim teamim`
+    teamim: list[str] = []
+    teamim_system: Literal["prose", "poetic"] = "prose"
     places: dict[str, int] = {}  # display token -> place_id (§16.57)
     divine: dict[str, str] = {}  # display token -> the divine name it is (§16.65)
     # rabbinic citations of the verse by corpus, and their total (§16.77); empty: none

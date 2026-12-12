@@ -20,7 +20,7 @@ from bsim.api.models.common import (
 from bsim.api.models.notes import PairNote
 from bsim.api.models.vocabulary import LemmaFirst
 
-Mode = Literal["lexical", "semantic", "fused", "structural", "domain", "syntax"]
+Mode = Literal["lexical", "semantic", "fused", "structural", "domain", "syntax", "teamim"]
 
 
 SearchMode = Literal["lexical", "semantic", "fused"]  # no morphology for free text

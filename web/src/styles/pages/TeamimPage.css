@@ -1,0 +1,20 @@
+/* TeamimPage.tsx's own rules (D150): loaded with its chunk. */
+
+/* ---------- The accents (§16.96) ---------- */
+
+.tm-known, .tm-shared { list-style: none; padding: 0; margin: var(--space-2) 0; }
+.tm-known li, .tm-shared li { margin: var(--space-1) 0; }
+
+.tm-word { font-size: var(--fs-lg); }
+.tm-sign { font-size: var(--fs-lg); display: inline-block; min-width: 1.5em; text-align: center; }
+.tm-rare-tag { margin-inline-start: var(--space-2); }
+
+.tm-detail { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); margin: var(--space-4) 0; max-width: 28rem; }
+.tm-detail h3 { margin: 0 0 var(--space-1); }
+.tm-accents tr.tm-open > th { border-inline-start: 3px solid var(--accent); }
+
+.tm-scores { max-width: 32rem; }
+.tm-common caption { text-align: start; font-weight: 600; padding: var(--space-2) 0 var(--space-1); }
+
+/* links inside a line of text are underlined (axe: link-in-text-block) */
+.teamim-page p a, .teamim-page td a { text-decoration: underline; text-underline-offset: 2px; }

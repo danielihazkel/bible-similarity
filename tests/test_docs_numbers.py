@@ -206,6 +206,36 @@ CHECKS = [
         str,
     ),
     (
+        r"([\d,]+) accents are read on the 23,206 verses",
+        "teamim/teamim.meta.json",
+        ("accents",),
+        lambda x: f"{x:,}",
+    ),
+    (
+        r"9 accents are rare \(at most 50 in their system\), (\d+) words",
+        "teamim/teamim.meta.json",
+        ("rare_words",),
+        str,
+    ),
+    (
+        r"The verses are chanted to ([\d,]+) different sequences",
+        "teamim/teamim.meta.json",
+        ("sequences",),
+        lambda x: f"{x:,}",
+    ),
+    (
+        r"by clause shape in ([\d.]+) % of 229,870 pairs",
+        "teamim/teamim.meta.json",
+        ("claim", "shared"),
+        lambda x: f"{100 * x:.1f}",
+    ),
+    (
+        r"the chant list is not a system: dev nDCG@10 ([\d.]+)",
+        "teamim/teamim.meta.json",
+        ("eval", "bm25_teamim", "ndcg@10"),
+        lambda x: f"{x:.3f}",
+    ),
+    (
         r"([\d,]+) forms \(a lemma with its morphology\) are written with and without",
         "spelling/spelling.meta.json",
         ("two_ways",),

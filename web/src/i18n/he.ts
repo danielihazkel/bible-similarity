@@ -60,6 +60,7 @@ import { chHe } from './pages/he/chronology'
 import { smHe } from './pages/he/sums'
 import { vcHe } from './pages/he/vocabulary'
 import { splHe } from './pages/he/spelling'
+import { tmHe } from './pages/he/teamim'
 import { glossHe } from './pages/he/glossary'
 import { trHe } from './pages/he/tours'
 import { wkHe } from './pages/he/week'
@@ -187,6 +188,7 @@ export const he: Messages = {
     psalms: { label: 'תהלים', hint: 'סוגי גונקל מן הצורה הנמנית; היכן פונות הקינות' },
     cocited: { label: 'צוטטו יחד', hint: 'שני פסוקים שקטע אחד במשנה, בתלמוד או במדרש מצטט: הזוגות, מקורותיהם, ואלה שהרשימות מחמיצות' },
     laws: { label: 'קובצי החוקים', hint: 'ספר הברית, קובץ הקדושה וחוקי דברים: צורת כל חוק, החוקים שניתנו שוב, זה בצד זה' },
+    teamim: { label: 'טעמי המקרא', hint: 'כל טעם בשמו: הנדירים מילה אחר מילה, מנייני המסורת, פסוקים שטעמיהם דומים' },
     prophetic: { label: 'צורות נבואיות', hint: 'נוסחת השליח, דברי „הוי”, נבואות על הגויים, הריב, ההקדשה לנבואה' },
     poetry: { label: 'שירה', hint: 'צלעות פסוק מקבילות' },
     wordplay: { label: 'משחקי לשון', hint: 'מילים בעלות צליל דומה' },
@@ -266,7 +268,7 @@ export const he: Messages = {
 
   modes: {
     label: 'סוג דמיון',
-    names: { lexical: 'מילולי', semantic: 'סמנטי', fused: 'משולב', structural: 'מבני', domain: 'תחומים', syntax: 'פסוקיות' },
+    names: { lexical: 'מילולי', semantic: 'סמנטי', fused: 'משולב', structural: 'מבני', domain: 'תחומים', syntax: 'פסוקיות', teamim: 'טעמים' },
     hints: {
       lexical: 'ניסוח משותף: BM25 / TF-IDF על ערכי OSHB, נוסחאות במשקל מופחת',
       semantic: 'משמעות משותפת: שיכוני BEREL מכווננים (CSLS)',
@@ -274,6 +276,7 @@ export const he: Messages = {
       structural: 'אותה תבנית דקדוקית, בכל מילים: BM25 / TF-IDF על n-גרמים של צורות (חלק דיבור, בניין וזמן, מצב)',
       domain: 'אותם תחומי משמעות, בכל מילים: BM25 / TF-IDF על התחום הסמנטי של כל מילה בהקשרה לפי SDBH',
       syntax: 'בנוי באותה דרך, בכל מילים: BM25 / TF-IDF על הפסוקיות של BHSA — סוגיהן, תפקידי הצירופים בסדרם, סיפור או דיבור',
+      teamim: 'אותם טעמים, בכל מילים: BM25 על רצפים של טעמי הפסוק, כ״א הספרים וספרי אמ״ת לחוד. לפסוקים בלבד',
     },
     score: (mode: string) => `ציון ${mode}`,
     top: 'מובילים',
@@ -640,6 +643,7 @@ export const he: Messages = {
   sm: smHe,
   vc: vcHe,
   spl: splHe,
+  tm: tmHe,
   rc: rcHe,
   sf: sfHe,
   prc: prcHe,

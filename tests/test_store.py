@@ -19,8 +19,10 @@ def test_build_counts_and_meta(built):
     assert count("SELECT COUNT(*) FROM units") == 9
     assert count("SELECT COUNT(*) FROM unit_members") == 12
     assert count("SELECT COUNT(*) FROM books") == 39
-    assert count("SELECT COUNT(*) FROM matches") == 6 * 5 + 6 * 3  # 6 modes
-    assert count("SELECT COUNT(*) FROM discoveries") == 6
+    # 6 modes of verses and chapters, and the verses' list by chant (§16.96)
+    assert count("SELECT COUNT(*) FROM matches") == 6 * 5 + 6 * 3 + 5
+    assert count("SELECT COUNT(*) FROM matches WHERE mode='teamim' AND unit_type='chapter'") == 0
+    assert count("SELECT COUNT(*) FROM discoveries") == 6  # none drawn from the chant list
     assert count("SELECT COUNT(*) FROM matches WHERE unit_type='chapter' AND mode='fused'") == 3
     # breakdown only on fused rows; NaN stored as NULL
     assert count("SELECT COUNT(*) FROM matches WHERE mode!='fused' AND lex_rank IS NOT NULL") == 0
@@ -31,6 +33,8 @@ def test_build_counts_and_meta(built):
     meta = {k: json.loads(v) for k, v in conn.execute("SELECT key, value FROM meta")}
     assert meta["systems"]["verse"]["lexical"]["system"] == "lx"
     assert meta["row_counts"]["matches/verse/semantic"] == 5
+    assert meta["systems"]["verse"]["teamim"]["system"] == "bm25_teamim"
+    assert "teamim" not in meta["systems"]["chapter"]
     assert meta["similar_benchmark"]["queries"] == 0  # spot-check refs absent from the fixture
     assert {"built_at", "config_hash", "oshb_commit", "size_mb", "semantic_encoder"} <= set(meta)
     v = conn.execute("SELECT display_tokens, ketiv_note FROM verses WHERE verse_id=5").fetchone()

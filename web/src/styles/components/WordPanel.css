@@ -52,6 +52,21 @@
   .word-panel { display: none !important; }
 }
 
+/* the word's accents by name (the layered reader) */
+
+.word-accents {
+  margin: var(--space-2) 0;
+}
+
+.word-accents b {
+  margin-inline-end: var(--space-3);
+}
+
+.word-accents a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* what the reader's layers say about the word */
 
 .word-notes {

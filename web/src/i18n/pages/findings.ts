@@ -401,6 +401,15 @@ export const findEn = {
       title: 'Chronicles is the fuller side of its parallels',
       text: (v: V) => `Where Chronicles and Samuel–Kings write the same form in two spellings, Chronicles has the fuller one in ${numEn(n(v, 'later'))} of ${numEn(n(v, 'of'))} (sign test p ${fp(n(v, 'p'))}).`,
     },
+    teamim: {
+      title: 'Verses chanted alike are built alike',
+      text: (v: V) =>
+        `A verse’s first ${numEn(n(v, 'top'))} neighbours by its accents stand among its first ${numEn(n(v, 'syntax_top'))} neighbours by clause shape ${(n(v, 'shared') * 100).toFixed(1)}% of the time; verses of the same length drawn at random, ${(n(v, 'null') * 100).toFixed(1)}% (${numEn(n(v, 'pairs'))} pairs; p ${fp(n(v, 'p'))}).`,
+    },
+    teamim_known: {
+      title: 'The rare accents stand where the tradition counts them',
+      text: (v: V) => `${numEn(n(v, 'found'))} of ${numEn(n(v, 'of'))} counts as given, among them the seven shalshelets of the prose books, the sixteen qarne para and the fourteen merkha kefula.`,
+    },
     cocited: {
       title: 'The rabbis cite together what is alike',
       text: (v: V) =>

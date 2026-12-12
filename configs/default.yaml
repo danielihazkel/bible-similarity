@@ -676,6 +676,42 @@ spelling:                     # `bsim spelling`: full and defective spelling, th
     - {lemma: "1732", books: [Ps], side: spare}                       # דוד in the Psalms
     - {lemma: "3389", full: 5}                                        # ירושלים with its yod five times (Jer 26:18; Esth 2:6; 1 Chr 3:5; 2 Chr 25:1; 32:9), the Masorah's count
 
+teamim:                       # `bsim teamim`: the accents of every word, verse by verse (DESIGN.md §16.96, D170); everything here was fixed before the first run
+  # the accents are read from the display text (MAM), word by word (`text/teamim.py`): the prose system in the 21 books, the poetic one in Psalms, Proverbs and Job 3:2–42:6
+  rare_max: 50                # an accent written at most this many times in its system is rare: each of its words is listed
+  system: bm25_teamim         # the mode's list (artifacts/teamim/topk.parquet): its own mode, not fused, verses only
+  max_n: 4                    # the mode's tokens: runs of 1..max_n accents in a row, the two systems kept apart
+  k1: 1.2                     # BM25, as lexical.bm25
+  b: 0.75
+  claim:                      # verses chanted alike are built alike: a verse's first neighbours by chant stand among its bm25_syntax neighbours more often than verses of the same length do
+    top: 10                   # neighbours by chant taken per verse (after the neighbour window, as every list)
+    syntax_top: 50            # … looked for in the verse's first bm25_syntax neighbours
+    min_accents: 4            # verses with fewer accents take no part (two words have no chant of their own)
+    shuffles: 1000            # each neighbour replaced by a random verse of its system with the same number of accents
+    seed: 73
+    alpha: 0.05
+  eval_systems: [bm25_syntax, bm25_morph]   # scored beside the mode on the dev split (the lists of the other form-only modes)
+  known:                      # the tradition's counts, by Price's concordance of the accents on the Leningrad Codex as en.wikipedia.org gives them (pages Shalshelet, Karne parah, Yerach ben yomo, Mercha kefula; read 2026-12-11). A count that differs on MAM's text is shown as it is
+    - accents: [shalshelet]                         # the seven shalshelets of the prose books
+      system: prose
+      n: 7
+      verses: ["Genesis 19:16", "Genesis 24:12", "Genesis 39:8", "Leviticus 8:23", "Isaiah 13:8", "Amos 1:2", "Ezra 5:15"]
+    - accents: [shalshelet_gedola, shalshelet_qetana]   # Psalms, Proverbs and Job together (the page gives the number without a source or a list)
+      system: poetic
+      n: 39
+    - accents: [qarne_para]                         # pazer gadol
+      system: prose
+      n: 16
+      verses: &qarne ["Numbers 35:5", "Joshua 19:51", "II Samuel 4:2", "II Kings 10:5", "Jeremiah 13:13", "Jeremiah 38:25", "Ezekiel 48:21", "Esther 7:9", "Ezra 6:9", "Nehemiah 1:6", "Nehemiah 5:13", "Nehemiah 13:5", "Nehemiah 13:15", "I Chronicles 28:1", "II Chronicles 24:5", "II Chronicles 35:7"]
+    - accents: [galgal]                             # yerah ben yomo: in the prose books only before a qarne para
+      system: prose
+      n: 16
+      verses: *qarne
+    - accents: [merkha_kefula]
+      system: prose
+      n: 14
+      verses: ["Genesis 27:25", "Exodus 5:15", "Leviticus 10:1", "Numbers 14:3", "Numbers 32:42", "I Kings 10:3", "I Kings 20:29", "Ezekiel 14:4", "Habakkuk 1:3", "Zechariah 3:2", "Ezra 7:25", "Nehemiah 3:38", "II Chronicles 9:2", "II Chronicles 20:30"]
+
 mainline:                     # `bsim mainline`: the narrative main line and where a story pauses (DESIGN.md §16.91); everything below fixed before the first run
   domains: [N, D, "?"]        # BHSA clause domains of the narrator (N narrative, D discourse outside quotation, ? undecided), quoted speech left out
   independent: [NA]           # BHSA `rela` of an independent clause; a subordinate clause belongs to the one it hangs on
@@ -2269,6 +2305,8 @@ serve:                        # `bsim serve` (DESIGN.md §10)
     verses: 4                 # a pause's verses sent with it, at most
   cocited:                    # /cocited/pairs (DESIGN.md §16.94)
     max_sources: 12           # passages listed with a pair, at most (their number is always given)
+  teamim:                     # /teamim (DESIGN.md §16.96)
+    sequences: 8              # the commonest whole-verse accent sequences listed for each system
   spelling:                   # /spelling/lemmas (DESIGN.md §16.95)
     gap_min: 10               # ?order=gap: occurrences a lemma needs in the early books and in the late ones
   neighbourhood:              # /neighbourhood/{unit}: a unit's parallels two hops out, as a graph (DESIGN.md §11.1, D149)
