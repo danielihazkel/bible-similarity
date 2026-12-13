@@ -26,7 +26,7 @@ Chosen by the owner from a survey of the docs, the pipeline and the viewer: a li
 - [x] `CITATION.cff`; release notes drawn from RESULTS.md (`docs/releases/v0.1.0.md`)
 - [x] The public image carries the licence (`Dockerfile` copies `LICENSE` beside the README); a wheel built from the image's context has `License-Expression: MIT` and the file. The image itself not rebuilt
 - [x] Checks: `uv lock --check`, `npm ci --dry-run` in `web/`, ruff, pytest (no code changed)
-- [ ] The tag `v0.1.0` and the GitHub release: at the owner's word in that session only
+- [x] The tag `v0.1.0` and the GitHub release: at the owner's word (2026-12-13), on `main` after M182, so the release notes were brought up to M182 first (the three analyses of M179–M181 and the phone round)
 
 ✔ The public repo says under what terms its code may be used, and has a release to point to.
 
