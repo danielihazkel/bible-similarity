@@ -258,7 +258,11 @@ def test_teamim_endpoint(client):
     ]  # fmt: skip
     assert not r["known_holds"] and r["shared"][0]["told_apart"]
     assert [a["accent"] for a in r["accents"]] == [
-        "silluq", "tipeha", "etnahta", "shalshelet", "munah"
+        "silluq",
+        "tipeha",
+        "etnahta",
+        "shalshelet",
+        "munah",
     ]  # the pauses first, by count
     assert [a["rare"] for a in r["accents"]] == [False, False, False, True, False]
     assert [(s["seq"], s["n"], s["verse_id"]) for s in r["common"]] == [

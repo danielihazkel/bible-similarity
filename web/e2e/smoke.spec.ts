@@ -549,7 +549,8 @@ test('label queue: train-book pairs the two lists rank apart, the two sides in t
   await expect(items.nth(1)).toContainText(/semantic rank 1/)
   // Claude's suggestions (bsim llm-triage, 2026-11-04): its calibration held (AUC 0.99, the Hebrew-rationale run)
   await expect(page.getByText(/AUC 0\.99 \(shown from 0\.75\)/)).toBeVisible()
-  await page.getByRole('checkbox', { name: 'Only pairs with a suggestion' }).check()
+  await page.getByRole('checkbox', { name: 'Only pairs with a suggestion' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Only pairs with a suggestion' })).toBeChecked()
   await expect(items.first().locator('.queue-suggestion')).toContainText(/^Claude suggests: (Real|Not|Unsure) \(p [01]\.\d\d, /)
 })
 

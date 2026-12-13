@@ -114,9 +114,7 @@ def tables(read: pd.DataFrame, verses: pd.DataFrame, rare_max: int) -> dict[str,
             ],
             columns=["book_id", "system", "accent", "n"],
         ).sort_values(["system", "accent", "book_id"], ignore_index=True),
-        "rare": pd.DataFrame(
-            rare, columns=["system", "accent", "verse_id", "display_idx", "word"]
-        ),
+        "rare": pd.DataFrame(rare, columns=["system", "accent", "verse_id", "display_idx", "word"]),
     }
 
 
@@ -216,9 +214,7 @@ def claim(
     start = np.searchsorted(code[order], np.arange(code.max() + 2))
     lo, size = start[code[tgt]], (start[1:] - start[:-1])[code[tgt]]
     rng = np.random.default_rng(cc["seed"])
-    null = np.array(
-        [share(order[lo + rng.integers(0, size)]) for _ in range(int(cc["shuffles"]))]
-    )
+    null = np.array([share(order[lo + rng.integers(0, size)]) for _ in range(int(cc["shuffles"]))])
     p = empirical_p(observed, null)
     return {
         "verses": int(len(np.unique(src))),

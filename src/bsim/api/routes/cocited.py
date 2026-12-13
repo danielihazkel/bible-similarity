@@ -43,11 +43,15 @@ def cocited(state: State, conn: Conn) -> dict[str, Any]:
     labels = queries.verse_labels(conn, [v for k in m["known"] for v in (k["a_vid"], k["b_vid"])])
     known = [
         {
-            **{f: k[f] for f in ("where", "a_vid", "b_vid", "found", "pair_id", "passages",
-                                 "long_only")},
+            **{
+                f: k[f]
+                for f in ("where", "a_vid", "b_vid", "found", "pair_id", "passages", "long_only")
+            },
             "where_he": source_he(k["where"]) or k["where"],
-            "a_ref": labels[k["a_vid"]][0], "a_ref_he": labels[k["a_vid"]][1],
-            "b_ref": labels[k["b_vid"]][0], "b_ref_he": labels[k["b_vid"]][1],
+            "a_ref": labels[k["a_vid"]][0],
+            "a_ref_he": labels[k["a_vid"]][1],
+            "b_ref": labels[k["b_vid"]][0],
+            "b_ref_he": labels[k["b_vid"]][1],
         }  # fmt: skip
         for k in m["known"]
     ]
@@ -84,11 +88,15 @@ def cocited_pairs(
         {
             **{k: r[k] for k in ("pair_id", "passages", "corpora", "fused_rank", "known")},
             "known_he": r["known"] and (source_he(r["known"]) or r["known"]),
-            "a_ref": verses[r["a"]]["ref"], "a_ref_he": verses[r["a"]]["ref_he"],
-            "b_ref": verses[r["b"]]["ref"], "b_ref_he": verses[r["b"]]["ref_he"],
+            "a_ref": verses[r["a"]]["ref"],
+            "a_ref_he": verses[r["a"]]["ref_he"],
+            "b_ref": verses[r["b"]]["ref"],
+            "b_ref_he": verses[r["b"]]["ref_he"],
             "by_corpus": {c: r[c] for c in CORPORA if r[c]},
-            "sefaria": bool(r["sefaria"]), "same_book": bool(r["same_book"]),
-            "a_verse": verses[r["a"]], "b_verse": verses[r["b"]],
+            "sefaria": bool(r["sefaria"]),
+            "same_book": bool(r["same_book"]),
+            "a_verse": verses[r["a"]],
+            "b_verse": verses[r["b"]],
             "sources": [
                 {"corpus": s["corpus"], "cite": s["cite"], "label": s["cite_he"], "url": s["url"]}
                 for s in sources[r["pair_id"]]

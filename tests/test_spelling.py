@@ -136,10 +136,10 @@ def toy(tmp_path):
     proc = tmp_path / "processed"
     proc.mkdir()
     rows = []
-    for v in range(6):   # Genesis: David spare, the voice spare but once
+    for v in range(6):  # Genesis: David spare, the voice spare but once
         voice = "קוֹל" if v == 0 else "קֹל"
         rows += [(v, 0, "1732", "דָּוִד", "HNp"), (v, 1, "6963 a", voice, "HNcmsa")]
-    for v in range(6, 12):   # Chronicles: both full
+    for v in range(6, 12):  # Chronicles: both full
         rows += [(v, 0, "1732", "דָּוִיד", "HNp"), (v, 1, "6963 a", "קוֹל", "HNcmsa")]
     words(rows).to_parquet(proc / "words.parquet")
     pd.DataFrame({"verse_id": range(12), "book_id": [GEN] * 6 + [CHR] * 6}).to_parquet(

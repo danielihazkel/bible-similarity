@@ -299,7 +299,10 @@ def run_spelling(cfg: dict[str, Any], log: Log = print) -> Path:
             int(sc["parallel_min"]),
         )  # fmt: skip
         s = par["synoptic"]
-        log(f"parallel verses: {par['pairs']} pairs; Chronicles fuller in {s['later_fuller']} of {s['pairs']}")  # noqa: E501
+        log(
+            f"parallel verses: {par['pairs']} pairs; "
+            f"Chronicles fuller in {s['later_fuller']} of {s['pairs']}"
+        )
     else:
         log("no aligned changes (`bsim diffs`): the parallel verses are left out")
 

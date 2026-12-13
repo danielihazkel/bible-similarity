@@ -124,8 +124,13 @@ test('a table wider than the screen fades at the side that holds more', async ({
     await wrap.evaluate((e) => e.scrollTo({ left: (document.documentElement.dir === 'rtl' ? -1 : 1) * e.scrollWidth }))
     await expect(wrap).toHaveClass(/more-start/)
     await expect(wrap).not.toHaveClass(/more-end/)
-    // a table that fits has no fade
-    expect(await page.locator('.table-wrap.fits').first().evaluate((e) => getComputedStyle(e).maskImage)).toBe('none')
+    // a table that fits has no fade: the same one on a screen wide enough for it (which table fits
+    // a phone depends on the machine's fonts, so no table of the page is taken to)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(wrap).toHaveClass(/fits/)
+    await expect(wrap).not.toHaveClass(/more-/)
+    expect(await wrap.evaluate((e) => getComputedStyle(e).maskImage)).toBe('none')
+    await page.setViewportSize({ width: 390, height: 800 })
   }
 })
 

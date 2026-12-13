@@ -998,8 +998,10 @@ test("a verse's neighbourhood: from its page, a kind switched off, another verse
   const nodes = await page.locator('.nbh-graph circle').count()
   expect(nodes).toBeGreaterThan(1)
   const edges = await page.locator('.nbh-edge').count()
-  await page.getByRole('checkbox', { name: 'Only on the combined list' }).uncheck()
+  // a click, not uncheck(): the box follows the address, a moment after the click on a slow machine
+  await page.getByRole('checkbox', { name: 'Only on the combined list' }).click()
   await expect(page).toHaveURL(/off=fused/)
+  await expect(page.getByRole('checkbox', { name: 'Only on the combined list' })).not.toBeChecked()
   expect(await page.locator('.nbh-edge').count()).toBeLessThanOrEqual(edges)
   // v:5 has hits of its own (v:3's are all its neighbours, left out)
   await page.getByRole('row', { name: /^v:5/ }).getByRole('link', { name: 'Put in the middle' }).click()
