@@ -12,6 +12,8 @@ export const trHe: typeof trEn = {
   next: 'הבא',
   finish: 'סיום',
   end: 'יציאה מהסיור',
+  fold: 'הסתרת ההסבר',
+  unfold: 'הצגת ההסבר',
   homeTitle: 'חדשים כאן?',
   homeLede: 'צאו לסיור מודרך, או חפשו מונח במילון המונחים.',
   homeTours: 'צאו לסיור מודרך',

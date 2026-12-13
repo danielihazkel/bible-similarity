@@ -20,7 +20,7 @@ export const ovHe: typeof ovEn = {
     listShare: (n: number, of: number) => `· ${versesHe(n)} מתוך ${of} ברשימה`,
     scatter: 'מפת היחידות לפי משמעות',
     point: (n: number) => `· ${versesHe(n)} · לחיצה לפתיחה`,
-    idle: 'העבירו את העכבר מעל נקודה; לחיצה פותחת את היחידה.',
+    idle: 'העבירו את העכבר מעל נקודה כדי לראות את שמה; לחיצה או הקשה פותחת את היחידה.',
     affinity: 'איך הספרים מדברים זה עם זה',
     affinityLede:
       'זוגות פסוקים מספרים שונים שכל אחד מהם בעשרה המובילים המשולבים של האחר, ביחס למה שגודל הספרים צופה (lift; כהה יותר = יותר). לחיצה על תא מציגה את הזוגות החזקים ביותר שלו.',
@@ -53,6 +53,9 @@ export const ovHe: typeof ovEn = {
     communityOf: (n: number, type: string) => `קהילה של ${n} ${pluralHe[type] ?? type}`,
     legend: 'גודל העיגול: מרכזיות · צבע: תורה / נביאים / כתובים · קווים: הדים (כהה יותר = חזק יותר). בחירה בקטע פותחת אותו.',
     graphLabel: 'קטעים וההדים שלהם',
+    zoomIn: 'הגדלה',
+    zoomOut: 'הקטנה',
+    zoomReset: 'חזרה לגרף כולו',
     node: (label: string, partners: number) => `${label}, ${partners} הדים`,
     nodeTitle: (label: string, partners: number, cross: number) =>
       `${label} · ${partners} הדים · ${Math.round(cross * 100)}% לספרים אחרים`,
@@ -84,7 +87,7 @@ export const ovHe: typeof ovEn = {
     feature: (f: string, rate: string, z: string) => `${f}: ${rate} ל־100 מילים, z ${z}`,
     scatter: 'פרקים לפי סגנון',
     point: (n: number) => ` · ${n} מילים`,
-    idle: 'כל נקודה היא פרק (150 מילים לפחות). העבירו את העכבר מעל נקודה כדי לראות את שם הפרק; לחיצה פותחת אותו.',
+    idle: 'כל נקודה היא פרק (150 מילים לפחות). העבירו את העכבר מעל נקודה כדי לראות את שם הפרק; לחיצה או הקשה פותחת אותו.',
   },
 
   seams: {

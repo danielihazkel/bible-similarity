@@ -76,6 +76,33 @@
   gap: var(--space-2) var(--space-6);
 }
 
+/* a phone: the toggles fold under one button, so that the text is on the first screen (M182) */
+
+.layer-bar[hidden] {
+  display: none;
+}
+
+.layer-fold {
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
+
+.layer-fold::after {
+  content: ' ▾';
+  color: var(--muted);
+}
+
+.layer-fold[aria-expanded='true'] {
+  margin-block-end: var(--space-3);
+}
+
+.layer-fold[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
 .layer-family {
   display: inline-flex;
   flex-wrap: wrap;

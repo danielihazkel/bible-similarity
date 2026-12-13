@@ -470,6 +470,9 @@ test('the map: Jerusalem opens with Judah named with it, Joshua 10 is drawn and 
   await expect(page.getByRole('region', { name: 'Where this happens' }).locator('.geo-pt')).not.toHaveCount(0)
   await page.goto('/read/c%3A5%3A10?layers=places')
   await expect(page.locator('.reader-text .pl').first()).toBeVisible()
+  // the places are listed in the key, which a phone starts folded (M182)
+  const key = page.locator('details.reader-key')
+  if (!(await key.evaluate((d: HTMLDetailsElement) => d.open))) await key.locator('summary').click()
   await expect(page.locator('.legend-places').getByRole('link', { name: 'גבעון' })).toHaveAttribute('href', /p=232/)
 })
 

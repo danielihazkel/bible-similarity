@@ -61,6 +61,22 @@ describe('TourBar', () => {
     expect(screen.getByTestId('loc').textContent).toBe('/sums?list=ezra2')
   })
 
+  it('folds its text away and back, so that the page under it can be seen (M182)', () => {
+    renderAt(tourHref('numbers', 1))
+    const fold = screen.getByRole('button', { name: 'Hide the text' })
+    expect(fold.getAttribute('aria-expanded')).toBe('true')
+    const caption = document.getElementById('tour-bar-caption')!
+    expect(caption.hidden).toBe(false)
+    fireEvent.click(fold)
+    expect(caption.hidden).toBe(true)
+    const unfold = screen.getByRole('button', { name: 'Show the text' })
+    expect(unfold.getAttribute('aria-expanded')).toBe('false')
+    // the way on is still there
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy()
+    fireEvent.click(unfold)
+    expect(caption.hidden).toBe(false)
+  })
+
   it('finishes on the tours page', () => {
     renderAt(tourHref('poetry', 4))
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))

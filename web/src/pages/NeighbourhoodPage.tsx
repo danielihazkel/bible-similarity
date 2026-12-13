@@ -8,6 +8,7 @@ import { TableCsv } from '../components/TableCsv'
 import { useLocale } from '../context/localeContext'
 import { neighbourhoodLink, unitLink } from '../lib/links'
 import { unitLabel } from '../lib/names'
+import { COARSE, NARROW, TARGET, useDrawingScale, useMedia } from '../lib/media'
 import { usePanZoom } from '../lib/panZoom'
 import { downloadSvg, standaloneSvg } from '../lib/svgExport'
 import { useQueryParams } from '../lib/urlState'
@@ -19,7 +20,9 @@ const KINDS = ['citation', 'known', 'sequence', 'allusion', 'cocited', 'borrowin
 const KS = [4, 6, 10]
 const HOPS = [1, 2]
 const W = 960
-const H = 640
+const H_WIDE = 640
+// on a phone the drawing is as tall as it is wide: 0.67 of its width leaves the labels no room
+const H_NARROW = 960
 const ZOOM = 1.4
 
 /** A unit's parallels two steps out, as a graph (DESIGN.md §11.1, D149): each node a passage, each
@@ -105,6 +108,11 @@ function Graph({
   const ref = useRef<SVGSVGElement>(null)
   const [view, setView] = useState({ x: 0, y: 0, s: 1 })
   const at = useMemo(() => new Map(nodes.map((n) => [n.unit.unit_id, n])), [nodes])
+  const narrow = useMedia(NARROW)
+  const coarse = useMedia(COARSE)
+  const H = narrow ? H_NARROW : H_WIDE
+  // drawing units per CSS pixel: a label and a circle keep their size on a phone's small drawing
+  const k = useDrawingScale(ref, W)
   const px = (n: NeighbourNode) => n.x * W
   const py = (n: NeighbourNode) => n.y * H
   // CSS pixels to drawing units
@@ -146,13 +154,13 @@ function Graph({
               const b = at.get(e.b)
               const kind = shownKind(e, off)
               if (!a || !b || !kind) return null
-              return <line key={`${e.a}|${e.b}`} className={`nbh-edge nbh-${kind}`} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} strokeWidth={1.5 / view.s} />
+              return <line key={`${e.a}|${e.b}`} className={`nbh-edge nbh-${kind}`} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} strokeWidth={(1.5 * k) / view.s} />
             })}
           </g>
           {nodes.map((n) => {
             const id = n.unit.unit_id
             const label = unitLabel(n.unit, locale)
-            const r = (n.hop === 0 ? 9 : n.hop === 1 ? 6 : 4) / Math.sqrt(view.s)
+            const r = ((n.hop === 0 ? 9 : n.hop === 1 ? 6 : 4) * k) / Math.sqrt(view.s)
             return (
               // a router Link inside <svg> renders an SVG <a>; out of the tab order, the table below
               // has every passage
@@ -166,9 +174,11 @@ function Graph({
                 }}
               >
                 <title>{t.nodeTitle(label, n.hop)}</title>
+                {/* under a finger: room around the circle that counts as it */}
+                {coarse && <circle cx={px(n)} cy={py(n)} r={Math.max(r, ((TARGET / 2) * k) / view.s)} className="nbh-hit" />}
                 <circle cx={px(n)} cy={py(n)} r={r} className={`nbh-node nbh-hop-${n.hop}${id === centre ? ' centre' : ''}`} />
                 {n.hop < 2 && (
-                  <text x={px(n) + r + 3} y={py(n) + 4} className="nbh-label" fontSize={12 / view.s}>
+                  <text x={px(n) + r + 3 * k} y={py(n) + (4 * k) / view.s} className="nbh-label" fontSize={(12 * k) / view.s}>
                     {label}
                   </text>
                 )}

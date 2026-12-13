@@ -59,6 +59,24 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  touch-action: none;
+  cursor: grab;
+}
+
+.network-graph .node-hit {
+  fill: transparent;
+}
+
+/* the zoom buttons: the page's surface, as the neighbourhood graph's */
+.network-tools button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-5);
+}
+
+.network-tools button:hover {
+  border-color: var(--accent);
 }
 
 .network-graph line {

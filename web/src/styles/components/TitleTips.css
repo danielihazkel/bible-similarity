@@ -1,0 +1,4 @@
+/* TitleTips.tsx's own rules: the popover a tap opens for a tooltip (M182). Its look is the
+   glossary term's (`.term-tip`, Term.css). */
+
+.title-tip { pointer-events: none; }

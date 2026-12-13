@@ -33,6 +33,7 @@ The Hebrew catalogs (`web/src/i18n/he.ts`, `web/src/i18n/pages/he/`) are an inte
 | zoom (the control group) | הגדלה והקטנה | הגדלה (the zoom-in button) |
 | pin (a page, a hit), pinned | נעיצה, נעוצים | הצמדה, מוצמדים (צמד is a pair) |
 | the top bar | הסרגל העליון | סרגל הכלים |
+| a tap (on a touch screen) | הקשה | נגיעה, לחיצה (a click, or either) |
 | accent (a ta'am), the accents | טעם, טעמי המקרא | הטעמה (a stress: the meter page, §16.37) |
 | pause / joining accent | טעם מפסיק / טעם משרת | מחבר |
 | the prose / poetic accent systems | כ״א הספרים / ספרי אמ״ת | פרוזה, שירה (as names of the systems) |

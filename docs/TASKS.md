@@ -73,13 +73,18 @@ Result: 265,421 accents named on 23,206 verses (48 accents, 27 in prose and 21 i
 ✔ Every rare accent can be listed and read in place, and a verse's neighbours by chant are one click away, with a number for what that likeness means.
 
 ## M182: Phone and touch (D171; proposed P5)
-- [ ] A touch project in the fixture e2e (`web/playwright.config.ts`: the "phone" project is a 390px window with `isMobile: false`, without touch)
-- [ ] The audit first, as series O began: every fixture route on a touch phone in both languages and both themes (`web/scripts/shots.mjs`), and the list of its faults: sideways overflow, targets under 24 × 24px, what only a hover shows (`Term`, the reader's layer notes, the charts' tooltips), pan and zoom by touch in the drawings (the map, the family tree, the neighbourhood, the network), the reader's layer bar, the phone menu and the jump box
-- [ ] The owner chooses from the list before anything is fixed; what is too large for one milestone is proposed as its own
-- [ ] The rules the fixes leave checked on every route by the fixture e2e (no overflow, the target size, nothing by hover only)
-- [ ] Tests: vitest, fixture e2e with axe on both phone projects, smoke on the real build; the changed pages looked at on the real build on a phone in both languages and both themes
+- [x] A touch project in the fixture e2e (`web/playwright.config.ts`: the "phone" project is a 390px window with `isMobile: false`, without touch)
+- [x] The audit first, as series O began: every fixture route on a touch phone in both languages and both themes (`web/scripts/shots.mjs`), and the list of its faults: sideways overflow, targets under 24 × 24px, what only a hover shows (`Term`, the reader's layer notes, the charts' tooltips), pan and zoom by touch in the drawings (the map, the family tree, the neighbourhood, the network), the reader's layer bar, the phone menu and the jump box
+- [x] The owner chooses from the list before anything is fixed; what is too large for one milestone is proposed as its own
+- [x] The rules the fixes leave checked on every route by the fixture e2e (no overflow, the target size, nothing by hover only)
+- [x] Tests: vitest, fixture e2e with axe on both phone projects, smoke on the real build; the changed pages looked at on the real build on a phone in both languages and both themes
 
-✔ On a touch phone every page can be read and every control used: no sideways scroll, no target under 24px, nothing that needs a mouse.
+Chosen by the owner from the audit's thirteen kinds of fault (2026-12-12), and done: the mode control that a phone cut off (30 pages) wraps; every control 24px each way under a finger (161 places on 330 of 358 pages, by one touch-only rule), with WCAG's own reading (4 places) as the e2e rule; fields at 16px; a tap shows what a tooltip holds (61 places in text, 29 kinds of drawing marks); the wording that named a hover or keys; the graphs' labels and circles at their size on a phone, the network graph dragged and pinched, room around the map's dots; the reader's layers under one button and its key folded on a phone (the text from 91 % down the first screen to under half); the tour's bar folds, the jump box has a Close button; a table wider than the screen fades at the side that holds more (134 pages on the real build).
+Not chosen, and left: a glossary term opens on its second tap; the reader's word panel opens under the text; the scatter, the Compare page's partner verse and the vocabulary chart answer to a hover only. Not tried: iOS Safari, a real phone (the checks run in Edge's touch emulation).
+
+Result: no page scrolled sideways before or after (358 fixture pages and 358 of the real build, both languages, and on its side). After the fixes the audit finds no control under 24px and no field under 16px on either build; what is left past a side edge is the family tree's canvas, which is dragged. The fixture's `touch` project checks the rules on all 179 routes in both languages.
+
+✔ On a touch phone every page can be read and every control used: no sideways scroll, no target under 24px. "Nothing that needs a mouse" holds for tooltips; three hover-only behaviours were left by the owner's choice (above).
 
 ---
 

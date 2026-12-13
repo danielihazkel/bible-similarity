@@ -69,10 +69,27 @@
   margin: var(--space-3) var(--space-5) 0;
 }
 
+.jump-close {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .jump-keys {
       display: none;
     }
+}
+
+/* a phone, or any screen under a finger: no keys to name, and a button in place of Escape (M182) */
+@media (max-width: 720px), (pointer: coarse) {
+  .jump-close {
+    display: block;
+    margin: var(--space-4) var(--space-5) 0;
+    margin-inline-start: auto;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
 }
 
 /* the same field on the start page (JumpField inline): the list drops under it while typing */

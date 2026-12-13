@@ -9,6 +9,7 @@ export const readerHe: typeof readerEn = {
   openTitle: 'הטקסט ועליו הדוברים, המילים המנחות, חצאי הפסוק, משחקי המילים ועוד, מסומנים על המילים',
   unitPage: 'קטעים דומים וכל הניתוחים',
   layersLabel: 'שכבות',
+  layersFold: (n: number) => `שכבות · מוצגות: ${n}`,
   presetsLabel: 'ערכות:',
   presets: { default: 'ברירת המחדל', poetry: 'שירה', narrative: 'סיפור', none: 'ללא' },
   presetTitles: {
@@ -112,7 +113,7 @@ export const readerHe: typeof readerEn = {
   mainlineKey: 'קו מקווקו מתחת: פסוקיות הרקע של המספר (תיאור, נסיבה, מה שקרה קודם), מחוץ לשרשרת הוי״ו ההיפוך של הסיפור.',
   mainlineTitle: { main: 'בקו העלילתי (וי״ו ההיפוך)', background: 'רקע: מחוץ לקו העלילתי' },
   allMainline: 'כל העצירות בעמוד הקו העלילתי',
-  prophKey: 'מסגרת סביב המילים המסמנות צורה של דיבור נבואי (שמה מופיע במעבר העכבר).',
+  prophKey: 'מסגרת סביב המילים המסמנות צורה של דיבור נבואי (שמה מופיע במעבר העכבר או בהקשה).',
   prophTitle: {
     messenger: 'נוסחת השליח',
     woe: 'דבר „הוי”',

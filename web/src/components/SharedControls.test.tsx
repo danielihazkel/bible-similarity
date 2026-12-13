@@ -104,7 +104,28 @@ describe('TableWrap (M167)', () => {
     vi.unstubAllGlobals()
     widths(900, 390)
     rerender(page(<TableWrap className="mine">{table}</TableWrap>))
-    await waitFor(() => expect(wrapper.className).toBe('table-wrap mine'))
+    // wider than its wrapper: no `fits`, and more of it to the end (M182)
+    await waitFor(() => expect(wrapper.className).toBe('table-wrap more-end mine'))
+    vi.unstubAllGlobals()
+  })
+
+  it('marks the sides that hold more of a wide table, in either direction (M182)', async () => {
+    widths(900, 390)
+    const { container } = render(page(<TableWrap>{table}</TableWrap>))
+    const wrapper = container.querySelector<HTMLElement>('.table-wrap')!
+    await waitFor(() => expect(wrapper.className).toBe('table-wrap more-end'))
+    // scrolled part of the way, then to the end; a right-to-left box counts down from 0
+    for (const [left, cls] of [
+      [200, 'table-wrap more-start more-end'],
+      [510, 'table-wrap more-start'],
+      [-200, 'table-wrap more-start more-end'],
+      [-510, 'table-wrap more-start'],
+      [0, 'table-wrap more-end'],
+    ] as const) {
+      Object.defineProperty(wrapper, 'scrollLeft', { configurable: true, get: () => left })
+      fireEvent.scroll(wrapper)
+      await waitFor(() => expect(wrapper.className).toBe(cls))
+    }
     vi.unstubAllGlobals()
   })
 

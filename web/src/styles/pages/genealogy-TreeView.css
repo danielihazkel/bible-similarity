@@ -154,3 +154,8 @@ button.gt-sub.linkish { font-size: var(--fs-chart-sm); color: var(--muted); }
 @media print {
   .gt-tools { display: none !important; }
 }
+
+/* under a finger the open / close button is a full target (M182) */
+@media (pointer: coarse) {
+  .gt-toggle { height: var(--target); }
+}

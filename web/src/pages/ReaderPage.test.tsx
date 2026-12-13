@@ -434,6 +434,30 @@ describe('ReaderPage', () => {
     expect(folded.querySelector('summary')?.textContent).toBe('Key what the marks of 1 layer mean')
   })
 
+  it('on a phone folds the layers under one button and starts with the key folded (M182)', async () => {
+    // a phone's width: every query of the page holds
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} }))
+    const { container } = renderAt('/read/c%3A0%3A1')
+    const fold = await screen.findByRole('button', { name: 'Layers · 3 on' })
+    expect(fold.getAttribute('aria-expanded')).toBe('false')
+    const bar = container.querySelector<HTMLElement>('#layer-bar')!
+    expect(bar.hidden).toBe(true)
+    const key = container.querySelector('details.reader-key') as HTMLDetailsElement
+    expect(key.open).toBe(false)
+    // nothing differs from a phone's start: no Reset
+    expect(screen.queryByRole('button', { name: 'Reset', hidden: true })).toBeNull()
+    fireEvent.click(fold)
+    expect(fold.getAttribute('aria-expanded')).toBe('true')
+    expect(bar.hidden).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Places' }))
+    await screen.findByRole('button', { name: 'Layers · 4 on' })
+    // opened, the key is in the address: on a phone folded is what needs no saying
+    key.open = true
+    fireEvent(key, new Event('toggle'))
+    await waitFor(() => expect(screen.getByTestId('loc').textContent).toContain('key=1'))
+    vi.unstubAllGlobals()
+  })
+
   it('lists what the layers say about a clicked word, by layer', async () => {
     const { container } = renderAt('/read/c%3A0%3A1')
     await waitFor(() => expect(container.querySelector('.reader-text .spk-0')).toBeTruthy())

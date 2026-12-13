@@ -399,6 +399,7 @@ export const he: Messages = {
     gematriaOf: (q: string) => `ערך האותיות: ${q}`,
     verses: (n: number) => (n === 1 ? 'פסוק אחד' : n === 2 ? 'שני פסוקים' : `${n.toLocaleString('he-IL')} פסוקים`),
     keys: '↑ ↓ לתזוזה · Enter לפתיחה · Esc לסגירה',
+    close: 'סגירה',
     keysInline: '↑ ↓ לתזוזה · Enter לפתיחה · Esc לניקוי',
     pinned: 'עמודים נעוצים',
     recentPassages: 'קטעים אחרונים',

@@ -302,11 +302,11 @@ function UnitView({ detail }: { detail: UnitDetail }) {
           <p className="muted small">
             {m.modes.hints[mode]}
             {similar.data && similar.data.hits.length > 1 && (
-              <>
+              <span className="keys-hint">
                 {' · '}
                 {m.unit.keys} <kbd>j</kbd> / <kbd>k</kbd> {m.unit.keysNext}
                 {isVerse ? m.unit.keysMarked : ''}
-              </>
+              </span>
             )}
           </p>
         </div>

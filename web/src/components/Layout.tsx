@@ -9,6 +9,7 @@ import { enterEntry, restoreScroll, savedScroll, scrollToAnchor, scrollToTop, wa
 import { DisplayMenu } from './DisplayMenu'
 import { JumpBox } from './JumpBox'
 import { PinButton } from './PinButton'
+import { TitleTips } from './TitleTips'
 import { Toaster } from './Toaster'
 import { TourBar } from './TourBar'
 import { AppBanner } from './AppBanner'
@@ -110,7 +111,7 @@ export function Layout() {
         </nav>
         {isNavPage(pathname) && (personal || !PERSONAL_PAGES.has(pathname)) && <PinButton to={pathname} className="copy-link" />}
         <button type="button" className="copy-link jump-open" title={m.jump.openTitle} aria-haspopup="dialog" onClick={() => setJumpOpen(true)}>
-          {m.jump.open} <kbd aria-hidden="true">Ctrl K</kbd>
+          {m.jump.open} <kbd aria-hidden="true" className="keys-hint">Ctrl K</kbd>
         </button>
         <DisplayMenu />
       </header>
@@ -124,6 +125,7 @@ export function Layout() {
         </ErrorBoundary>
       </main>
       <Toaster />
+      <TitleTips key={pathname} />
       <TourBar />
       <footer className="footer">
         <p>

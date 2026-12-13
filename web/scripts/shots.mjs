@@ -9,12 +9,12 @@
 // overflow, whether the heading was there before the data). `compare` writes `report.json` (the
 // share of pixels that changed, the change of height) and, for each pair that differs, the two
 // side by side in <out>. The routes are the fixture e2e's own list (`PAGES` of
-// e2e/fixture.spec.ts). Options: `--base=URL`, `--langs=en,he`, `--themes=light,dark`,
+// e2e/pages.ts). Options: `--base=URL`, `--langs=en,he`, `--themes=light,dark`,
 // `--only=text` (routes holding the text), `--width=1366`. Runs in the installed Edge, as the
 // e2e tests do (Playwright's Chromium on CI).
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,17 +24,17 @@ const WORKERS = 4
 const args = process.argv.slice(2)
 const flags = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')))
 const [command, ...dirs] = args.filter((a) => !a.startsWith('--'))
-const launch = () => chromium.launch({ channel: process.env.CI ? undefined : 'msedge' })
+export const launch = () => chromium.launch({ channel: process.env.CI ? undefined : 'msedge' })
 
 /** The routes of the fixture e2e, read from its source. */
-function routes() {
-  const src = readFileSync(join(web, 'e2e/fixture.spec.ts'), 'utf8').replaceAll('\r\n', '\n')
+export function routes() {
+  const src = readFileSync(join(web, 'e2e/pages.ts'), 'utf8').replaceAll('\r\n', '\n')
   const list = src.slice(src.indexOf('const PAGES = ['), src.indexOf('\n]', src.indexOf('const PAGES = [')))
   return [...list.matchAll(/^\s*'([^']+)',/gm)].map((m) => m[1])
 }
 
 /** A file name for a route: its path and query, with what a file system refuses replaced. */
-const slug = (route) => (route === '/' ? 'home' : decodeURIComponent(route).replace(/^\//, '').replace(/[^\p{L}\p{N}.=-]+/gu, '_')).slice(0, 90)
+export const slug = (route) => (route === '/' ? 'home' : decodeURIComponent(route).replace(/^\//, '').replace(/[^\p{L}\p{N}.=-]+/gu, '_')).slice(0, 90)
 
 async function take(out) {
   const base = flags.base ?? 'http://127.0.0.1:8778'
@@ -173,9 +173,12 @@ async function compare(before, after, out) {
   for (const r of report.filter((r) => r.missing || r.overflow > 0 || r.bar?.[0] !== r.bar?.[1])) console.log(' ', JSON.stringify(r))
 }
 
-if (command === 'take' && dirs.length === 1) await take(resolve(dirs[0]))
-else if (command === 'compare' && dirs.length === 3) await compare(...dirs.map((d) => resolve(d)))
-else {
-  console.error('usage: node scripts/shots.mjs take <dir> | compare <before> <after> <out>')
-  process.exit(2)
+// run as a script (scripts/touch-audit.mjs imports the routes and the browser from here)
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  if (command === 'take' && dirs.length === 1) await take(resolve(dirs[0]))
+  else if (command === 'compare' && dirs.length === 3) await compare(...dirs.map((d) => resolve(d)))
+  else {
+    console.error('usage: node scripts/shots.mjs take <dir> | compare <before> <after> <out>')
+    process.exit(2)
+  }
 }

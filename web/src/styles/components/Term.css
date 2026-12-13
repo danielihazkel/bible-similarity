@@ -6,6 +6,11 @@
 
 .term-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
+/* under a finger a term is a full target, however short (q, p): after `all: unset` above (M182) */
+@media (pointer: coarse) {
+  .term-button { display: inline-block; min-width: var(--target); min-height: var(--target); text-align: center; line-height: var(--target); }
+}
+
 .term-tip { position: fixed; z-index: 60; width: max-content; max-width: min(22rem, 80vw); padding: var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: var(--fs-sm); font-weight: normal; line-height: 1.4; text-align: start; white-space: normal; display: none; }
 
 .term-tip.open { display: block; }

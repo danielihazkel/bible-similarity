@@ -149,6 +149,10 @@ export function JumpBox({ onClose }: { onClose: () => void }) {
     >
       <div className="jump" role="dialog" aria-modal="true" aria-label={t.label}>
         <JumpField onDone={onClose} />
+        {/* without a keyboard there is no Escape: a button, shown where the keys' line is not */}
+        <button type="button" className="jump-close" onClick={onClose}>
+          {t.close}
+        </button>
       </div>
     </div>
   )

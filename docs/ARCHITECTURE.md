@@ -262,17 +262,21 @@ bible-similarity/
 │   ├── e2e/                        # Playwright + axe: smoke.spec.ts against `bsim serve` (`npm run e2e`, local Edge),
 │   │                               #   fixture.spec.ts against `bsim fixture-serve` (`npm run e2e:fixture`, CI);
 │   │                               #   tables.ts: the tables' rules both suites check in the page (M175)
+│   │                               #   pages.ts: the fixture's routes; touch.ts + touch.spec.ts: a finger's rules on every route and
+│   │                               #   what a tap, a drag and a pinch do, the fixture's `touch` project (M182)
 │   ├── scripts/gen-api.mjs         # `npm run gen:api`: OpenAPI → src/api/schema.gen.ts + drift.gen.ts
 │   ├── scripts/icons.mjs           # the app's PNG icons (public/), drawn from the favicon's design
 │   ├── scripts/shots.mjs           # screenshots of every fixture route (both languages and themes) and their comparison,
 │   │                               #   for a change of look that is checked by eye (M176)
+│   ├── scripts/touch-audit.mjs     # every fixture route on a touch phone: overflow, cut-off content, target sizes, tooltips, fields,
+│   │                               #   wide tables, pinned bars, each fault named by its place (M182)
 │   ├── vite.config.ts              # the build, and the offline app: manifest + service worker (DESIGN.md §11.1)
 │   └── src/
 │       ├── api/                    # types (aliases of the generated schema; open JSON fields by hand + drift check), fetch client, TanStack Query hooks
-│       ├── lib/                    # Hebrew text modes, URL state, highlights, formatting, the nav's page list, the pinned and recent pages (`recent.ts`), the window's place per history entry (`scroll.ts`), books by the start of a name (`books.ts`), the unit page's panel registry (`unitPanels.ts`), the theme, SVG export, the family tree's poster and the notebook's study page (+ vitest)
+│       ├── lib/                    # Hebrew text modes, URL state, highlights, formatting, the nav's page list, the pinned and recent pages (`recent.ts`), the window's place per history entry (`scroll.ts`), books by the start of a name (`books.ts`), the unit page's panel registry (`unitPanels.ts`), the theme, SVG export, the family tree's poster and the notebook's study page, media queries and a drawing's scale on screen (`media.ts`), what a tap says of a tooltip (`titleTip.ts`) (+ vitest)
 │       ├── i18n/                   # interface strings: en.ts (the core; page groups register themselves), he.ts (same shape), pages/ per page group, imported by the modules that read it
 │       ├── context/                # te'amim / niqqud / consonants, interface-language and theme (auto / light / dark) preferences
-│       ├── components/             # HebrewText, controls, hit card, unit picker, paged list + pager, jump box (Ctrl+K), layout + footer, the toaster (what a save did, M177), the Display menu (text display, language, theme, copy link), the pin star, the copy buttons (`CopyButton.tsx`), a page's section strip (`SectionStrip.tsx`), the unit page's panel registry (UnitPanels)
+│       ├── components/             # HebrewText, controls, hit card, unit picker, paged list + pager, jump box (Ctrl+K), layout + footer, the toaster (what a save did, M177), the popover a tap opens for a tooltip (`TitleTips`, M182), the Display menu (text display, language, theme, copy link), the pin star, the copy buttons (`CopyButton.tsx`), a page's section strip (`SectionStrip.tsx`), the unit page's panel registry (UnitPanels)
 │       ├── pages/                  # the start page with the books, findings, book, unit, compare, search, discoveries, phrases, sequences, synopses, changes (+ rewrites), poetry, wordplay, names, domains, structure, acrostics, roots, refrains, forms, gematria, ciphers, names of God, masorah, equal values, letters at equal skips, places (the map), place lists, the geographic arc, places named together, query, workbench, notebook, psalms, reader, map, network, style, shifts, language, pentateuch, lemma, eval, sums, vocabulary, spelling, the accents (teamim), reception, verses cited together, other witnesses, source finder, glossary, tours, week, about, the index of every page (`/pages`)
 │       └── styles/                 # global.css (tokens: colours, the scales, the chart palettes; base, layout, what pages share); pages/<Page>.css and components/<Component>.css, each imported by its module (D150); scales.test.ts holds every stylesheet to the scales (M176)
 ├── video/                          # two short films about the project: scripts, voice, score, subtitles,

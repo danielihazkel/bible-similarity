@@ -33,7 +33,7 @@ export const ovEn = {
     listShare: (n: number, of: number) => `· ${countEn(n, 'verse', 'verses')} of ${of} in a list`,
     scatter: 'Map of units by meaning',
     point: (n: number) => `· ${countEn(n, 'verse', 'verses')} · click to open`,
-    idle: 'Hover a point; click to open the unit.',
+    idle: 'With a mouse, point at a dot for its name; a click or a tap opens the unit.',
     affinity: 'How the books talk to each other',
     affinityLede:
       "Cross-book verse pairs in each other's fused top 10, relative to what the books' sizes would predict (lift; darker = more). Click a cell for its strongest pairs.",
@@ -64,6 +64,9 @@ export const ovEn = {
     legend:
       'Circle size: centrality · colour: Torah / Prophets / Writings · lines: echoes (darker = stronger). Select a passage to open it.',
     graphLabel: 'Passages and their echoes',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    zoomReset: 'Back to the whole graph',
     node: (label: string, partners: number) => `${label}, ${partners} echoes`,
     nodeTitle: (label: string, partners: number, cross: number) =>
       `${label} · ${partners} echoes · ${Math.round(cross * 100)}% to other books`,
@@ -96,7 +99,7 @@ export const ovEn = {
     feature: (f: string, rate: string, z: string) => `${f}: ${rate} per 100 words, z ${z}`,
     scatter: 'Chapters by style',
     point: (n: number) => ` · ${n} words`,
-    idle: 'Each point is a chapter (≥ 150 words). Hover for its name; click to open it.',
+    idle: 'Each point is a chapter (≥ 150 words). With a mouse, point at one for its name; a click or a tap opens it.',
   },
 
   seams: {

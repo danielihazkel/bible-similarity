@@ -23,6 +23,8 @@ export const trEn = {
   next: 'Next',
   finish: 'Finish',
   end: 'Leave the tour',
+  fold: 'Hide the text',
+  unfold: 'Show the text',
   homeTitle: 'New here?',
   homeLede: 'Take a guided tour, or look up a term in the glossary.',
   homeTours: 'Take a guided tour',
@@ -31,7 +33,7 @@ export const trEn = {
       title: 'One text, told twice',
       lede: 'Passages the Bible tells more than once, and what the tellings change.',
       steps: [
-        'Psalms 14 and 53 are one psalm written twice. Hover a verse of either list to see the words they share and where they part: Psalm 53 has אלהים where Psalm 14 has יהוה.',
+        'Psalms 14 and 53 are one psalm written twice. With a mouse, point at a verse of either list to see the words they share and where they part: Psalm 53 has אלהים where Psalm 14 has יהוה.',
         'That swap is not chance: across Psalms 42–83 God is called אלהים far more than in the rest of the book. Each cell is a psalm; the darker, the more אלהים.',
         'Synopses set three or four tellings side by side, verse by verse: Kings, Isaiah and Chronicles on Hezekiah; Samuel and Chronicles on David. Open one to see each change marked.',
         'Where parallel tellings give different numbers, the difference is often one copying step: a power of ten, or one place. Each pair is shown with both verses and the numbers marked.',

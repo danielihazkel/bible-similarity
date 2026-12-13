@@ -22,6 +22,8 @@
 
 .geo-pt.kind-town { fill: var(--geo-town); }
 
+.geo-hit { fill: transparent; cursor: pointer; }
+
 .geo-pt.kind-region { fill: var(--geo-region); }
 
 .geo-pt.kind-landform { fill: var(--geo-landform); }

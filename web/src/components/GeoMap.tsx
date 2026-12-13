@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { BasemapResponse } from '../api/types'
 import { useT } from '../context/localeContext'
 import { type Bounds, type GeoPoint, panBounds, projectX, projectY, ringsPath, viewBox, zoomBounds, zoomBoundsAt } from '../lib/geo'
+import { COARSE, TARGET, useMedia } from '../lib/media'
 import { usePanZoom } from '../lib/panZoom'
 import { downloadSvg, standaloneSvg } from '../lib/svgExport'
 import '../i18n/pages/places'
@@ -69,6 +70,7 @@ export function GeoMap({ basemap, points, bounds, onBounds, selected, onSelect, 
 
   const vb = viewBox(bounds, aspect)
   const k = vb.w / width // map units per CSS pixel
+  const coarse = useMedia(COARSE)
   const land = useMemo(() => (basemap?.shapes ?? []).filter((s) => s.layer === 'land').map((s) => ringsPath(s.rings, true)), [basemap])
   const lakes = useMemo(() => (basemap?.shapes ?? []).filter((s) => s.layer === 'lakes').map((s) => ringsPath(s.rings, true)), [basemap])
   const rivers = useMemo(() => (basemap?.shapes ?? []).filter((s) => s.layer === 'rivers').map((s) => ringsPath(s.rings, false)), [basemap])
@@ -157,6 +159,13 @@ export function GeoMap({ basemap, points, bounds, onBounds, selected, onSelect, 
         {paths.map((l) => (
           <path key={l.key} className={l.className} d={ringsPath([l.coords], false)} vectorEffect="non-scaling-stroke" />
         ))}
+        {/* under a finger: room around each dot that counts as it, under the dots themselves */}
+        {coarse &&
+          order.map((p) => (
+            <circle key={`h${p.place_id}`} className="geo-hit" cx={projectX(p.lon)} cy={projectY(p.lat)} r={Math.max(radius(p), (TARGET / 2) * k)} onClick={() => pick(p)}>
+              <title>{title(p)}</title>
+            </circle>
+          ))}
         {order.map((p) => (
           <circle
             key={p.place_id}

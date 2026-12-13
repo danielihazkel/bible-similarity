@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
 //   the pipeline's artifacts);
 // - `npm run e2e:fixture` (CI; playwright.fixture.config.ts): fixture.spec.ts against
 //   `bsim fixture-serve`, the tiny synthetic DB of `bsim.fixture` (no data, no model).
+//   Its third project, `touch`, is a phone under a finger and runs touch.spec.ts alone.
 // Locally both run in the installed Microsoft Edge (no browser download); CI uses Playwright's
 // own Chromium (`npx playwright install chromium`).
 export const PUBLIC_PORT = 8779
@@ -34,6 +35,17 @@ export function e2eConfig(fixture: boolean) {
     projects: [
       { name: 'desktop', use: { ...devices[channel ? 'Desktop Edge' : 'Desktop Chrome'], channel } },
       { name: 'phone', use: { viewport: { width: 390, height: 800 }, isMobile: false, channel } },
+      // a phone under a finger (M182): touch and no hover, a coarse pointer. It runs its own file,
+      // the rules of a touch screen on every route (touch.spec.ts), on the fixture.
+      ...(fixture
+        ? [
+            {
+              name: 'touch',
+              testMatch: /touch\.spec\.ts$/,
+              use: { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, channel },
+            },
+          ]
+        : []),
     ],
     webServer: [
       {

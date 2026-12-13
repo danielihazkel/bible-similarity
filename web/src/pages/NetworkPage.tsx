@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useBooks, useCommunity, useNetwork, useUnitNetwork } from '../api/hooks'
 import type { Book, CommunityResponse, NetworkCommunity, NetworkNode, UnitType } from '../api/types'
@@ -6,6 +6,8 @@ import { Segmented } from '../components/Controls'
 import { ErrorBox, Loading } from '../components/Status'
 import { useLocale, useT } from '../context/localeContext'
 import { unitLink } from '../lib/links'
+import { COARSE, TARGET, useDrawingScale, useMedia } from '../lib/media'
+import { usePanZoom } from '../lib/panZoom'
 import { bookName, unitLabel } from '../lib/names'
 import { useOpenSections, useQueryParams } from '../lib/urlState'
 import { DirectionsView } from './DirectionsView'
@@ -20,6 +22,8 @@ const sectionName = (names: Record<string, string>, s: string | undefined) => (s
 const W = 960
 const H = 620
 const PAD = 28
+const ZOOM = 1.4
+const LABEL = 13 // a label's size in CSS pixels (--fs-chart)
 
 /** Passages as a network of echoes: communities that echo each other, the most echoed passages, and
  * (`?view=directions`) who echoes whom across books. */
@@ -166,6 +170,25 @@ function CommunityGraph({ data, bookOf, focus }: { data: CommunityResponse; book
       .map((n) => n.unit.unit_id),
   )
   if (focus) labelled.add(focus)
+  // drag to move, pinch or Ctrl + wheel to zoom, as the neighbourhood graph: on a phone the
+  // drawing is a third of its size, and a label is read only from close by (M182)
+  const ref = useRef<SVGSVGElement>(null)
+  const [view, setView] = useState({ x: 0, y: 0, s: 1 })
+  const k = useDrawingScale(ref, W)
+  const coarse = useMedia(COARSE)
+  const unit = () => W / (ref.current?.getBoundingClientRect().width || W)
+  const zoomAt = (f: number, cx: number, cy: number) =>
+    setView((v) => {
+      const s = Math.min(8, Math.max(0.5, v.s * f))
+      const g = s / v.s
+      return { s, x: cx - (cx - v.x) * g, y: cy - (cy - v.y) * g }
+    })
+  const { handlers, dragged } = usePanZoom(ref, {
+    onPan: (dx, dy) => setView((v) => ({ ...v, x: v.x + dx * unit(), y: v.y + dy * unit() })),
+    onZoom: (f, x, y) => zoomAt(f, x * unit(), y * unit()),
+  })
+  // a circle and a label keep their size on screen: by the drawing's scale, and less than the zoom
+  const size = k / Math.sqrt(view.s)
   return (
     <>
       <h2>{m.ov.network.communityOf(data.community.size, data.unit_type)}</h2>
@@ -177,13 +200,25 @@ function CommunityGraph({ data, bookOf, focus }: { data: CommunityResponse; book
           </span>
         ))}
       </p>
-      <svg className="network-graph" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={m.ov.network.graphLabel} direction="ltr">
+      <div className="toolbar network-tools">
+        <button type="button" onClick={() => zoomAt(ZOOM, W / 2, H / 2)}>
+          {m.ov.network.zoomIn}
+        </button>
+        <button type="button" onClick={() => zoomAt(1 / ZOOM, W / 2, H / 2)}>
+          {m.ov.network.zoomOut}
+        </button>
+        <button type="button" onClick={() => setView({ x: 0, y: 0, s: 1 })}>
+          {m.ov.network.zoomReset}
+        </button>
+      </div>
+      <svg ref={ref} className="network-graph" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={m.ov.network.graphLabel} direction="ltr" {...handlers}>
+        <g transform={`translate(${view.x} ${view.y}) scale(${view.s})`}>
         <g className="edges" aria-hidden="true">
           {edges.map((e) => {
             const a = at.get(e.a)
             const b = at.get(e.b)
             if (!a || !b) return null
-            return <line key={`${e.a}|${e.b}`} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} strokeOpacity={0.1 + 0.45 * e.weight} />
+            return <line key={`${e.a}|${e.b}`} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} strokeOpacity={0.1 + 0.45 * e.weight} vectorEffect="non-scaling-stroke" />
           })}
         </g>
         {nodes.map((n) => {
@@ -192,23 +227,40 @@ function CommunityGraph({ data, bookOf, focus }: { data: CommunityResponse; book
           return (
             // a router Link inside <svg> renders an SVG <a>, keeping client-side navigation; out of the
             // tab order (hundreds of stops before the page goes on): the list below has every passage
-            <Link key={n.unit.unit_id} to={unitLink(n.unit.unit_id)} tabIndex={-1} aria-label={m.ov.network.node(label, n.partners)}>
+            <Link
+              key={n.unit.unit_id}
+              to={unitLink(n.unit.unit_id)}
+              tabIndex={-1}
+              aria-label={m.ov.network.node(label, n.partners)}
+              onClick={(e) => {
+                if (dragged()) e.preventDefault()
+              }}
+            >
               <title>{m.ov.network.nodeTitle(label, n.partners, n.cross_book)}</title>
+              {/* under a finger: room around the circle that counts as it */}
+              {coarse && <circle cx={px(n)} cy={py(n)} r={Math.max(radius(n) * size, ((TARGET / 2) * k) / view.s)} className="node-hit" />}
               <circle
                 cx={px(n)}
                 cy={py(n)}
-                r={radius(n) + (on ? 3 : 0)}
+                r={(radius(n) + (on ? 3 : 0)) * size}
                 style={{ fill: colour(n) }}
                 className={on ? 'node focus' : 'node'}
+                vectorEffect="non-scaling-stroke"
               />
               {labelled.has(n.unit.unit_id) && (
-                <text x={px(n) + radius(n) + 3} y={py(n) + 4} className="node-label">
+                <text
+                  x={px(n) + (radius(n) + 3) * size}
+                  y={py(n) + (4 * k) / view.s}
+                  className="node-label"
+                  style={{ fontSize: (LABEL * k) / view.s, strokeWidth: (3 * k) / view.s }}
+                >
                   {label}
                 </text>
               )}
             </Link>
           )
         })}
+        </g>
       </svg>
       <details className="community-members" {...openProps('members')}>
         <summary>{m.ov.network.allPassages(nodes.length)}</summary>

@@ -1,194 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { expect, type Locator, type Page, test } from '@playwright/test'
+import { PAGES } from './pages'
 import { stickyOffsets, tableFaults } from './tables'
 
 // CI end-to-end tests against `bsim fixture-serve`: the tiny synthetic DB of `bsim.fixture` (six
 // verses in Genesis and Exodus, verse and chapter units, made-up lists, analyses and word senses). Every page
 // renders a heading without an error box or a console error, in both interface languages, with
 // no serious axe violations. smoke.spec.ts checks the same pages against the real data.
-const PAGES = [
-  '/',
-  '/browse/0?tab=verses',
-  '/unit/c%3A0%3A1?halves=1',
-  '/unit/v%3A0',
-  '/compare?a=c%3A0%3A2&b=c%3A1%3A1',
-  '/search?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA&mode=lexical',
-  '/search?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA',
-  '/lemma/7225',
-  '/discoveries',
-  '/labels',
-  '/labels?tab=queue',
-  '/notebook',
-  '/phrases',
-  '/sequences',
-  '/sequences/1',
-  '/changes',
-  '/changes?view=rewrites',
-  '/borrowing',
-  '/sequences/2',
-  '/compare?a=c%3A0%3A1&b=c%3A1%3A1',
-  '/typescenes',
-  '/poetry',
-  '/poetry?view=pairs',
-  '/poetry?view=meter',
-  '/roots',
-  '/roots?view=key',
-  '/roots?kind=inf_abs',
-  '/root/7218',
-  '/read/c%3A0%3A1',
-  '/refrains',
-  '/refrains?all=1&unit=v%3A2&known=1',
-  '/read/c%3A0%3A1?layers=refrains',
-  '/psalms',
-  '/psalms?unit=c%3A0%3A1&turned=1&sort=turn',
-  '/read/c%3A0%3A1?layers=mood',
-  '/pentateuch',
-  '/pentateuch?book=1',
-  '/read/c%3A0%3A1?layers=sources',
-  '/read/c%3A0%3A1?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns',
-  '/read/c%3A0%3A2?layers=wordplay%2Cketiv%2Cturns%2Cleitworte&lw=root',
-  '/poetry?view=meter&group=pool',
-  '/unit/c%3A0%3A1?halves=1&meter=1',
-  '/wordplay',
-  '/wordplay?view=alliteration',
-  '/wordplay?view=rhyme',
-  '/names',
-  '/domains',
-  '/domains/002001',
-  '/unit/c%3A0%3A1?mode=domain',
-  '/unit/v%3A0?mode=syntax',
-  '/discoveries?mode=syntax',
-  '/poetry?sort=antithetic',
-  '/structure',
-  '/acrostics',
-  '/divisions',
-  '/divisions?book=0&kind=cut',
-  '/divisions?unit=c%3A0%3A2',
-  '/ketiv',
-  '/ketiv?cls=swap&euphemism=1',
-  '/ketiv?unit=v%3A4',
-  '/citations',
-  '/citations?family=word&resolved=1',
-  '/citations?unit=v%3A0',
-  '/phrases?view=spread',
-  '/phrases?view=spread&all=1&unit=c%3A0%3A2',
-  '/structure?view=small',
-  '/structure?view=small&list=verses',
-  '/structure?view=small&unit=c%3A0%3A1&mirrored=1',
-  '/map',
-  '/network',
-  '/findings',
-  '/sequences?view=arcs',
-  '/sequences?view=arcs&q=all&book=1',
-  '/network?view=directions',
-  '/network?view=directions&backward=1&unit=c%3A1%3A1',
-  '/style',
-  '/shifts',
-  '/shifts?by=use&q=all',
-  '/language',
-  '/language?book=0',
-  '/speech',
-  '/speech?book=0',
-  '/speech?view=voices&voice=divine',
-  '/speech?view=dialogue',
-  '/speech?view=dialogue&book=1&unequal=1',
-  '/forms',
-  '/gematria?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA',
-  '/read/c%3A0%3A1?layers=gematria',
-  '/gematria-links',
-  '/gematria-links?sort=value&same=1',
-  '/els',
-  '/ciphers',
-  '/ciphers?cipher=albam&known=1',
-  '/masorah',
-  '/masorah?text=qere',
-  '/places',
-  '/places?p=1&book=0',
-  '/read/c%3A0%3A1?layers=places',
-  '/place-lists',
-  '/place-lists?list=trek&show=short',
-  '/place-arc',
-  '/place-arc?book=1',
-  '/place-links',
-  '/place-links?place=1&sort=km&bins=no_lists',
-  '/genealogy',
-  '/genealogy?p=10',
-  '/genealogy?p=1',
-  '/query',
-  '/query?q=%5Blemma%3D430%5D+%5Blemma%3D559%5D',
-  '/workbench',
-  '/divine',
-  '/divine?book=0',
-  '/read/c%3A0%3A1?layers=divine',
-  '/etiologies',
-  '/etiologies?show=leads&order=strongest',
-  '/brackets',
-  '/brackets?show=strong&order=strongest&book=0',
-  '/retold',
-  '/retold?group=carried&order=most&known=1',
-  '/haftarot',
-  '/haftarot?p=p%3ABereshit',
-  '/chronology',
-  '/frameworks',
-  '/frameworks?k=asa',
-  '/binomials',
-  '/binomials?pair=2091%2B3701&show=both&order=turned',
-  '/sums',
-  '/sums?list=ezra2&scope=every&step=yes',
-  '/vocabulary',
-  '/reception',
-  '/reception?unit=v%3A0',
-  '/source',
-  '/source?example=priestly',
-  '/witnesses',
-  '/witnesses?unit=c%3A0%3A1',
-  '/read/c%3A0%3A1?layers=witnesses',
-  '/read/c%3A0%3A1?layers=reception',
-  '/glossary',
-  '/tours',
-  '/masorah?tour=numbers&step=3',
-  '/compare?a=v%3A0&b=v%3A1&marks=meaning',
-  '/synopses',
-  '/synopses/1',
-  '/synopses/1?base=2',
-  '/workbench?a=chapters%3A0%3A1&feature=domain',
-  '/workbench?tab=check&q=%5Blemma%3D430%5D&set=chapters%3A0%3A1&within=corpus',
-  '/forms?view=lists&kind=genealogy',
-  '/map?color=lists',
-  '/unit/v%3A1?syntax=1',
-  '/unit/c%3A0%3A1?syntax=1',
-  '/phrases?unit=v%3A0',
-  '/changes?unit=v%3A3',
-  '/borrowing?unit=v%3A5',
-  '/discoveries?unit=v%3A3',
-  '/typescenes?unit=c%3A0%3A1',
-  '/wordplay?view=rhyme&rq=all&unit=c%3A0%3A1',
-  '/eval',
-  '/about',
-  '/neighbourhood/v%3A0',
-  '/mainline',
-  '/mainline?order=canon&known=1',
-  '/read/c%3A0%3A1?layers=mainline',
-  '/prophetic',
-  '/prophetic?form=woe&known=1',
-  '/read/c%3A0%3A1?layers=prophetic',
-  '/laws',
-  '/laws?pair=1',
-  '/laws?view=laws&code=covenant',
-  '/cocited',
-  '/cocited?least=2&fused=out',
-  '/spelling',
-  '/spelling?lemma=7225',
-  '/teamim',
-  '/teamim?accent=prose%3Ashalshelet&rare=prose%3Ashalshelet',
-  '/unit/v%3A0?mode=teamim',
-  '/cocited?unit=v%3A0&known=1',
-  '/neighbourhood/c%3A0%3A1?hops=1&off=fused',
-  '/pages',
-  '/pages?q=gematria',
-]
-
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
   // the fixture has no parasha units: this week's reading answers 503 and the home page leaves its
@@ -216,6 +35,14 @@ async function loads(page: Page, path: string) {
   await expect(page.locator('h1').first()).not.toBeEmpty()
   await expect(page.locator('p.status[role="status"], .list-placeholder')).toHaveCount(0)
   await expect(page.locator('.status.error')).toHaveCount(0)
+}
+
+/** On a phone the reader's layers are under one button and its key starts folded (M182): the
+ * layers opened, so that a test can switch them. */
+async function openLayers(page: Page) {
+  const fold = page.locator('.layer-fold[aria-expanded="false"]')
+  await expect(page.locator('.layer-panel')).toBeVisible()
+  if (await fold.count()) await fold.click()
 }
 
 for (const path of PAGES) {
@@ -294,6 +121,7 @@ test('the unit page opens the layered reader, whose layers paint the words', asy
   // speakers and turns are on by default: Genesis 1:2 is spoken, a turn comes before 1:3
   await expect(page.locator('.reader-text .spk')).toHaveCount(2)
   await expect(page.locator('.reader-gap.gap-turn')).toHaveCount(1)
+  await openLayers(page)
   await page.getByRole('button', { name: 'Wordplay' }).click()
   await expect(page).toHaveURL(/layers=speakers%2Cleitworte%2Cwordplay%2Cturns/)
   await expect(page.locator('.reader-text .wp')).toHaveCount(2)
@@ -570,6 +398,9 @@ test('a chapter of the Pentateuch opens in the reader with its side of the P / n
   await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=sources/)
   await expect(page.locator('.reader-text .src-tag')).toHaveCount(3)
   await expect(page.locator('.reader-text .src-differs')).toHaveCount(1)
+  // the link is in the key, which a phone starts folded (M182)
+  const key = page.locator('details.reader-key')
+  if (!(await key.evaluate((d: HTMLDetailsElement) => d.open))) await key.locator('summary').click()
   await page.getByRole('link', { name: "The split on the Pentateuch's sources page" }).click()
   await expect(page.getByRole('heading', { name: "The Pentateuch's sources", level: 1 })).toBeVisible()
 })
@@ -1353,6 +1184,10 @@ test.describe('the offline app', () => {
     await page.reload() // the page's answers, fetched under the worker, are kept
     await expect(heading).toBeVisible()
     const title = await heading.textContent()
+    // every answer of the page, its lower panels' too: one still on its way when the connection
+    // goes is not kept, and with three projects sharing the machine some are slow (M182)
+    await expect(page.locator('p.status[role="status"], .list-placeholder')).toHaveCount(0)
+    await page.waitForLoadState('networkidle')
 
     await context.setOffline(true)
     await page.reload()
@@ -1775,6 +1610,7 @@ test.describe('the reading flow (M171)', () => {
       const results = await new AxeBuilder({ page }).include('.reader-text').withTags(['wcag2a', 'wcag2aa']).analyze()
       expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id), theme).toEqual([])
     }
+    await openLayers(page)
     await page.getByRole('button', { name: 'Rare words' }).click()
     await expect(page).toHaveURL(/layers=[^#]*rare[^#]*#v1$/)
     await expect(verse).toHaveAttribute('id', 'v1')
@@ -1976,9 +1812,13 @@ test.describe('the reader’s layers (M173)', () => {
   const ALL = 'speakers,cola,leitworte,refrains,phrases,rare,wordplay,ketiv,mood,sources,turns,gematria,places,divine,reception,witnesses,mainline,prophetic'
 
   for (const locale of ['en', 'he'] as const) {
-    test(`the layers are grouped, a set switches them, and the key folds into the address (${locale})`, async ({ page }) => {
+    test(`the layers are grouped, a set switches them, and the key folds into the address (${locale})`, async ({ page }, info) => {
+      // a phone starts with the layers under one button and the key folded: the address then
+      // says `key=1` for an open key, where a wider screen says `key=0` for a folded one (M182)
+      const phone = info.project.name === 'phone'
       await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
       await loads(page, '/read/c%3A0%3A1')
+      await openLayers(page)
       const layers = page.locator('.layer-panel')
       await expect(layers.locator('.layer-family')).toHaveCount(6)
       await expect(layers.locator('.layer-toggle')).toHaveCount(18)
@@ -1996,13 +1836,17 @@ test.describe('the reader’s layers (M173)', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(1)
       await key.locator('summary').click()
-      await expect(page).toHaveURL(/key=0/)
-      await expect(key.locator('.reader-legend')).toBeHidden()
+      await expect(page).toHaveURL(phone ? /key=1/ : /key=0/)
+      if (phone) await expect(key.locator('.reader-legend')).toBeVisible()
+      else await expect(key.locator('.reader-legend')).toBeHidden()
       await page.reload()
-      await expect(page.locator('details.reader-key')).not.toHaveAttribute('open', '')
+      if (phone) await expect(page.locator('details.reader-key')).toHaveAttribute('open', '')
+      else await expect(page.locator('details.reader-key')).not.toHaveAttribute('open', '')
+      await openLayers(page)
       await page.locator('.layer-panel').getByRole('button', { name: locale === 'en' ? 'Reset' : 'איפוס' }).click()
       await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
-      await expect(page.locator('details.reader-key')).toHaveAttribute('open', '')
+      if (phone) await expect(page.locator('details.reader-key')).not.toHaveAttribute('open', '')
+      else await expect(page.locator('details.reader-key')).toHaveAttribute('open', '')
     })
   }
 

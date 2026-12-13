@@ -16,6 +16,7 @@ export const readerEn = {
   openTitle: 'The text with its speakers, Leitworte, verse halves, wordplay and more marked on the words',
   unitPage: 'Similar passages and every analysis',
   layersLabel: 'Layers',
+  layersFold: (n: number) => `Layers · ${n} on`,
   presetsLabel: 'Sets:',
   presets: { default: 'Default', poetry: 'Poetry', narrative: 'Narrative', none: 'None' },
   presetTitles: {
@@ -133,7 +134,7 @@ export const readerEn = {
   mainlineKey: 'Underlined dashes: the narrator’s background clauses (description, circumstance, what had happened before), off the wayyiqtol chain of the story.',
   mainlineTitle: { main: 'on the main line (wayyiqtol)', background: 'background: off the main line' } as Record<'main' | 'background', string>,
   allMainline: 'Every pause on the main line page',
-  prophKey: 'A box around the words that mark a form of prophetic speech (its name on hovering).',
+  prophKey: 'A box around the words that mark a form of prophetic speech (its name on hovering, or on a tap).',
   prophTitle: {
     messenger: 'the messenger formula',
     woe: 'a woe saying',

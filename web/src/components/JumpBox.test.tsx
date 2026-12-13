@@ -136,6 +136,13 @@ describe('JumpBox', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('has a button that closes it, for a screen with no Escape key (M182)', () => {
+    renderAt('/map')
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('finds words and pages, moves with the arrows and closes on Escape', async () => {
     renderAt('/')
     const opener = screen.getByRole('button', { name: /Jump to/ })

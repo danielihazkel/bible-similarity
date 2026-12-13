@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { useReader, useStructure, useUnit, useUnitParallelism } from '../api/hooks'
 import type { DivineName, PlaceKind, ReaderGap, ReaderResponse, ReaderSpeaker, ReaderVerse, UnitDetail, Verse } from '../api/types'
@@ -15,6 +15,7 @@ import { clauseBreaks, colonBreaks } from '../lib/cola'
 import { layerFamilies, layersParam, parseLayers, PRESET_KEYS, PRESETS, presetOf, toggleLayer } from '../lib/layers'
 import { type Counts, parts } from '../lib/reception'
 import { readLink, unitLink } from '../lib/links'
+import { NARROW, useMedia } from '../lib/media'
 import { verseRef } from '../lib/names'
 import { useQueryParams } from '../lib/urlState'
 import { witnessUrl } from '../lib/witnesses'
@@ -86,10 +87,15 @@ function ReaderView({ detail }: { detail: UnitDetail }) {
   const setWord = (w: { verse: Verse; idx: number } | undefined) => update({ w: w ? `${w.verse.verse_id}:${w.idx}` : null }, false)
 
   const toggle = (l: Layer) => update({ layers: toggleLayer(layers, l) }, false)
-  // the Key (what each layer's marks mean) is open unless the address folds it (`key=0`)
-  const keyOpen = params.get('key') !== '0'
+  // on a phone the layers and their Key start folded, so that the first screen holds the text
+  // (M182); on a wider screen both are open. The address says only what differs from that
+  // (`key=0` folded, `key=1` open); the layers' fold is the reader's own, for this visit.
+  const narrow = useMedia(NARROW)
+  const [layersOpen, setLayersOpen] = useState(false)
+  const keyParam = params.get('key')
+  const keyOpen = keyParam === null ? !narrow : keyParam !== '0'
   const preset = presetOf(layers)
-  const changed = preset !== 'default' || !keyOpen || byRoot
+  const changed = preset !== 'default' || keyParam !== null || byRoot
   // lookups over the layers' data, built once per response (not on every click of a word)
   const { rv, placeOf } = useMemo(
     () => ({
@@ -246,8 +252,13 @@ function ReaderView({ detail }: { detail: UnitDetail }) {
       </h1>
       <p className="lede">{t.lede}</p>
       <div className="layer-panel" role="group" aria-label={t.layersLabel}>
+        {narrow && (
+          <button type="button" className="layer-fold" aria-expanded={layersOpen} aria-controls="layer-bar" onClick={() => setLayersOpen((o) => !o)}>
+            {t.layersFold(layers.size)}
+          </button>
+        )}
         {/* the layers under the nav's families: each belongs with the page of its analysis */}
-        <div className="layer-bar">
+        <div className="layer-bar" id="layer-bar" hidden={narrow && !layersOpen}>
           {layerFamilies().map((f) => {
             const name = f.section ? m.navSections[f.section] : f.group ? m.nav[f.group] : ''
             return (
@@ -288,7 +299,7 @@ function ReaderView({ detail }: { detail: UnitDetail }) {
           open={keyOpen}
           onToggle={(e) => {
             const open = e.currentTarget.open
-            if (open !== keyOpen) update({ key: open ? null : '0' })
+            if (open !== keyOpen) update({ key: open === !narrow ? null : open ? '1' : '0' })
           }}
         >
           <summary>

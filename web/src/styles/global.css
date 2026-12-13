@@ -113,6 +113,8 @@
   --fs-tiny: 0.7em;
   --fs-smaller: 0.8em;
   --fs-larger: 1.15em;
+  /* the least a finger's target measures, each way (WCAG 2.5.8; M182) */
+  --target: 1.5rem;
   /* a drawing's own text, in the drawing's units */
   --fs-chart-xs: 10px;
   --fs-chart-sm: 11px;
@@ -687,6 +689,7 @@ h2 {
 .prevnext {
   margin-inline-start: auto;
   display: flex;
+  align-items: center;
   gap: var(--space-6);
 }
 
@@ -761,8 +764,12 @@ button.linkish:hover {
   text-decoration: underline;
 }
 
+/* its options wrap onto a second row where one row is too narrow (a phone with seven modes:
+   M182), each row closed by a line that the frame hides under the last */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -770,7 +777,10 @@ button.linkish:hover {
 }
 
 .segmented button {
+  flex: 1 0 auto;
   border: 0;
+  border-block-end: 1px solid var(--border);
+  margin-block-end: -1px;
   background: none;
   padding: var(--space-2) var(--space-5);
   color: var(--muted);
@@ -1153,6 +1163,25 @@ button.chip {
 
 .table-wrap {
   overflow-x: auto;
+}
+
+/* a table with more to a side fades out there (TableWrap marks the sides; M182): one gradient,
+   clear at each end over the width that side is given */
+.table-wrap.more-start,
+.table-wrap.more-end {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+
+.table-wrap.more-start:dir(ltr),
+.table-wrap.more-end:dir(rtl) {
+  --fade-left: var(--space-9);
+}
+
+.table-wrap.more-end:dir(ltr),
+.table-wrap.more-start:dir(rtl) {
+  --fade-right: var(--space-9);
 }
 
 /* The one table style (M175, D164): every table of the viewer is a `.data-table` in a
@@ -2172,4 +2201,43 @@ kbd {
 .filter-menu-panel .filters {
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* ---------- Touch (M182, D171) ---------- */
+
+/* Under a finger (a coarse pointer) every control measures at least --target each way, and a
+   field's text is 16px (a smaller one makes iOS zoom the page when it is focused). A link in a
+   sentence is padded too: an inline box's padding moves no line. Zero specificity: a control
+   with a padding of its own keeps it. */
+@media (pointer: coarse) {
+  :where(a, button, summary, label, [role='button']) {
+    min-width: var(--target);
+    min-height: var(--target);
+    padding-block: max(0px, calc((var(--target) - 1.15em) / 2));
+  }
+
+  button.linkish {
+    padding-block: max(0px, calc((var(--target) - 1.15em) / 2));
+  }
+
+  /* a short reference or a sign that stands alone (a cell, a list's item, a card's head): a box
+     of its own, so that the least width holds */
+  :where(td, th, li, p.small, span.small, .hit-head, .disc-side, .column) :where(a, button.linkish),
+  :where(.hit-ref, .verse-ref) {
+    display: inline-block;
+    text-align: center;
+  }
+
+  select,
+  textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range']) {
+    font-size: var(--fs-lg);
+  }
+}
+
+/* where nothing hovers there is no keyboard to speak of: the lines that name keys are left out */
+@media (hover: none) {
+  .keys-hint {
+    display: none;
+  }
 }

@@ -403,6 +403,7 @@ const core = {
     gematriaOf: (q: string) => `Letter value: ${q}`,
     verses: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'verse' : 'verses'}`,
     keys: '↑ ↓ to move · Enter to open · Esc to close',
+    close: 'Close',
     keysInline: '↑ ↓ to move · Enter to open · Esc to clear',
     pinned: 'Pinned pages',
     recentPassages: 'Recent passages',
@@ -577,7 +578,7 @@ const core = {
 
   compare: {
     title: 'Compare',
-    lede: 'Every verse is paired with its most similar verse in the other unit (cosine of the semantic embeddings). Hover a verse to see its partner and their shared words.',
+    lede: 'Every verse is paired with its most similar verse in the other unit (cosine of the semantic embeddings). With a mouse, point at a verse to see its partner and their shared words.',
     swap: 'Swap A and B',
     choose: 'Choose two units, or use “Compare” on any result.',
     bmaHint: '½ (mean best cosine A→B + mean best cosine B→A)',
