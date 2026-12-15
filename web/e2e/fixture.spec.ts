@@ -1732,7 +1732,8 @@ test.describe('the unit page (M172)', () => {
       const before = await page.locator('.dossier-chip').count()
       await page.locator('.dossier-family button').first().click()
       await expect(page).toHaveURL(/found=all/)
-      expect(await page.locator('.dossier-chip').count()).toBeGreaterThan(before)
+      // polled: the address changes before the page has redrawn on a slow machine
+      await expect.poll(() => page.locator('.dossier-chip').count()).toBeGreaterThan(before)
       await expect(page.locator('.dossier-family button')).toHaveCount(0)
       const rest = page.locator('details.dossier-rest')
       await expect(rest).not.toHaveAttribute('open', '')
