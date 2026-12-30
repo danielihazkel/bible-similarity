@@ -101,8 +101,9 @@ failure at 460 MB or 400 MB. The plain `docker.yaml` needs about 465 MB and is k
 
 Fly has no per-visitor rate limit. What bounds the bill is the single machine: running all month
 it costs $4.26 (Frankfurt, December 2026), plus $0.02 per GB sent; asleep, $0.15 per GB of its
-unpacked image a month (2.4 GB, about $0.36). It sleeps after about five idle minutes; waking takes
-0.2 s from a suspend, about 10 s when Fly stopped it instead, which it did once on the first day. The Free plan covers $5 of usage a month with a card on file, but a month above $5
+unpacked image a month (2.4 GB, about $0.36). Waking takes 0.2 s from a suspend and 10-15 s from a
+full stop. Until the account has a card, Fly stops every machine five minutes after it starts, in
+use or not ("Trial machine stopping" in `fly logs`). The Free plan covers $5 of usage a month with a card on file, but a month above $5
 is billed whole.
 
 The pilot is live since 2026-12-30: <https://bible-similarity.fly.dev>.
