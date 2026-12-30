@@ -1,0 +1,10 @@
+# The Fly.io server's config (fly.toml, docs/DEPLOY.md): configs/docker.yaml, tuned to fit a
+# 512 MB machine. Each connection's page cache is kept small (the system's own file cache, which
+# can be given back, does the work) and the pattern-search table is built on first use.
+extends: docker.yaml
+
+serve:
+  sqlite_cache_mb: 8
+  sqlite_pool: 2
+  patterns:
+    preload: false

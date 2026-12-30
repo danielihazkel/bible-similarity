@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import sys
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -213,10 +214,8 @@ class WordTable:
 
     @classmethod
     def load(cls, conn: sqlite3.Connection) -> WordTable:
-        rows = conn.execute(
-            "SELECT verse_id, idx, display_idx, surface, lemma, morph FROM words"
-            " ORDER BY verse_id, idx"
-        ).fetchall()
+        # rows are streamed and surfaces shared: a public server has 512 MB (DEPLOY.md)
+        n = conn.execute("SELECT COUNT(*) FROM words").fetchone()[0]
         root_of: dict[str, str] = {}
         he_roots: dict[str, set[str]] = {}
         he_lemmas: dict[str, set[str]] = {}
@@ -229,7 +228,6 @@ class WordTable:
                 he_lemmas.setdefault(consonants(root_he), set()).add(lemma)
         for lemma, he in conn.execute("SELECT lemma, he_lemma FROM lemma_gloss"):
             he_lemmas.setdefault(consonants(he), set()).add(lemma)
-        n = len(rows)
         cols = ["lemma", "root", "word", "pos", "type", "stem", "form", "person", "gender",
                 "number", "state", "suffix", "lang", "speaker"]  # fmt: skip
         vocab: dict[str, dict[str, int]] = {c: {} for c in cols}
@@ -244,11 +242,15 @@ class WordTable:
         idx = np.empty(n, dtype=np.int32)
         display = np.full(n, -1, dtype=np.int32)
         surfaces = []
+        rows = conn.execute(
+            "SELECT verse_id, idx, display_idx, surface, lemma, morph FROM words"
+            " ORDER BY verse_id, idx"
+        )
         for i, (vid, wi, d, surface, lemma, morph) in enumerate(rows):
             verse[i], idx[i] = vid, wi
             if d is not None:
                 display[i] = d
-            surfaces.append(surface)
+            surfaces.append(sys.intern(surface))
             put("word", i, consonants(surface))
             feats = describe(lemma, morph)
             for col in ("pos", "type", "stem", "form", "person", "gender", "number", "state",
@@ -258,7 +260,12 @@ class WordTable:
             put("lemma", i, lem)
             put("root", i, root_of.get(lem) if lem else None)
             prefix[i] = feats.get("prefix_bits", 0)
-        pos_of = {(int(v), int(w)): i for i, (v, w) in enumerate(zip(verse, idx, strict=True))}
+        stride = int(idx.max()) + 1 if n else 1  # (verse, word) as one integer
+        pos_of = {k: i for i, k in enumerate((verse.astype(np.int64) * stride + idx).tolist())}
+
+        def position(vid: int, w: int) -> int | None:
+            return pos_of.get(vid * stride + w) if 0 <= w < stride else None
+
         function = np.zeros(n, dtype=np.uint64)
         clause = np.zeros(n, dtype=np.uint64)
         speech = np.zeros(n, dtype=bool)
@@ -276,15 +283,14 @@ class WordTable:
         for vid, words, fn in conn.execute("SELECT verse_id, words, function FROM syntax_phrases"):
             b = bit("function", fn.lower())
             for w in json.loads(words):
-                if (vid, w) in pos_of:
-                    function[pos_of[vid, w]] |= b
+                if (i := position(vid, w)) is not None:
+                    function[i] |= b
         for vid, words, typ, txt, speaker in conn.execute(
             "SELECT verse_id, words, typ, txt, speaker FROM clauses"
         ):
             b = bit("clause", typ.lower())
             for w in json.loads(words):
-                if (vid, w) in pos_of:
-                    i = pos_of[vid, w]
+                if (i := position(vid, w)) is not None:
                     clause[i] |= b
                     speech[i] |= txt.endswith("Q")
                     put("speaker", i, speaker)

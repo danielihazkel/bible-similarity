@@ -95,3 +95,22 @@ def test_leitwort_numbers_count_matched_baseline():
     r = leitwort_numbers(units, corpus, 10_000_000, 3, 1, moduli=(7, 10))
     assert r["leitworte"] == 30 and r["7"]["multiples"] == 30
     assert r["7"]["expected"] > 0 and r["10"]["multiples"] == 0
+
+
+def test_root_leitworte_counts_a_name_whose_number_is_a_root():
+    """2 Kings 18: Rab-shakeh's 7262 is a root's number but not itself in `lemma_roots`, so the
+    root's own count leaves it out (it was a corpus count of 0, and a 500)."""
+    from types import SimpleNamespace
+
+    from bsim.api.queries.common import RootIndex
+    from bsim.api.routes.poetics import _root_leitworte
+
+    index = RootIndex({"7263": ("7262", "רב")}, {"7262": ["7263"]}, {"7262": 0})
+    state = SimpleNamespace(roots=lambda conn: index, lemma_total=lambda conn: 10_000)
+    stats = {"7262": {"n_words": 32, "he_lemma": "רב"}, "1": {"n_words": 9000, "he_lemma": "אב"}}
+    c = {"leitwort_min_count": 3, "leitwort_top": 5}
+    keys, lemmas = _root_leitworte(Counter({"7262": 12, "1": 88}), [], stats, state, None, c)
+    assert [(k.lemma, k.count, k.expected) for k, _, _ in keys] == [
+        ("7262", 12, pytest.approx(0.32))
+    ]
+    assert lemmas == {"7262": ["7262"]}

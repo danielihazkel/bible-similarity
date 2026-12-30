@@ -28,7 +28,7 @@ uv run bsim deploy-bundle            # everything that may be served
 uv run bsim deploy-bundle --no-nc    # without the CC BY-NC data (below)
 ```
 
-It writes `bundle/` (gitignored; `deploy.out`), about 860 MB:
+It writes `bundle/` (gitignored; `deploy.out`), about 970 MB (860 MB with `--no-nc`):
 
 - `artifacts/results.sqlite`: the results DB, copied with SQLite's backup API, which is safe while `bsim serve` runs.
 - `artifacts/embeddings/<system>.npy`: the verse vectors, unless you pass `--no-embeddings`.
@@ -69,7 +69,8 @@ docker run --rm -p 8000:8000 -v "$PWD/bundle:/app/bundle:ro" bsim-public
 To check a running image, start it on port 8001 (`-p 8001:8000`) and run
 `cd web && npx playwright test -c e2e-docker/playwright.docker.config.ts`: 15 pages in both
 languages on desktop and phone, each without serious accessibility violations, and the personal
-pages off (M157: 62 checks on the `--no-nc` bundle).
+pages off (M157: 62 checks on the `--no-nc` bundle). `BSIM_URL=https://…` runs the same checks
+against a deployed copy.
 
 The image builds the viewer (`npm ci && npm run build`) and installs the server with
 `uv sync --frozen --no-default-groups`. It runs as an unprivileged user. It serves
@@ -79,7 +80,33 @@ so the bundle can be mounted read-only. A health check calls `/api/books`.
 The offline app (M146) works on a public server too: visitors can install it, and the pages they
 open stay available offline.
 
-## 4. Before publishing: the sources and their terms
+## 4. Fly.io, the cheap way
+
+`fly.toml` runs one `shared-cpu-1x` machine with 512 MB in Frankfurt, suspended when idle and
+woken by the next visit. The bundle goes inside the image (the Dockerfile's `fly` target, not the
+default one), so there is no volume to pay for or to fill. Uploads to Fly, its builders and its
+registry are free, and `COPY --link` keeps the data layer as it is when only the code changes.
+
+```
+uv run bsim deploy-bundle
+fly apps create bible-similarity     # once; the name is fly.toml's `app`
+fly deploy --ha=false                # one machine, not two
+```
+
+It serves `configs/fly.yaml`: `docker.yaml` with small SQLite caches and the pattern-search table
+built on first use. Measured on Linux with a hard memory limit and every list endpoint asked four
+at a time (2026-12-30): about 345 MB of its own memory, 380 MB after 1,300 chapter requests, and no
+failure at 460 MB or 400 MB. The plain `docker.yaml` needs about 465 MB and is killed at 460 MB; at
+210 MB (a 256 MB machine) the server cannot start. Allow it 1 GB on another host.
+
+Fly has no per-visitor rate limit. What bounds the bill is the single machine: running all month
+it costs $4.26 (Frankfurt, December 2026), plus $0.02 per GB sent; asleep, $0.15 per GB of its
+image a month. The Free plan covers $5 of usage a month with a card on file, but a month above $5
+is billed whole.
+
+The pilot is live since 2026-12-30: <https://bible-similarity.fly.dev>.
+
+## 5. Before publishing: the sources and their terms
 
 | Source | In the bundle as | Terms | What they ask of a public copy |
 |---|---|---|---|

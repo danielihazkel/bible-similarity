@@ -1,13 +1,14 @@
-# only what the image builds from (Dockerfile): sources, configs, the viewer's sources
+# only what the image builds from (Dockerfile): sources, configs, the viewer's sources, and
+# bundle/ (read only by the `fly` target)
 .git
 .venv
+.venv-public
 **/__pycache__
 **/.pytest_cache
 **/.ruff_cache
 data/
 models/
 artifacts/
-bundle/
 example-tree/
 video/
 docs/

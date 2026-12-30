@@ -1,0 +1,41 @@
+# Fly.io: the public read-only server (docs/DEPLOY.md §4). The bundle is inside the image, so there
+# is no volume to pay for or fill. One machine, suspended when idle and woken by the next visit.
+#
+#   uv run bsim deploy-bundle && fly deploy --ha=false
+app = "bible-similarity"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+  build-target = "fly"
+
+[processes]
+  app = "/app/.venv/bin/bsim serve --config configs/fly.yaml"
+
+[env]
+  MALLOC_ARENA_MAX = "2"        # less memory lost between threads
+  OPENBLAS_NUM_THREADS = "1"    # one shared CPU
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 10
+    hard_limit = 25
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/books"
+    interval = "30s"
+    timeout = "10s"
+    grace_period = "60s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

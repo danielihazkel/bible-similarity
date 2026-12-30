@@ -32,3 +32,11 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
   CMD ["/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/books', timeout=4)"]
 CMD ["/app/.venv/bin/bsim", "serve", "--config", "configs/docker.yaml"]
+
+# 3. for a host with no volume (fly.toml, `--target fly`): the server with the bundle inside.
+# `--link` keeps the data layer's digest when only the code changes, so it is not uploaded again.
+FROM app AS fly
+COPY --link bundle/ bundle/
+
+# the default: the server alone, the bundle mounted
+FROM app

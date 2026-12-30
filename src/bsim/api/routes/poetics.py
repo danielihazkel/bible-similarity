@@ -338,9 +338,9 @@ def _root_leitworte(
         by_root[r] += n
         lemmas[r].append(lem)
     corpus = {r: index.counts.get(r, 0) for r in by_root}
-    for r, lems in lemmas.items():  # a word outside lemma_roots (a name) keeps its own count
-        if r not in index.counts:
-            corpus[r] = sum(stats[x]["n_words"] for x in lems)
+    for r, lems in lemmas.items():
+        # a word outside lemma_roots (a name) adds its own count, also when its number is a root's
+        corpus[r] += sum(stats[x]["n_words"] for x in lems if x not in index.root_of)
     keys = st.leitworte(
         by_root, corpus, state.lemma_total(conn), c["leitwort_min_count"], c["leitwort_top"]
     )

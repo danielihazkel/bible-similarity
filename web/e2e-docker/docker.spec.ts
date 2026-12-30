@@ -36,10 +36,14 @@ for (const lang of ['en', 'he'] as const) {
   }
 }
 
-test('the personal pages are off and say so; a non-commercial stage says not computed', async ({ page }) => {
+test('the personal pages are off and say so; a stage left out (--no-nc) says not computed', async ({ page, request }) => {
   await page.goto('/labels')
   await expect(page.locator('.error-box')).toHaveCount(0)
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Labels' })).toHaveCount(0)
   await page.goto('/speech')
-  await expect(page.getByText(/not computed in this build/i).first()).toBeVisible()
+  await expect(page.locator('h1').first()).toBeVisible()
+  const { build } = await (await request.get('/api/meta')).json()
+  const absent = page.getByText(/not computed in this build/i)
+  if (build.stages_run.includes('voices')) await expect(absent).toHaveCount(0) // the full bundle
+  else await expect(absent.first()).toBeVisible()
 })
