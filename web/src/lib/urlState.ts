@@ -1,6 +1,6 @@
 // View state lives in the URL (DESIGN.md §11): /unit/v:123?mode=fused&k=20&exclude=neighbors
 import { useCallback } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { type Location, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { Exclude, Mode, UnitType } from '../api/types'
 
 /** The modes every unit type has a list for (and discoveries). */
@@ -67,24 +67,30 @@ export function significanceChange(choice: string, legacy: [string, string][] = 
   return { q: choice === Q_DEFAULT ? null : choice, ...Object.fromEntries(legacy.map(([k]) => [k, null])) }
 }
 
+/** The parameters last asked for from an address that is still the one drawn. The router redraws in
+ * a transition, so on a slow machine a second control can be used before the first one's change is
+ * on the page: it starts from here, not from what is drawn, or it would undo the first. */
+const asked = new WeakMap<Location, URLSearchParams>()
+
 /** Read and update a set of query parameters, replacing the history entry for toggles. The hash
  * stays (the router's own setter drops it): the verse the reader landed on (`#v…`) is still in the
  * address after a layer is switched. */
 export function useQueryParams() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const { hash } = useLocation()
+  const location = useLocation()
   const update = useCallback(
     (changes: Record<string, string | null>, replace = true) => {
-      const next = new URLSearchParams(params)
+      const next = new URLSearchParams(asked.get(location) ?? location.search)
       for (const [k, v] of Object.entries(changes)) {
         if (v === null) next.delete(k)
         else next.set(k, v)
       }
+      asked.set(location, next)
       const search = next.toString()
-      navigate({ search: search ? `?${search}` : '', hash }, { replace })
+      navigate({ search: search ? `?${search}` : '', hash: location.hash }, { replace })
     },
-    [navigate, params, hash],
+    [navigate, location],
   )
   return [params, update] as const
 }
