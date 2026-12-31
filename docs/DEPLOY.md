@@ -106,7 +106,8 @@ full stop. Until the account has a card, Fly stops every machine five minutes af
 use or not ("Trial machine stopping" in `fly logs`). The Free plan covers $5 of usage a month with a card on file, but a month above $5
 is billed whole.
 
-The pilot is live since 2026-12-30: <https://bible-similarity.fly.dev>.
+The pilot is live since 2026-12-30: <https://tanakhlinks.com> (and `www`; Fly-managed certificates,
+DNS at Porkbun), also at <https://bible-similarity.fly.dev>.
 
 ## 5. Before publishing: the sources and their terms
 

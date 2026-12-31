@@ -25,7 +25,11 @@ runs (`NO_STORE_PATHS`) are `no-store` instead (hashed viewer assets are cached 
 The production viewer build (`paths.web_dist`) is served at `/` when present; any non-`/api` path
 without a file falls back to its `index.html` (client-side routes). The build's service worker
 (the offline app, DESIGN.md §11.1) and the page are `no-cache`, so a new build is found at once,
-and its manifest is served as `application/manifest+json`.
+and its manifest is served as `application/manifest+json`. A path no file system can hold (an
+attack scan's address of thousands of characters) is a 404.
+
+A handler's unexpected error is answered inside the app (`CrashGuard`), so the server keeps the
+connection open: a proxy in front may already be reusing it for another visitor's request.
 
 Tests pass a stub `encoder` instead of loading the model.
 """
@@ -34,6 +38,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import mimetypes
 import queue
 import sqlite3
@@ -49,8 +54,9 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bsim.api import queries
 from bsim.api.patterns import WordTable
@@ -418,6 +424,35 @@ def load_state(cfg: dict[str, Any], encoder: Encoder | None = None, log: Log = p
     return state
 
 
+class CrashGuard:
+    """Answers an unexpected error with a plain 500 and logs its traceback. Starlette raises the
+    error again after its own 500, and uvicorn then closes the connection: a proxy that had reused
+    it for the next request answers that visitor with a 502. An error after the response began is
+    still raised, since closing is the only way to say that the body is cut short."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_on(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_on)
+        except Exception:
+            if started:
+                raise
+            logging.getLogger("uvicorn.error").exception("error on %.200s", scope["path"])
+            await PlainTextResponse("Internal Server Error", status_code=500)(scope, receive, send)
+
+
 def create_app(
     cfg: dict[str, Any],
     *,
@@ -481,6 +516,7 @@ def create_app(
                   "message": f"not in this build (table {table}): run `bsim build-db`"}  # fmt: skip
         return JSONResponse({"detail": detail}, status_code=503)
 
+    app.add_middleware(CrashGuard)  # last added = outermost: it also covers the ones above
     app.include_router(router)
     _mount_web(app, resolve_path(cfg, "web_dist"), log)
     return app
@@ -505,8 +541,12 @@ def _mount_web(app: FastAPI, dist: Path, log: Log) -> None:
     def spa(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
-        f = (root / path).resolve()
-        if path and f.is_file() and f.is_relative_to(root):
+        try:
+            f = (root / path).resolve()
+            found = bool(path) and f.is_file() and f.is_relative_to(root)
+        except (OSError, ValueError):  # a name too long for the file system, or a null byte
+            raise HTTPException(status_code=404, detail="Not Found") from None
+        if found:
             again = f.name in ("sw.js", "index.html")
             return FileResponse(f, headers=REVALIDATE if again else None)
         return FileResponse(index, headers=REVALIDATE)

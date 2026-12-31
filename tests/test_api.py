@@ -1,8 +1,13 @@
+import errno
+import http.client
 import re
+import threading
+import time
 from pathlib import Path
 
 import numpy as np
 import pytest
+import uvicorn
 from fastapi.testclient import TestClient
 
 from bsim.api.app import NO_STORE_PATHS, create_app
@@ -285,6 +290,61 @@ def test_web_dist_served(built):
     r = client.get("/api/nope")
     assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
     assert client.get("/api/books").status_code == 200
+
+
+def test_web_dist_path_no_file_can_have(built, monkeypatch):
+    """An attack scan's address (thousands of characters, a null byte) is a 404, not a crash."""
+    cfg, _ = built
+    dist = Path(cfg["paths"]["web_dist"])
+    dist.mkdir(parents=True)
+    (dist / "index.html").write_text("<html>viewer</html>", encoding="utf-8")
+    client = TestClient(create_app(cfg, encoder=fake_encoder, log=lambda _: None))
+    is_file = Path.is_file
+
+    def as_on_linux(self):  # Windows only says that there is no such file
+        if any(len(part) > 255 for part in self.parts):
+            raise OSError(errno.ENAMETOOLONG, "File name too long")
+        return is_file(self)
+
+    monkeypatch.setattr(Path, "is_file", as_on_linux)
+    for path in ["/x" + "a" * 3000, "/console/@id/" + "b" * 3000, "/x%00y"]:
+        r = client.get(path)
+        assert r.status_code == 404 and r.json() == {"detail": "Not Found"}, path[:20]
+    assert client.get("/unit/v:1").text == "<html>viewer</html>"
+
+
+def test_an_unexpected_error_keeps_the_connection(built):
+    """A crash is a 500 on a connection that stays open: a proxy may already be reusing it for
+    another visitor, who would get a 502."""
+    cfg, _ = built
+    app = create_app(cfg, encoder=fake_encoder, log=lambda _: None)
+
+    @app.get("/crash")
+    def crash():
+        raise RuntimeError("unexpected")
+
+    server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="critical"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 20
+        while not server.started and time.monotonic() < deadline:
+            time.sleep(0.02)
+        port = server.servers[0].sockets[0].getsockname()[1]
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn.connect()
+        conn.auto_open = 0  # a closed connection is an error, never a quiet new one
+        for path, status in [("/crash", 500), ("/api/books", 200), ("/crash", 500)]:
+            conn.request("GET", path)
+            r = conn.getresponse()
+            body = r.read()
+            assert r.status == status, path
+            assert status == 200 or body == b"Internal Server Error"
+            time.sleep(0.05)  # the server would close it just after the answer
+        conn.close()
+    finally:
+        server.should_exit = True
+        thread.join(10)
 
 
 def test_web_dist_offline_files(built):
