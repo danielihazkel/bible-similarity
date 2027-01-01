@@ -7,11 +7,12 @@ from collections.abc import Iterator
 from typing import Annotated, Any
 
 import pandas as pd
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Query, Request
 
 from bsim.api import queries
 from bsim.api.app import ServeState
 from bsim.api.models.common import GoldLink
+from bsim.data.canon import BOOKS
 from bsim.store.analyses import SOURCES
 
 
@@ -113,6 +114,24 @@ def _book_filter(state: State, book: int | None = None) -> int | None:
 
 # the `book=` query filter of the list routes: optional, 404 for a number that is no book
 BookFilter = Annotated[int | None, Depends(_book_filter)]
+
+
+def _within(
+    within: Annotated[
+        str | None,
+        Query(description="torah | prophets | writings, or a book id: only passages there"),
+    ] = None,
+) -> frozenset[int] | None:
+    if within is None:
+        return None
+    books = {b.book_id for b in BOOKS if b.section.lower() == within or str(b.book_id) == within}
+    if not books:
+        raise unprocessable("within: torah, prophets, writings or a book id")
+    return frozenset(books)
+
+
+# the `within=` filter: the books of a section, or one book
+Within = Annotated[frozenset[int] | None, Depends(_within)]
 
 
 def check_k(state: ServeState, k: int | None) -> int:

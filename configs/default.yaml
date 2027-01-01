@@ -2241,6 +2241,8 @@ closeness:                    # a hit's likeness in a word (`api/closeness.py`, 
       some: {share: 0.2}      # 32% (loose: 18%)
   words: 3                    # rarest shared words named with a hit
   preload: true               # count the words' weights in the background when the server starts (a few seconds)
+  clear: [same, much, meaning, some]   # the list's "clear" filter keeps these levels
+  strong: [same, much, meaning]        # and its "strong" one these
 
 serve:                        # `bsim serve` (DESIGN.md §10)
   domains:                    # /unit-domains: a unit's themes (DESIGN.md §16.22)

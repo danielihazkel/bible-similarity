@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import type { Exclude, Mode, UnitType } from '../api/types'
+import type { Book, Exclude, Mode, UnitType } from '../api/types'
 import { useLocale, useT } from '../context/localeContext'
 import { useTextMode } from '../context/textModeContext'
 import { useTheme } from '../context/themeContext'
@@ -7,7 +7,7 @@ import { LOCALES } from '../i18n'
 import { TEXT_MODES } from '../lib/hebrew'
 import { bookOption } from '../lib/names'
 import { THEMES } from '../lib/theme'
-import { allowedExcludes, K_OPTIONS, MODES } from '../lib/urlState'
+import { allowedExcludes, CLOSE, K_OPTIONS, type ListFilters, MODES, ORDERS, SECTIONS } from '../lib/urlState'
 import '../styles/components/Controls.css'
 
 interface SegmentedProps<T extends string | number> {
@@ -237,9 +237,18 @@ export function KnownOnly({ checked, onChange, label, title }: { checked: boolea
   )
 }
 
-/** The same filters behind one button of a toolbar ("Hide", with the number switched on): the
+/** What a list is narrowed to, behind one button of a toolbar ("Filter", with the number in use): the
  * panel opens on a click and closes on Escape (the focus back on the button) or a click outside. */
-export function ExcludeMenu({ type, value, onChange }: { type: UnitType; value: Exclude[]; onChange: (v: Exclude[]) => void }) {
+export function FilterMenu({ type, exclude, filters, levels, books, onExclude, onFilter }: {
+  type: UnitType
+  exclude: Exclude[]
+  filters: ListFilters
+  /** the unit type's hits have a closeness (D176) to choose by */
+  levels: boolean
+  books?: Book[]
+  onExclude: (v: Exclude[]) => void
+  onFilter: (v: Partial<ListFilters>) => void
+}) {
   const m = useT()
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -263,19 +272,67 @@ export function ExcludeMenu({ type, value, onChange }: { type: UnitType; value: 
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
-  const on = value.filter((e) => allowedExcludes(type).includes(e)).length
+  const on = exclude.length + Number(filters.within !== undefined) + Number(filters.close !== 'all') + Number(filters.order !== 'closest')
   return (
     <div className={`filter-menu ${open ? 'open' : ''}`} ref={ref}>
-      <button type="button" ref={button} className="filter-menu-button" title={m.modes.hideTitle} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}>
-        {m.modes.hide}
+      <button type="button" ref={button} className="filter-menu-button" title={m.narrow.title} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}>
+        {m.narrow.label}
         {on > 0 && <span className="filter-menu-count">{on}</span>} <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div id={id} className="filter-menu-panel" role="group" aria-label={m.modes.hide}>
-          <ExcludeFilters type={type} value={value} onChange={onChange} />
+        <div id={id} className="filter-menu-panel" role="group" aria-label={m.narrow.label}>
+          <WithinSelect books={books} value={filters.within} onChange={(within) => onFilter({ within })} />
+          {levels && (
+            <label className="control">
+              <span>{m.narrow.close}</span>
+              <select value={filters.close} onChange={(e) => onFilter({ close: e.target.value as ListFilters['close'] })}>
+                {CLOSE.map((c) => (
+                  <option key={c} value={c}>
+                    {m.narrow.closeness[c]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="control">
+            <span>{m.narrow.order}</span>
+            <select value={filters.order} onChange={(e) => onFilter({ order: e.target.value as ListFilters['order'] })}>
+              {ORDERS.map((o) => (
+                <option key={o} value={o}>
+                  {m.narrow.orders[o]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ExcludeFilters type={type} value={exclude} onChange={onExclude} />
         </div>
       )}
     </div>
+  )
+}
+
+/** A part of the Tanakh or one of its books: where the passages of a list may be. */
+export function WithinSelect({ books = [], value, onChange }: { books?: Book[]; value: string | undefined; onChange: (v: string | undefined) => void }) {
+  const { m, locale } = useLocale()
+  return (
+    <label className="control">
+      <span>{m.narrow.within}</span>
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+        <option value="">{m.narrow.everywhere}</option>
+        {SECTIONS.map((s) => (
+          <optgroup key={s} label={m.units.sections[s]}>
+            <option value={s.toLowerCase()}>{m.narrow.whole(m.units.sections[s])}</option>
+            {books
+              .filter((b) => b.section === s)
+              .map((b) => (
+                <option key={b.book_id} value={b.book_id}>
+                  {bookOption(b, locale)}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
   )
 }
 

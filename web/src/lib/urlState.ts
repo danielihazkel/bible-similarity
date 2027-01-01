@@ -48,6 +48,41 @@ export function parseExclude(v: string | null, type: UnitType): Exclude[] {
   return EXCLUDES.filter((e) => allowed.includes(e) && v.split(',').includes(e))
 }
 
+/** The parts of the Tanakh, as `/api/books` names them. */
+export const SECTIONS = ['Torah', 'Prophets', 'Writings'] as const
+export const CLOSE = ['all', 'clear', 'strong'] as const
+export const ORDERS = ['closest', 'canon'] as const
+
+/** What a list of similar passages is narrowed to (D178): `in` (a part of the Tanakh or a book's
+ * number), `close` and `order` in the address, each left out at its default. */
+export interface ListFilters {
+  within: string | undefined
+  close: (typeof CLOSE)[number]
+  order: (typeof ORDERS)[number]
+}
+
+export function parseWithin(v: string | null): string | undefined {
+  return v !== null && (/^(torah|prophets|writings)$/.test(v) || /^([12]?\d|3[0-8])$/.test(v)) ? v : undefined
+}
+
+export function parseFilters(params: URLSearchParams): ListFilters {
+  const one = <T extends string>(options: readonly T[], v: string | null) => options.find((o) => o === v) ?? options[0]
+  return {
+    within: parseWithin(params.get('in')),
+    close: one(CLOSE, params.get('close')),
+    order: one(ORDERS, params.get('order')),
+  }
+}
+
+/** The change of parameters that sets some of the filters. */
+export function filterChange(f: Partial<ListFilters>): Record<string, string | null> {
+  const out: Record<string, string | null> = {}
+  if ('within' in f) out.in = f.within ?? null
+  if (f.close) out.close = f.close === 'all' ? null : f.close
+  if (f.order) out.order = f.order === 'closest' ? null : f.order
+  return out
+}
+
 /** The default of a list's significance filter: Benjamini–Hochberg q ≤ 0.05. */
 export const Q_DEFAULT = '0.05'
 

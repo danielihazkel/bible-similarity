@@ -1935,11 +1935,11 @@ test.describe('the unit page (M172)', () => {
     await expect(strip.locator('a[aria-current]')).toHaveText('Text')
   })
 
-  test('the list’s controls: the filters behind Hide, and Reset back to the list as it opens', async ({ page }) => {
+  test('the list’s controls: the filters behind one button, and Reset back to the list as it opens', async ({ page }) => {
     await loads(page, '/genesis/1/1')
     const bar = page.locator('.results-bar')
     await expect(bar.getByRole('button', { name: 'Reset' })).toHaveCount(0)
-    const hide = bar.getByRole('button', { name: /^Hide/ })
+    const hide = bar.getByRole('button', { name: /^Filter/ })
     await expect(hide.locator('.filter-menu-count')).toHaveText('1') // a verse hides its neighbours
     await hide.click()
     const results = await new AxeBuilder({ page }).include('.results-head').withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -1951,6 +1951,13 @@ test.describe('the unit page (M172)', () => {
     await panel.getByLabel('Hide same book').click()
     await expect(page).toHaveURL(/exclude=neighbors%2Cbook/)
     await expect(hide.locator('.filter-menu-count')).toHaveText('2')
+    await panel.getByLabel('Where').selectOption('torah')
+    await expect(page).toHaveURL(/in=torah/)
+    await expect(page.getByText(/^\d+ of the \d+ closest passages match the filter\.$/)).toBeVisible()
+    await panel.getByLabel('Closeness').selectOption('strong')
+    await panel.getByLabel('Order').selectOption('canon')
+    await expect(page).toHaveURL(/in=torah&close=strong&order=canon/)
+    await expect(hide.locator('.filter-menu-count')).toHaveText('5')
     await page.keyboard.press('Escape')
     await expect(panel).toHaveCount(0)
     await expect(hide).toBeFocused()
@@ -1967,7 +1974,7 @@ test.describe('the unit page (M172)', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await loads(page, '/genesis/1/1?mode=lexical') // with Reset in the row
     const tops = await page.locator('.results-bar > *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.top, r.bottom]))
-    expect(tops.length).toBeGreaterThanOrEqual(5) // the modes, the top k, Hide, the marks, Reset
+    expect(tops.length).toBeGreaterThanOrEqual(5) // the modes, the top k, Filter, the marks, Reset
     expect(Math.max(...tops.map((t) => t[0]))).toBeLessThan(Math.min(...tops.map((t) => t[1])))
   })
 })
