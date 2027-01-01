@@ -4,6 +4,8 @@
 extends: docker.yaml
 
 serve:
+  main_url: https://tanakhlinks.com
+  moved_hosts: [www.tanakhlinks.com, bible-similarity.fly.dev]
   sqlite_cache_mb: 8
   sqlite_pool: 2
   patterns:

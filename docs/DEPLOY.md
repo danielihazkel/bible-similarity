@@ -106,8 +106,11 @@ full stop. Until the account has a card, Fly stops every machine five minutes af
 use or not ("Trial machine stopping" in `fly logs`). The Free plan covers $5 of usage a month with a card on file, but a month above $5
 is billed whole.
 
-The pilot is live since 2026-12-30: <https://tanakhlinks.com> (and `www`; Fly-managed certificates,
-DNS at Porkbun), also at <https://bible-similarity.fly.dev>.
+The pilot is live since 2026-12-30: <https://tanakhlinks.com> (Fly-managed certificates, DNS at
+Porkbun). `www.tanakhlinks.com` and <https://bible-similarity.fly.dev> redirect to it, page for page
+(`serve.main_url` and `serve.moved_hosts` in `configs/fly.yaml`), so search engines and a reader's
+saved pages have one address. The offline app saved under an old address removes itself at its next
+update check. Another name for the site goes on that list, and needs its own certificate.
 
 ## 5. Before publishing: the sources and their terms
 

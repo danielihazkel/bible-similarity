@@ -403,6 +403,36 @@ def test_web_dist_clip_in_parts(built):
     assert "immutable" in r.headers["cache-control"]
 
 
+def test_moved_hosts(built):
+    """An address the site moved from: a page is sent to the same page of the main address, the
+    offline app saved there retires, and a page already open there keeps its data and its files."""
+    cfg, _ = built
+    dist = Path(cfg["paths"]["web_dist"])
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>viewer</html>", encoding="utf-8")
+    (dist / "sw.js").write_text("precache", encoding="utf-8")
+    (dist / "assets" / "a-1.js").write_text("a", encoding="utf-8")
+    moved = {"main_url": "https://new.example", "moved_hosts": ["old.example"]}
+    cfg = {**cfg, "serve": {**cfg["serve"], **moved}}
+    app = create_app(cfg, encoder=fake_encoder, log=lambda _: None)
+    old = TestClient(app, base_url="https://old.example", follow_redirects=False)
+    for path in ("/", "/unit/c%3A26%3A14?mode=fused&k=20", "/search?q=%D7%A9", "//evil.example"):
+        r = old.get("https://old.example" + path)
+        assert r.status_code == 301 and r.headers["location"] == "https://new.example" + path
+    assert old.get("/", headers={"host": "OLD.example:443"}).status_code == 301
+    assert old.head("/browse").headers["location"] == "https://new.example/browse"
+    worker = old.get("/sw.js")
+    assert worker.status_code == 200 and "unregister()" in worker.text
+    assert worker.headers["content-type"].startswith("text/javascript")
+    assert worker.headers["cache-control"] == "no-cache"
+    assert old.get("/api/books").status_code == 200
+    assert old.get("/assets/a-1.js").text == "a"
+    for host in ("new.example", "127.0.0.1:8000"):  # the main address, and the health check's
+        new = TestClient(app, base_url=f"https://{host}", follow_redirects=False)
+        assert new.get("/").text == "<html>viewer</html>"
+        assert new.get("/sw.js").text == "precache"
+
+
 def test_web_dist_missing(client):
     assert client.get("/").status_code == 404
     assert client.get("/api/books").status_code == 200
