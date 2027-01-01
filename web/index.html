@@ -14,10 +14,11 @@
       try {
         locale = localStorage.getItem('bsim.locale')
       } catch {}
-      if (locale === 'en' || (locale !== 'he' && /^\/en(\/|$)/.test(location.pathname))) {
-        document.documentElement.lang = 'en'
-        document.documentElement.dir = 'ltr'
-      }
+      var english = locale === 'en' || (locale !== 'he' && /^\/en(\/|$)/.test(location.pathname))
+      document.documentElement.lang = english ? 'en' : 'he'
+      document.documentElement.dir = english ? 'ltr' : 'rtl'
+      // the passage the server wrote into the page is for a reader without scripts (api/heads.py)
+      document.documentElement.classList.add('js')
       // what the addresses are built from (lib/address.ts), asked for before the scripts arrive
       window.bsimCanon = fetch('/api/canon')
       window.bsimCanon.catch(function () {})
@@ -31,6 +32,10 @@
         theme === 'light' || theme === 'dark' ? theme : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
       )
     </script>
+    <style>
+      .js .served { display: none }
+      .served { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.7 }
+    </style>
   </head>
   <body>
     <div id="root"></div>

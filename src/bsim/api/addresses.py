@@ -167,6 +167,10 @@ class Addresses:
         a = self.address(unit_id)
         return unit_id if a is None else a.replace("/", ".", 2)
 
+    def of_ref(self, ref: str) -> str | None:
+        """The unit a query parameter names, by its address with dots or its id."""
+        return self.unit(ref.split(".", 2)) or (ref if self.address(ref) else None)
+
     def _named(self, parts: list[str]) -> str | None:
         """The address a reference written as a path means (`/ps/14/1`, `/תהילים/יד`)."""
         if not 2 <= len(parts) <= 3 or any(len(p) > 40 for p in parts):

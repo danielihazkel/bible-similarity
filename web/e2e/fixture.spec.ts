@@ -2340,11 +2340,46 @@ test.describe('readable addresses (D174)', () => {
     await expect(page).toHaveURL(/\/en\/genesis\/1\/2$/)
   })
 
-  test('a passage that is not there says so', async ({ page }) => {
+  test('a passage that is not there says so, with the length of its book and a way on', async ({ page }) => {
     for (const path of ['/genesis/99', '/genesis/1/77', '/nowhere/1']) {
-      await page.goto(path)
-      await expect(page.getByText('Page not found.'), path).toBeVisible()
+      const res = await page.goto(path)
+      expect(res!.status(), path).toBe(404)
+      await expect(page.getByRole('heading', { name: 'Page not found' }), path).toBeVisible()
+      await expect(page.locator('main').getByRole('combobox'), path).toBeVisible()
     }
+    await page.goto('/genesis/99')
+    await page.locator('main').getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/en\/genesis\/\d+$/)
+    await expect(page.locator('h1')).toContainText('c:0:')
+  })
+
+  // what a search engine or WhatsApp reads (D175): the page as the server sends it
+  test('the page names its passage, and what was written for a reader without scripts is not seen', async ({ page, request }) => {
+    const html = await (await request.get('/en/genesis/1/2')).text()
+    const picture = /property="og:image" content="([^"]+)"/.exec(html)![1]
+    const png = await request.get(new URL(picture).pathname)
+    expect([png.status(), png.headers()['content-type']]).toEqual([200, 'image/png'])
+    expect(html).toContain('class="served"')
+    // from the first paint on, before the viewer has drawn anything
+    await page.route('**/assets/*.js', (r) => r.abort())
+    await page.goto('/en/genesis/1/2')
+    await expect(page.locator('.served')).toBeAttached()
+    await expect(page.locator('.served')).toBeHidden()
+    await page.unroute('**/assets/*.js')
+    await page.goto('/en/genesis/1/2')
+    await expect(page.locator('main h1')).toContainText('v:1')
+    await expect(page.locator('.served')).toHaveCount(0)
+  })
+
+  test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false })
+    test('a passage can be read, and leads on to others', async ({ page }) => {
+      await page.goto('/genesis/1/2')
+      await expect(page.locator('h1')).toBeVisible()
+      await page.locator('.served a[href^="/genesis/"]').last().click()
+      await expect(page).toHaveURL(/\/genesis\//)
+      await expect(page.locator('.served p').first()).toBeVisible()
+    })
   })
 
   test.describe('the language', () => {

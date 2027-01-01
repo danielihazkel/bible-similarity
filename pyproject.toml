@@ -19,6 +19,8 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "networkx>=3.3",
+    "uharfbuzz>=0.50",          # the share cards (api/cards.py): letters, vowels and accents placed
+    "resvg-py>=0.2",            # the same cards: the drawing as a PNG
     "pyluach>=2.2",
 ]
 

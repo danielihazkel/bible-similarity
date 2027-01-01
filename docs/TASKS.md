@@ -28,6 +28,16 @@ Phase 1 of a roadmap a friend of the owner's wrote for the public site, as plann
 
 ✔ Every link in the site names its passage, and every old link still opens the same page.
 
+## M185: Page heads, a 404 and share cards (D175)
+- [x] `api/heads.py`: title, description, canonical and language alternates, Open Graph, breadcrumbs; a passage's text and links in the HTML
+- [x] `dist/pages.json` from the catalogs; a vitest checks that it covers every route
+- [x] 404 for an unknown page; the not-found page with the jump field and the length of the book or chapter
+- [x] `api/cards.py`: the picture of a shared link, in both languages; also for two passages compared
+- [x] `/robots.txt`, `/sitemap.xml`; `noindex` on `/api` and on a server without a main address
+- [x] Checks: pytest on the raw HTML (every sitemap address of the fixture, no text from an address in a page), cards looked at, memory and time under 512 MB
+
+✔ A link sent on WhatsApp shows the verse and its parallel, and a search engine can tell every passage apart.
+
 ## M183: A front page with clips (D173)
 Asked for by the owner for the public site (2027-01-01): a first page that says what the site is, shows its main features, and clips of how to use them.
 

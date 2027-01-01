@@ -112,6 +112,20 @@ Porkbun). `www.tanakhlinks.com` and <https://bible-similarity.fly.dev> redirect 
 saved pages have one address. The offline app saved under an old address removes itself at its next
 update check. Another name for the site goes on that list, and needs its own certificate.
 
+### Search engines and shared links
+
+With `serve.main_url` set, the server writes each page's title, description, canonical address and
+preview picture (`/cards/….png`, drawn when first asked for), lists its pages in `/sitemap.xml` and
+lets search engines in by `/robots.txt`. Without it a server asks not to be listed. An address that
+is no page answers 404 (DESIGN.md §11.1, D175).
+
+- **A preview:** paste a link such as `https://<your site>/psalms/14/2` into a WhatsApp chat with
+  yourself. WhatsApp keeps a link's preview for a while, so a link sent before an update may show
+  the old one; another verse shows the new.
+- **Google:** in Google Search Console add a *Domain* property, put the TXT record it gives you in
+  the domain's DNS, verify, then submit `sitemap.xml` under Sitemaps. Being listed takes weeks, and
+  Google chooses which of the verse pages it keeps.
+
 ## 5. Before publishing: the sources and their terms
 
 | Source | In the bundle as | Terms | What they ask of a public copy |

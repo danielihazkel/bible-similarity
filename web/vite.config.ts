@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin, runnerImport } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Dev: the viewer runs on :5173 and proxies /api to `bsim serve` (serve.host / serve.port in
@@ -21,9 +21,20 @@ export const NETWORK_ONLY = String.raw`^https?://[^/]+/api/(?:labels|notebook|me
 // banner of components/AppBanner.tsx), so a page is never swapped under you.
 const API_ENTRIES = 1000 // /api answers kept (least recently used dropped first)
 
+/** Every page's name and description, for the heads the server writes (src/lib/heads.ts). */
+const pagesJson = (): Plugin => ({
+  name: 'pages-json',
+  apply: 'build',
+  async generateBundle() {
+    const { module } = await runnerImport<{ headTexts: () => unknown }>('/src/lib/heads.ts')
+    this.emitFile({ type: 'asset', fileName: 'pages.json', source: JSON.stringify(module.headTexts()) })
+  },
+})
+
 export default defineConfig({
   plugins: [
     react(),
+    pagesJson(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // main.tsx registers it (production builds only)
@@ -56,8 +67,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
-        // the API and FastAPI's own pages are the server's, never the viewer's index.html
-        navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/docs/, /^\/redoc/, /^\/openapi\.json/],
+        // the API, FastAPI's own pages, the share cards and what search engines read are the
+        // server's, never the viewer's index.html
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/docs/, /^\/redoc/, /^\/openapi\.json/, /^\/cards\//, /^\/robots\.txt$/, /^\/sitemap/],
         clientsClaim: true, // the first visit is offline-ready without a reload
         cleanupOutdatedCaches: true,
         runtimeCaching: [
