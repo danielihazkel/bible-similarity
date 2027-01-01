@@ -153,7 +153,7 @@ test.describe('every page loads', () => {
     test(`loads ${path}`, async ({ page }) => {
       const errors = collectErrors(page)
       await page.goto(path)
-      await expect(page.locator('h1').first()).toHaveText(heading)
+      await expect(page.locator('main h1').first()).toHaveText(heading)
       await expect(page.locator('.status.error')).toHaveCount(0)
       await page.waitForLoadState('networkidle')
       expect(errors).toEqual([])
@@ -225,7 +225,7 @@ test.describe('accessibility', () => {
 async function checkA11y(page: Page, paths: string[]) {
   for (const path of paths) {
     await page.goto(path)
-    await page.locator('h1').first().waitFor()
+    await page.locator('main h1').first().waitFor()
     await page.waitForLoadState('networkidle')
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -355,13 +355,13 @@ test('word pairs: silver and gold first of all, turned round in Chronicles', asy
 test('synopsis: the fall of Jerusalem in Jeremiah 52, Jeremiah 39 and II Kings 24–25', async ({ page }) => {
   await page.goto('/synopses')
   await page.getByRole('link', { name: /Jeremiah 52:1–27/ }).click()
-  await expect(page.locator('h1')).toContainText('II Kings 24:18–25:21')
+  await expect(page.locator('main h1')).toContainText('II Kings 24:18–25:21')
   // the siege: one row, three witnesses
   const row = page.locator('.syn-row').filter({ hasText: /Jeremiah 39:1(?!\d)/ })
   await expect(row.locator('.hit-ref')).toHaveText(['Jeremiah 52:4', 'Jeremiah 39:1', 'II Kings 25:1'])
   // I Chronicles 16 against Psalms 105 and then 96: the psalms share a column
   await page.goto('/synopses/25')
-  await expect(page.locator('h1')).toHaveText('I Chronicles 16:8–33 · Psalms 105:1–15 + 96:2–12')
+  await expect(page.locator('main h1')).toHaveText('I Chronicles 16:8–33 · Psalms 105:1–15 + 96:2–12')
   await expect(page.locator('.syn-flag')).toHaveCount(1)
 })
 
@@ -780,7 +780,7 @@ test('the gazetteer: Jerusalem is a town at 31.78° N, Abel names two places', a
 
 test('Ctrl+K jumps to a chapter by reference and to a word by its form', async ({ page }) => {
   await page.goto('/')
-  await page.locator('h1').first().waitFor() // the page listens once it is drawn
+  await page.locator('main h1').first().waitFor() // the page listens once it is drawn
   await page.keyboard.press('Control+k')
   // the jump box's own field: the unit page has a combobox of its own (Top k)
   const box = page.getByRole('dialog').getByRole('combobox')
@@ -808,7 +808,7 @@ test('Jeremiah 25 names its places, hides Babylon in ששך, and Genesis 49 hold
 
 test('Ctrl+K opens the map at a place: Babylon, far off the land, and Zion as Jerusalem', async ({ page }) => {
   await page.goto('/')
-  await page.locator('h1').first().waitFor() // the page listens once it is drawn
+  await page.locator('main h1').first().waitFor() // the page listens once it is drawn
   await page.keyboard.press('Control+k')
   const box = page.getByRole('dialog').getByRole('combobox')
   await box.fill('בבל')
@@ -835,10 +835,10 @@ test('the Hebrew interface is right to left, persists and loads every page clean
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
+  await expect(page.locator('main h1').first()).toHaveText('התנ״ך, קורא את עצמו')
   for (const [path] of PAGES) {
     await page.goto(path)
-    await expect(page.locator('h1').first()).not.toBeEmpty()
+    await expect(page.locator('main h1').first()).not.toBeEmpty()
     await expect(page.locator('.status.error')).toHaveCount(0)
     // no English words left in the headings
     expect(await page.locator('h1, h2').allTextContents()).not.toContainEqual(expect.stringMatching(/\b(the|of|and|in)\b/))
@@ -857,7 +857,7 @@ for (const locale of ['en', 'he'] as const) {
     for (const width of [1280, 1263]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
-      await expect(page.locator('h1').first()).not.toBeEmpty()
+      await expect(page.locator('main h1').first()).not.toBeEmpty()
       const oneRow = await page.evaluate(() => {
         const boxes = [...document.querySelector('.topbar')!.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0)
         return Math.max(...boxes.map((r) => r.top)) < Math.min(...boxes.map((r) => r.bottom))
@@ -889,7 +889,7 @@ for (const locale of ['en', 'he'] as const) {
     for (const width of [1280, 1263]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/phrases')
-      await expect(page.locator('h1').first()).not.toBeEmpty()
+      await expect(page.locator('main h1').first()).not.toBeEmpty()
       await expect(page.locator('.topbar > .pin-button')).toBeVisible()
       await expect(page.locator('#menu-pinned')).toHaveCount(1)
       const oneRow = await page.evaluate(() => {
@@ -903,7 +903,7 @@ for (const locale of ['en', 'he'] as const) {
 
 test('a chapter read is offered again by the jump box, "gen" finds Genesis, and the index pins a page', async ({ page }) => {
   await page.goto('/psalms/23')
-  await expect(page.locator('h1').first()).toContainText('Psalms 23')
+  await expect(page.locator('main h1').first()).toContainText('Psalms 23')
   await page.goto('/pages?q=acrostic')
   await page.getByRole('button', { name: 'Pin Acrostics' }).click()
   await page.goto('/search')
@@ -925,7 +925,7 @@ test('the start page: a chapter read is one click away from a cold start, and it
   await expect(page.locator('.jump-pop').getByRole('option', { name: 'Psalms 23' })).toBeVisible()
   await page.locator('.jump-inline').getByRole('combobox').press('Enter')
   await expect(page).toHaveURL(/\/psalms\/23$/)
-  await expect(page.locator('h1').first()).toContainText('Psalms 23')
+  await expect(page.locator('main h1').first()).toContainText('Psalms 23')
   await page.goto('/browse')
   await expect(page.locator('main h2').first()).toHaveText('Continue')
   await expect(page.locator('.tour-card')).toHaveCount(0)
@@ -937,7 +937,7 @@ test('the start page: a chapter read is one click away from a cold start, and it
 test('"Read with layers" from Genesis 22:2 opens chapter 22 at verse 2; Back from a hit returns to the same hit', async ({ page }) => {
   const scrollY = () => page.evaluate(() => Math.round(window.scrollY))
   await page.goto('/genesis/22/2?k=20')
-  await expect(page.locator('h1').first()).toContainText('Genesis 22:2')
+  await expect(page.locator('main h1').first()).toContainText('Genesis 22:2')
   const hit = page.locator('.hits .hit').nth(11)
   await hit.scrollIntoViewIfNeeded()
   await page.waitForTimeout(300)
@@ -946,7 +946,7 @@ test('"Read with layers" from Genesis 22:2 opens chapter 22 at verse 2; Back fro
   const ref = await hit.locator('.hit-ref').innerText()
   await hit.locator('.hit-ref').click()
   await expect(page).toHaveURL(/\/[a-z0-9-]+\/\d+\/\d+$/)
-  await expect(page.locator('h1').first()).not.toContainText('Genesis 22:2')
+  await expect(page.locator('main h1').first()).not.toContainText('Genesis 22:2')
   await expect.poll(scrollY).toBe(0)
   await page.goBack()
   await expect(page).toHaveURL(/\/genesis\/22\/2\?k=20$/)
@@ -980,7 +980,7 @@ test('a page change in a list goes to the list’s top, and Back to the foot of 
 // M172: the unit page on the real data
 test('on a chapter page the similar chapters are one click from the top, and the findings read as groups', async ({ page }, info) => {
   await page.goto('/genesis/22')
-  await expect(page.locator('h1').first()).toContainText('Genesis 22')
+  await expect(page.locator('main h1').first()).toContainText('Genesis 22')
   await expect(page.locator('.dossier-family dt').first()).toHaveText('Parallels')
   expect(await page.locator('.dossier-family').count()).toBeGreaterThanOrEqual(5)
   await expect(page.locator('details.dossier-rest summary')).toContainText('Nothing found by')

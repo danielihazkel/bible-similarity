@@ -183,7 +183,7 @@ class Recorder {
 
   async open(path) {
     await this.page.goto(base + path)
-    await this.page.locator('h1').first().waitFor()
+    await this.page.locator('main h1').first().waitFor()
     await this.settle()
     await this.page.evaluate((finger) => {
       const el = document.createElement('div')

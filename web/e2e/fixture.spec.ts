@@ -30,9 +30,11 @@ function collectErrors(page: Page): string[] {
 
 // A page has loaded when its heading is there and no `Loading` is left (not `networkidle`, which
 // Playwright advises against: it waits on every request and so on the page's timing)
+// `main h1`: the page as the viewer draws it, not what the server wrote for a reader without
+// scripts (D175), whose heading is there, hidden, from the start
 async function loads(page: Page, path: string) {
   await page.goto(path)
-  await expect(page.locator('h1').first()).not.toBeEmpty()
+  await expect(page.locator('main h1').first()).not.toBeEmpty()
   await expect(page.locator('p.status[role="status"], .list-placeholder')).toHaveCount(0)
   await expect(page.locator('.status.error')).toHaveCount(0)
 }
@@ -762,7 +764,7 @@ for (const locale of ['en', 'he'] as const) {
   test(`Ctrl+K jumps to a passage, a word, a place or a page (${locale})`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
     await page.goto('/map')
-    await expect(page.locator('h1').first()).toBeVisible() // the Hebrew loads before the first render
+    await expect(page.locator('main h1').first()).toBeVisible() // the Hebrew loads before the first render
     await page.keyboard.press('Control+k')
     // the jump box's own field: a page may have comboboxes of its own (the unit page's Top k)
     const box = page.getByRole('dialog').getByRole('combobox')
@@ -1315,7 +1317,7 @@ test.describe('the interface language of a first visit', () => {
   test('is Hebrew; the bar offers English, and the choice is kept', async ({ page }) => {
     await page.goto('/')
     const html = page.locator('html')
-    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
+    await expect(page.locator('main h1').first()).toHaveText('התנ״ך, קורא את עצמו')
     await expect(html).toHaveAttribute('lang', 'he')
     await expect(html).toHaveAttribute('dir', 'rtl')
     // nothing to open first, at any width
@@ -1323,12 +1325,12 @@ test.describe('the interface language of a first visit', () => {
     await expect(toEnglish).toBeInViewport({ ratio: 1 })
     await toEnglish.click()
     await expect(html).toHaveAttribute('dir', 'ltr')
-    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
+    await expect(page.locator('main h1').first()).toHaveText('The Tanakh, read against itself')
     await page.reload()
-    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
+    await expect(page.locator('main h1').first()).toHaveText('The Tanakh, read against itself')
     await expect(html).toHaveAttribute('lang', 'en')
     await page.locator('.topbar').getByRole('button', { name: 'עברית', exact: true }).click()
-    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
+    await expect(page.locator('main h1').first()).toHaveText('התנ״ך, קורא את עצמו')
     await expect(html).toHaveAttribute('dir', 'rtl')
   })
 
@@ -1345,13 +1347,13 @@ test.describe('the interface language of a first visit', () => {
     await page.waitForTimeout(300)
     await expect(page.locator('.topbar')).toHaveCount(0)
     release()
-    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
+    await expect(page.locator('main h1').first()).toHaveText('התנ״ך, קורא את עצמו')
   })
 
   test('opens in English, left to right, if the Hebrew cannot be loaded', async ({ page }) => {
     await page.route(/\/assets\/he-[^/]+\.js$/, (route) => route.abort())
     await page.goto('/')
-    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
+    await expect(page.locator('main h1').first()).toHaveText('The Tanakh, read against itself')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   })
 })
@@ -1610,7 +1612,7 @@ test.describe('the front page (D173)', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
       await start.click()
       await expect(page).toHaveURL(/\/browse$/)
-      await expect(page.locator('h1').first()).toHaveText(locale === 'en' ? 'Browse' : 'עיון')
+      await expect(page.locator('main h1').first()).toHaveText(locale === 'en' ? 'Browse' : 'עיון')
       await page.locator('.brand').click()
       await expect(page).toHaveURL(locale === 'en' ? /\/en$/ : /\d\/$/)
     })
@@ -1791,7 +1793,7 @@ test.describe('the reading flow (M171)', () => {
     const left = await scrollY(page)
     await hit.locator('.hit-ref').click()
     await expect(page).toHaveURL(/\/(genesis\/1\/[23]|genesis\/2\/[12]|exodus\/1\/1)$/)
-    await expect(page.locator('h1').first()).not.toBeEmpty()
+    await expect(page.locator('main h1').first()).not.toBeEmpty()
     await expect.poll(() => scrollY(page)).toBe(0)
     await page.goBack()
     await expect(page).toHaveURL(/\/genesis\/1\/1$/)
@@ -2316,21 +2318,21 @@ test.describe('readable addresses (D174)', () => {
     expect([res.status(), res.headers().location]).toEqual([301, '/genesis/1/2?mode=semantic'])
     await page.goto('/unit/v%3A1?mode=semantic')
     await expect(page).toHaveURL(/\/en\/genesis\/1\/2\?mode=semantic$/)
-    await expect(page.locator('h1')).toContainText('v:1')
+    await expect(page.locator('main h1')).toContainText('v:1')
     // opened by the viewer itself (an old bookmark in the offline app): the same page, in place
     await page.evaluate(() => {
       history.pushState(null, '', '/en/read/c%3A0%3A2?layers=rare#v4')
       dispatchEvent(new PopStateEvent('popstate'))
     })
     await expect(page).toHaveURL(/\/en\/read\/genesis\/2\?layers=rare#v4$/)
-    await expect(page.locator('h1')).toContainText('c:0:2')
+    await expect(page.locator('main h1')).toContainText('c:0:2')
   })
 
   test('a book by another name, or in Hebrew, leads to the passage', async ({ page }) => {
     for (const [path, at] of [['/gen/1/2', '/en/genesis/1/2'], ['/en/בראשית/ב', '/en/genesis/2'], ['/read/בראשית/א', '/en/read/genesis/1'], ['/exodus', '/en/browse/1']]) {
       await page.goto(path)
       await expect.poll(() => new URL(page.url()).pathname, { message: path }).toBe(at)
-      await expect(page.locator('h1')).toBeVisible()
+      await expect(page.locator('main h1')).toBeVisible()
     }
     // the same where the server is not asked: the viewer's own way
     await page.evaluate(() => {
@@ -2350,7 +2352,7 @@ test.describe('readable addresses (D174)', () => {
     await page.goto('/genesis/99')
     await page.locator('main').getByRole('link').first().click()
     await expect(page).toHaveURL(/\/en\/genesis\/\d+$/)
-    await expect(page.locator('h1')).toContainText('c:0:')
+    await expect(page.locator('main h1')).toContainText('c:0:')
   })
 
   // what a search engine or WhatsApp reads (D175): the page as the server sends it
@@ -2387,10 +2389,10 @@ test.describe('readable addresses (D174)', () => {
     test('a link opens in the language it was sent in, and the switch moves between the two', async ({ page }) => {
       await page.goto('/en/genesis/1/2')
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
-      await expect(page.locator('h1')).toContainText('v:1')
+      await expect(page.locator('main h1')).toContainText('v:1')
       await page.goto('/genesis/1/2')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await expect(page.locator('h1')).toContainText('v:1')
+      await expect(page.locator('main h1')).toContainText('v:1')
       await page.getByRole('button', { name: 'English', exact: true }).click()
       await expect(page).toHaveURL(/\/en\/genesis\/1\/2$/)
       await expect(page.locator('.brand')).toHaveAttribute('href', /^\/en\/?$/)
