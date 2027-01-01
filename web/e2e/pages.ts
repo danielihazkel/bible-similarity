@@ -2,6 +2,7 @@
 // touch.spec.ts; scripts/shots.mjs and scripts/touch-audit.mjs read the list from here).
 export const PAGES = [
   '/',
+  '/browse',
   '/browse/0?tab=verses',
   '/unit/c%3A0%3A1?halves=1',
   '/unit/v%3A0',

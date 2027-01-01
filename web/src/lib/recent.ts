@@ -5,7 +5,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react'
 import { readLink, unitLink } from './links'
-import { NAV_PAGES } from './nav'
+import { BROWSE, NAV_PAGES } from './nav'
 
 export const PINS_KEY = 'bsim.pins'
 export const RECENT_KEY = 'bsim.recent'
@@ -23,8 +23,8 @@ export interface Recent {
   passages: RecentPassage[] // the last opened first, one entry per passage
 }
 
-// the pages that can be pinned or listed as recent: the nav's, without the home page (the brand)
-const PINNABLE: ReadonlySet<string> = new Set(NAV_PAGES.map((p) => p.to).filter((to) => to !== '/'))
+// the pages that can be pinned or listed as recent: the nav's, without the one that lists them
+const PINNABLE: ReadonlySet<string> = new Set(NAV_PAGES.map((p) => p.to).filter((to) => to !== BROWSE))
 export const isNavPage = (pathname: string): boolean => PINNABLE.has(pathname)
 
 /** The passage a path shows (`/unit/…`, `/read/…`), or nothing. */

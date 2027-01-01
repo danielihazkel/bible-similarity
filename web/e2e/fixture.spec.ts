@@ -342,6 +342,17 @@ test('the family tree: open and close, a person and the verses, search, a phone'
   await page.setViewportSize({ width: 390, height: 800 })
   await expect(panel).toBeVisible()
   expect(await page.locator('.gt-side').evaluate((e) => getComputedStyle(e).position)).toBe('fixed')
+  // the person is in the middle of what the sheet leaves free, though it covers most of the tree
+  await panel.getByRole('button', { name: 'Show in the tree' }).click()
+  const middle = async () => {
+    const b = (await node('בלעם').boundingBox())!
+    return Math.round(Math.abs(b.x + b.width / 2 - 195))
+  }
+  await expect.poll(middle).toBeLessThan(12)
+  const face = (await node('בלעם').locator('.gt-avatar').boundingBox())!
+  const field = (await page.locator('.gt-search').boundingBox())!
+  expect(face.y).toBeGreaterThanOrEqual(field.y + field.height)
+  expect(face.y + face.height).toBeLessThan((await page.locator('.gt-side').boundingBox())!.y)
   await panel.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.gt-side')).toBeHidden()
 })
@@ -639,8 +650,8 @@ test('vocabulary: the checks, the novelty chart, a lemma’s first use', async (
   await expect(page).toHaveURL(/\/unit\/v%3A0/)
 })
 
-test('a guided tour from the home page, step by step, and a term explained on Findings', async ({ page }) => {
-  await page.goto('/')
+test('a guided tour from the start page, step by step, and a term explained on Findings', async ({ page }) => {
+  await page.goto('/browse')
   await page.getByRole('link', { name: 'Start: Counting and dating' }).click()
   await expect(page).toHaveURL(/\/chronology\?tour=numbers&step=1/)
   await expect(page.locator('.tour-bar')).toContainText('step 1 of 4')
@@ -790,8 +801,8 @@ test('an arc across the canon opens its chain from the keyboard', async ({ page 
   await expect(page).toHaveURL(/\/sequences\/1$/)
 })
 
-test('the home page leads to the findings, and each finding to its evidence', async ({ page }) => {
-  await page.goto('/')
+test('the start page leads to the findings, and each finding to its evidence', async ({ page }) => {
+  await page.goto('/browse')
   await page.getByRole('link', { name: /What the analyses found/ }).click()
   await expect(page).toHaveURL(/\/findings$/)
   const leads = page.getByRole('region', { name: 'Leads, not findings' })
@@ -1304,7 +1315,7 @@ test.describe('the interface language of a first visit', () => {
   test('is Hebrew; the bar offers English, and the choice is kept', async ({ page }) => {
     await page.goto('/')
     const html = page.locator('html')
-    await expect(page.locator('h1').first()).toHaveText('עיון')
+    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
     await expect(html).toHaveAttribute('lang', 'he')
     await expect(html).toHaveAttribute('dir', 'rtl')
     // nothing to open first, at any width
@@ -1312,12 +1323,12 @@ test.describe('the interface language of a first visit', () => {
     await expect(toEnglish).toBeInViewport({ ratio: 1 })
     await toEnglish.click()
     await expect(html).toHaveAttribute('dir', 'ltr')
-    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
     await page.reload()
-    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
     await expect(html).toHaveAttribute('lang', 'en')
     await page.locator('.topbar').getByRole('button', { name: 'עברית', exact: true }).click()
-    await expect(page.locator('h1').first()).toHaveText('עיון')
+    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
     await expect(html).toHaveAttribute('dir', 'rtl')
   })
 
@@ -1334,13 +1345,13 @@ test.describe('the interface language of a first visit', () => {
     await page.waitForTimeout(300)
     await expect(page.locator('.topbar')).toHaveCount(0)
     release()
-    await expect(page.locator('h1').first()).toHaveText('עיון')
+    await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
   })
 
   test('opens in English, left to right, if the Hebrew cannot be loaded', async ({ page }) => {
     await page.route(/\/assets\/he-[^/]+\.js$/, (route) => route.abort())
     await page.goto('/')
-    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   })
 })
@@ -1569,10 +1580,99 @@ test.describe('pinned and recent pages, the index of every page (M169)', () => {
   })
 })
 
+// D173: the front page, and its clips
+test.describe('the front page (D173)', () => {
+  const clips = (page: Page) => page.locator('.clip video')
+  /** The clips asked for so far (a poster is not a clip). */
+  const asked = (page: Page) => {
+    const urls: string[] = []
+    page.on('request', (r) => /\.mp4$/.test(new URL(r.url()).pathname) && urls.push(r.url()))
+    return urls
+  }
+
+  for (const locale of ['en', 'he'] as const) {
+    test(`says what the site is and leads into it (${locale})`, async ({ page }) => {
+      await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
+      await loads(page, '/')
+      const start = page.locator('.front-start')
+      await expect(start).toHaveText(locale === 'en' ? 'Start reading' : 'התחילו לקרוא')
+      await expect(start).toBeInViewport()
+      await expect(page.locator('.front-continue')).toHaveCount(0) // nothing read here yet
+      await expect(page.locator('.front-feature')).toHaveCount(5)
+      await expect(clips(page)).toHaveCount(5)
+      // no menu entry is this page's
+      await expect(page.locator('#main-nav [aria-current="page"]')).toHaveCount(0)
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+        expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id), theme).toEqual([])
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+      await start.click()
+      await expect(page).toHaveURL(/\/browse$/)
+      await expect(page.locator('h1').first()).toHaveText(locale === 'en' ? 'Browse' : 'עיון')
+      await page.locator('.brand').click()
+      await expect(page).toHaveURL(/\/$/)
+    })
+  }
+
+  test('a reader who comes back has the passages read last, and the way to all of them', async ({ page }) => {
+    await loads(page, '/unit/v%3A1')
+    await loads(page, '/read/c%3A0%3A1')
+    await loads(page, '/')
+    const line = page.getByRole('navigation', { name: 'Continue' })
+    await expect(line.locator('.front-passage')).toHaveText(['c:0:1', 'v:1'])
+    await expect(line.getByRole('link', { name: 'All recent passages' })).toHaveAttribute('href', '/browse')
+    await line.locator('.front-passage').first().click()
+    await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
+  })
+
+  test('a clip is asked for when it nears the window, plays there, and stops when told', async ({ page }) => {
+    const urls = asked(page)
+    await loads(page, '/')
+    // Playwright's own Chromium (CI) plays no H.264: the page is the same, but for the picture moving
+    const plays = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640020"') !== '')
+    await page.waitForLoadState('networkidle')
+    const atFirst = new Set(urls).size
+    expect(atFirst).toBeLessThan(3)
+    const clip = page.locator('.clip').nth(3)
+    await clip.locator('.clip-frame').scrollIntoViewIfNeeded()
+    await clip.locator('.clip-frame').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => new Set(urls).size).toBeGreaterThan(atFirst)
+    await expect(clip.locator('video')).toHaveAttribute('poster', /\.webp$/)
+    test.skip(!plays, 'this browser has no H.264')
+    const video = clip.locator('video')
+    const time = () => video.evaluate((v: HTMLVideoElement) => v.currentTime)
+    await expect.poll(time).toBeGreaterThan(0.2)
+    await expect(clip.locator('.clip-steps li.on')).toHaveCount(1)
+    await clip.getByRole('button', { name: /^Pause the clip/ }).click()
+    await expect(clip.getByRole('button', { name: /^Play the clip/ })).toBeVisible()
+    const stopped = await time()
+    await page.waitForTimeout(400)
+    expect(await time()).toBe(stopped)
+    // out of sight, the others stop by themselves
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(() => clips(page).evaluateAll((vs) => vs.filter((v) => !(v as HTMLVideoElement).paused).length)).toBeLessThan(2)
+  })
+
+  test('with less motion asked for, no clip loads until its button is pressed', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const urls = asked(page)
+    await loads(page, '/')
+    const clip = page.locator('.clip').nth(1)
+    await clip.locator('.clip-frame').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(clip.locator('video')).toHaveAttribute('poster', /\.webp$/)
+    await page.waitForTimeout(400)
+    expect(urls).toEqual([])
+    await clip.getByRole('button', { name: /^Play the clip/ }).click()
+    await expect.poll(() => urls.length).toBeGreaterThan(0)
+  })
+})
+
 // M170: the start page
 test.describe('the start page (M170)', () => {
   test('a first visit has the guided tours where the recent passages will be', async ({ page }) => {
-    await loads(page, '/')
+    await loads(page, '/browse')
     await expect(page.locator('main h2')).toHaveText(['New here?', 'The books'])
     await expect(page.locator('.tour-card')).toHaveCount(4)
     await page.getByRole('link', { name: /^All pages/ }).click()
@@ -1586,7 +1686,7 @@ test.describe('the start page (M170)', () => {
       await loads(page, '/read/c%3A0%3A1')
       await loads(page, '/map')
       // a cold start: the address typed again
-      await loads(page, '/')
+      await loads(page, '/browse')
       await expect(page.locator('main h2')).toHaveText(locale === 'en' ? ['Continue', 'The books'] : ['המשיכו מכאן', 'הספרים'])
       const cards = page.locator('.start-passages a')
       await expect(cards).toHaveCount(2)
@@ -1609,7 +1709,7 @@ test.describe('the start page (M170)', () => {
   }
 
   test('the jump field of the start page: a reference, a book, Escape', async ({ page }) => {
-    await loads(page, '/')
+    await loads(page, '/browse')
     const field = page.locator('.jump-inline').getByRole('combobox')
     await expect(page.locator('.jump-pop')).toHaveCount(0)
     await field.fill('gen')
@@ -1625,7 +1725,7 @@ test.describe('the start page (M170)', () => {
     await field.press('Enter')
     await expect(page).toHaveURL(/\/unit\/v%3A1$/)
     // Ctrl+K still opens the box over the start page, beside the field
-    await page.goto('/')
+    await page.goto('/browse')
     await page.keyboard.press('Control+k')
     await expect(page.getByRole('dialog').getByRole('combobox')).toBeFocused()
   })
@@ -1644,7 +1744,7 @@ test.describe('the start page (M170)', () => {
         },
       }),
     )
-    await loads(page, '/')
+    await loads(page, '/browse')
     await expect(page.locator('.start-notes li')).toHaveText(['v:2the note changed last', 'v:0an older note'])
     const results = await new AxeBuilder({ page }).include('.start-page').withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])

@@ -63,7 +63,7 @@ function renderAt(path: string, body: (u: URL) => unknown = (u) => (u.searchPara
         <MemoryRouter initialEntries={[path]}>
           <Routes>
             <Route path="/week" element={<WeekPage />} />
-            <Route path="/" element={<BooksPage />} />
+            <Route path="/browse" element={<BooksPage />} />
           </Routes>
           <Location />
         </MemoryRouter>
@@ -124,13 +124,13 @@ describe('WeekPage', () => {
 
 describe('the home page’s week line', () => {
   it('links to this week’s parasha', async () => {
-    renderAt('/')
+    renderAt('/browse')
     const link = await screen.findByRole('link', { name: 'Matot–Masei, read on Shabbat 3 August 2019' })
     expect(link.getAttribute('href')).toBe('/week')
   })
 
   it('shows nothing when the build has no parashot', async () => {
-    renderAt('/', () => ({ detail: 'the parasha units are not in this build' }))
+    renderAt('/browse', () => ({ detail: 'the parasha units are not in this build' }))
     await waitFor(() => expect(calls.some((c) => c.includes('/api/week'))).toBe(true))
     expect(document.querySelector('.wk-home')).toBeNull()
   })

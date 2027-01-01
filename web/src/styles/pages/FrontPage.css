@@ -1,0 +1,219 @@
+/* FrontPage.tsx (/): what the site is and how it is used (D173) */
+
+.front-page > section {
+  margin-bottom: var(--space-10);
+}
+
+.front-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--space-9) var(--space-10);
+  padding: var(--space-9) 0 var(--space-5);
+}
+
+.front-hero h1 {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-he);
+  font-size: var(--fs-display);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.front-lede {
+  margin: 0 0 var(--space-7);
+  max-width: 36rem;
+  font-size: var(--fs-xl);
+  line-height: 1.6;
+}
+
+.front-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-7);
+  margin: var(--space-7) 0 var(--space-6);
+}
+
+.front-page .front-ways .front-start {
+  padding: var(--space-4) var(--space-7);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.front-facts {
+  margin: 0;
+}
+
+/* one verse in two psalms, one under the other so that the words line up */
+
+.front-pair {
+  margin: 0;
+  padding: var(--space-7) var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.front-pair-title {
+  font-weight: 600;
+}
+
+.front-pair blockquote {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+}
+
+.front-pair cite {
+  font-style: normal;
+}
+
+.front-pair blockquote p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-2xl);
+  line-height: 1.7;
+}
+
+.front-pair mark {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.front-pair-note {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* a reader's way back in */
+
+.front-continue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-10);
+  padding: var(--space-5) var(--space-6);
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.front-continue-title {
+  font-weight: 600;
+}
+
+.front-passage {
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.front-continue .small {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* the features: the words on one side, the clip on the other, the sides in turn */
+
+.front-heading {
+  margin: 0 0 var(--space-7);
+  font-family: var(--font-he);
+  font-size: var(--fs-3xl);
+}
+
+.front-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--space-10);
+  margin-bottom: var(--space-10);
+}
+
+.front-feature > * {
+  grid-column: 1;
+}
+
+.front-feature > .clip {
+  grid-column: 2;
+  grid-row: 1 / -1;
+}
+
+.front-feature:nth-of-type(even) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+}
+
+.front-feature:nth-of-type(even) > * {
+  grid-column: 2;
+}
+
+.front-feature:nth-of-type(even) > .clip {
+  grid-column: 1;
+}
+
+.front-feature h3 {
+  margin: var(--space-5) 0 var(--space-4);
+  font-size: var(--fs-2xl);
+}
+
+.front-feature p {
+  margin: 0 0 var(--space-5);
+  line-height: 1.6;
+}
+
+.front-try {
+  font-weight: 600;
+}
+
+.front-more {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-6) var(--space-9);
+}
+
+.front-more li {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.front-more a {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .front-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--space-6);
+  }
+  .front-feature,
+  .front-feature:nth-of-type(even) {
+    display: flex;
+    flex-direction: column;
+  }
+  .front-feature .front-try {
+    margin-top: var(--space-5);
+  }
+}
+
+@media (max-width: 720px) {
+  .front-pair {
+    padding: var(--space-6);
+  }
+}

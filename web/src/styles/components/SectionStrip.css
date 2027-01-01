@@ -21,6 +21,7 @@
 }
 
 .section-strip a {
+  flex: none; /* a finger's least width (global.css, M182) would let it shrink under its text */
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius);
   color: var(--muted);

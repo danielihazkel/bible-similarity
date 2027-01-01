@@ -1,0 +1,22 @@
+{
+  "compare.en.narrow": [0, 2.72, 4.64],
+  "compare.en.wide": [0, 2.72, 4],
+  "compare.he.narrow": [0, 2.72, 4.64],
+  "compare.he.wide": [0, 2.72, 3.92],
+  "layers.en.narrow": [0, 1.2, 3.64, 8.32],
+  "layers.en.wide": [0, 1.2, 3.36, 7.24],
+  "layers.he.narrow": [0, 1.2, 3.64, 8.32],
+  "layers.he.wide": [0, 1.2, 3.32, 7.16],
+  "map.en.narrow": [0, 2.6, 4.92],
+  "map.en.wide": [0, 2.6, 5.52],
+  "map.he.narrow": [0, 2.6, 4.92],
+  "map.he.wide": [0, 2.6, 5.48],
+  "similar.en.narrow": [0, 2.32, 4.24, 6.36],
+  "similar.en.wide": [0, 3.08, 5.48, 7.6],
+  "similar.he.narrow": [0, 2.32, 4.24, 6.36],
+  "similar.he.wide": [0, 3, 5.4, 7.52],
+  "tree.en.narrow": [0, 2.92, 5.64],
+  "tree.en.wide": [0, 2.84, 6.12],
+  "tree.he.narrow": [0, 2.92, 5.64],
+  "tree.he.wide": [0, 2.76, 6]
+}

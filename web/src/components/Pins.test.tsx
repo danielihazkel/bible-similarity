@@ -111,7 +111,8 @@ describe('the pins and the recent pages (lib/recent)', () => {
     expect(loadPins()).toEqual([])
     togglePin('/phrases')
     togglePin('/map')
-    togglePin('/') // the brand is the home page's link
+    togglePin('/') // the brand is the front page's link
+    togglePin('/browse') // the page that lists them
     togglePin('/unit/v%3A0')
     togglePin('/nowhere')
     expect(loadPins()).toEqual(['/phrases', '/map'])
@@ -125,6 +126,7 @@ describe('the pins and the recent pages (lib/recent)', () => {
     for (const to of pages.slice(0, MAX_RECENT_PAGES + 3)) visitPage(to)
     visitPage(pages[5])
     visitPage('/')
+    visitPage('/browse')
     visitPage('/unit/v%3A0')
     const recent = loadRecent().pages
     expect(recent).toHaveLength(MAX_RECENT_PAGES)

@@ -34,7 +34,8 @@ export default defineConfig({
         description: 'מקבילות, הדים ודפוסים לאורך התנ״ך.',
         lang: 'he',
         dir: 'rtl',
-        start_url: '/',
+        id: '/', // as when `/` was the start page: an installed app stays the same app
+        start_url: '/browse',
         scope: '/',
         display: 'standalone',
         background_color: '#faf6ee', // --bg (styles/global.css)

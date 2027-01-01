@@ -19,7 +19,7 @@ const PASSAGES_SHOWN = 6
 const PAGES_SHOWN = 6
 const NOTES_SHOWN = 3
 
-/** The start page (`/`): a jump field, then the viewer's own way back in (the passages and pages
+/** The reader's start page (`/browse`; `/` is the front page, D173): a jump field, then the viewer's own way back in (the passages and pages
  * opened last, the pinned pages, the latest notebook entries), this week's parasha and the
  * findings, and the books. A first visit, with nothing stored, has the guided tours where the
  * recent ones would be. */

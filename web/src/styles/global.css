@@ -109,6 +109,7 @@
   --fs-xl: 1.15rem;   /* 18.4px: h2; Hebrew in a table or a list */
   --fs-2xl: 1.35rem;  /* 21.6px: scripture to read */
   --fs-3xl: 1.6rem;   /* 25.6px: h1; the passage of a unit page */
+  --fs-display: clamp(2rem, 1.3rem + 2.8vw, 3.2rem); /* the front page's heading, and nothing else */
   /* relative to the text around: a mark on a word, an arrow in a button */
   --fs-tiny: 0.7em;
   --fs-smaller: 0.8em;

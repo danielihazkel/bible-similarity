@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "clips": "node scripts/clips.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint && tsc -b",

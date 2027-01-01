@@ -62,6 +62,7 @@ import { vcHe } from './pages/he/vocabulary'
 import { splHe } from './pages/he/spelling'
 import { tmHe } from './pages/he/teamim'
 import { glossHe } from './pages/he/glossary'
+import { frHe } from './pages/he/front'
 import { trHe } from './pages/he/tours'
 import { wkHe } from './pages/he/week'
 import { fwHe } from './pages/he/frameworks'
@@ -655,6 +656,7 @@ export const he: Messages = {
   cc: ccHe,
   wt: wtHe,
   gloss: glossHe,
+  fr: frHe,
   tr: trHe,
   wk: wkHe,
   wb: wbHe,
