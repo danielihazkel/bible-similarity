@@ -83,7 +83,7 @@ describe('the theme (lib/theme)', () => {
 })
 
 describe('DisplayMenu', () => {
-  it('holds the text display, the language, the theme and the link behind one button', () => {
+  it('holds the text display, the theme and the link behind one button', () => {
     stubSystem(false)
     renderApp()
     const button = screen.getByRole('button', { name: /Display/ })
@@ -93,7 +93,7 @@ describe('DisplayMenu', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(button.getAttribute('aria-controls')).toBe('display-panel')
     expect(screen.getByRole('group', { name: 'Display' }).id).toBe('display-panel')
-    expect(screen.getAllByRole('radiogroup').map((g) => g.getAttribute('aria-label'))).toEqual(['Text display', 'Interface language', 'Theme'])
+    expect(screen.getAllByRole('radiogroup').map((g) => g.getAttribute('aria-label'))).toEqual(['Text display', 'Theme'])
     expect(screen.getByRole('button', { name: /Copy link/ })).toBeTruthy()
   })
 
@@ -171,7 +171,7 @@ describe('DisplayMenu', () => {
     stubSystem(false)
     renderApp('he')
     fireEvent.click(screen.getByRole('button', { name: /תצוגה/ }))
-    expect(screen.getAllByRole('radiogroup').map((g) => g.getAttribute('aria-label'))).toEqual(['תצוגת הטקסט', 'שפת הממשק', 'ערכת צבעים'])
+    expect(screen.getAllByRole('radiogroup').map((g) => g.getAttribute('aria-label'))).toEqual(['תצוגת הטקסט', 'ערכת צבעים'])
     expect(screen.getAllByRole('radio', { name: /אוטומטי|בהיר|כהה/ })).toHaveLength(3)
     expect(screen.getByRole('button', { name: 'העתקת קישור' })).toBeTruthy()
   })

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useT } from '../context/localeContext'
 import { useFitInWindow } from '../lib/menuFit'
-import { LocaleToggle, TextModeToggle, ThemeToggle } from './Controls'
+import { TextModeToggle, ThemeToggle } from './Controls'
 import { CopyButton } from './CopyButton'
 import '../styles/components/DisplayMenu.css'
 
 /** The viewer's own settings behind one button of the top bar: how the Hebrew text is shown, the
- * interface language, the theme, and the link to this view. Opens on click; closes on Escape (the
- * focus back on the button), a click outside it or a new page. */
+ * theme, and the link to this view (the interface language has a button of its own beside it).
+ * Opens on click; closes on Escape (the focus back on the button), a click outside it or a new
+ * page. */
 export function DisplayMenu() {
   const m = useT()
   const { pathname } = useLocation()
@@ -60,10 +61,6 @@ export function DisplayMenu() {
           <div className="display-row">
             <span className="display-label">{m.site.textDisplay}</span>
             <TextModeToggle />
-          </div>
-          <div className="display-row">
-            <span className="display-label">{m.site.language}</span>
-            <LocaleToggle />
           </div>
           <div className="display-row">
             <span className="display-label">{m.site.theme}</span>

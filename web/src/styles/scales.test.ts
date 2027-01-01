@@ -74,8 +74,8 @@ describe('the scales of the stylesheets (M176)', () => {
     for (const [, css] of SHEETS) {
       for (const m of css.matchAll(/@media[^{]*/g)) for (const w of m[0].matchAll(/(max|min)-width:\s*(\d+)px/g)) widths.add(`${w[1]} ${w[2]}`)
     }
-    // 1139 / 1219 / 1339: where the bar's one row no longer fits, per language (M168, M169)
-    expect([...widths].sort()).toEqual(['max 1139', 'max 1219', 'max 1339', 'max 720', 'max 900', 'min 901'])
+    // 1189 / 1229 / 1399: where the bar's one row no longer fits, per language (M168, M169, D172)
+    expect([...widths].sort()).toEqual(['max 1189', 'max 1229', 'max 1399', 'max 720', 'max 900', 'min 901'])
   })
 
   it('a page’s module writes no colour of its own: chart colours are tokens (lib/palette.ts)', () => {

@@ -130,36 +130,37 @@ describe('Interface language', () => {
     )
   }
 
-  it('is English and left to right by default', () => {
+  it('is Hebrew and right to left by default', () => {
     renderLocalized('/')
-    expect(screen.getByRole('link', { name: 'Browse' })).toBeTruthy()
-    expect(document.documentElement.dir).toBe('ltr')
-    expect(document.documentElement.lang).toBe('en')
+    expect(screen.getByRole('link', { name: 'עיון' })).toBeTruthy()
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(document.documentElement.lang).toBe('he')
   })
 
-  it('switches to Hebrew, right to left, and remembers the choice', async () => {
+  it('switches in the bar itself, and remembers the choice', async () => {
     renderLocalized('/')
-    fireEvent.click(screen.getByRole('button', { name: /Display/ }))
-    fireEvent.click(screen.getByRole('radio', { name: 'עב' }))
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByRole('link', { name: 'Browse' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'English' })).toBeNull()
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(document.documentElement.lang).toBe('en')
+    expect(localStorage.getItem('bsim.locale')).toBe('en')
+    cleanup()
+    // a new visit starts in English
+    renderLocalized('/')
+    expect(screen.getByRole('link', { name: 'Browse' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'עברית' }))
     expect(screen.getByRole('link', { name: 'עיון' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /מקבילות/ })).toBeTruthy()
     expect(document.documentElement.dir).toBe('rtl')
     expect(document.documentElement.lang).toBe('he')
     expect(localStorage.getItem('bsim.locale')).toBe('he')
     await waitFor(() => expect(document.title).toBe('שלום · מקבילות בתנ״ך'))
-    cleanup()
-    // a new visit starts in Hebrew
-    renderLocalized('/')
-    expect(screen.getByRole('link', { name: 'עיון' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /תצוגה/ }))
-    fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
-    expect(document.documentElement.dir).toBe('ltr')
-    expect(localStorage.getItem('bsim.locale')).toBe('en')
   })
 
   it('ignores an unknown stored language', () => {
     localStorage.setItem('bsim.locale', 'fr')
     renderLocalized('/')
-    expect(screen.getByRole('link', { name: 'Browse' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'עיון' })).toBeTruthy()
   })
 })

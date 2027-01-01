@@ -7,8 +7,10 @@ import { createRoot } from 'react-dom/client'
 import { ApiError } from './api/client'
 import { App } from './App'
 import { LocaleProvider } from './context/Locale'
+import { loadLocale } from './context/localeContext'
 import { TextModeProvider } from './context/TextMode'
 import { ThemeProvider } from './context/Theme'
+import { loadCatalog } from './i18n'
 import { startServiceWorker } from './lib/pwa'
 import { applyTheme, loadTheme } from './lib/theme'
 import { registerSW } from 'virtual:pwa-register'
@@ -38,16 +40,21 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 // the theme before the first render (index.html has set it before the first paint already)
 applyTheme(loadTheme())
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <LocaleProvider>
-        <TextModeProvider>
-          <ThemeProvider>
-            <App />
-          </ThemeProvider>
-        </TextModeProvider>
-      </LocaleProvider>
-    </QueryClientProvider>
-  </StrictMode>,
-)
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <LocaleProvider>
+          <TextModeProvider>
+            <ThemeProvider>
+              <App />
+            </ThemeProvider>
+          </TextModeProvider>
+        </LocaleProvider>
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+
+// the viewer's language first, so a Hebrew page never starts in English; if its catalog cannot be
+// loaded, the page opens in English
+loadCatalog(loadLocale()).then(render, render)

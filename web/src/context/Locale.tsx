@@ -1,26 +1,13 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { catalogOf, dirOf, EN, loadCatalog, LOCALES, type Locale, type Messages } from '../i18n'
-import { LocaleContext } from './localeContext'
-
-// The interface language: a per-viewer preference (not view state), so it lives in localStorage,
-// not the URL. index.html reads the same key to set `dir` / `lang` before the first paint.
-export const LOCALE_KEY = 'bsim.locale'
-
-function load(): Locale {
-  try {
-    const v = localStorage.getItem(LOCALE_KEY)
-    if (LOCALES.some((l) => l.value === v)) return v as Locale
-  } catch {
-    // storage unavailable (private window, blocked site data)
-  }
-  return 'en'
-}
+import { catalogOf, dirOf, EN, loadCatalog, type Locale, type Messages } from '../i18n'
+import { LOCALE_KEY, loadLocale, LocaleContext } from './localeContext'
 
 export function LocaleProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
   // the language shown and its messages change together. A chosen language whose catalog is still
-  // loading (Hebrew, a chunk of its own) leaves the current one on screen until it arrives: English
-  // on a first Hebrew load, so the app (and its keyboard shortcuts) is there at once.
-  const [wanted, setWanted] = useState<Locale>(() => initial ?? load())
+  // loading (Hebrew, a chunk of its own) leaves the current one on screen until it arrives; at the
+  // start main.tsx has loaded it before the first render. One that cannot be loaded is given up
+  // for this visit, so the page's direction is that of the language shown.
+  const [wanted, setWanted] = useState<Locale>(() => initial ?? loadLocale())
   const [shown, setShown] = useState<{ locale: Locale; m: Messages }>(() => {
     const c = catalogOf(wanted)
     return c ? { locale: wanted, m: c } : { locale: 'en', m: EN }
@@ -28,7 +15,10 @@ export function LocaleProvider({ children, initial }: { children: ReactNode; ini
   useEffect(() => {
     if (shown.locale === wanted) return
     let live = true
-    loadCatalog(wanted).then((c) => live && setShown({ locale: wanted, m: c }))
+    loadCatalog(wanted).then(
+      (c) => live && setShown({ locale: wanted, m: c }),
+      () => live && setWanted(shown.locale),
+    )
     return () => {
       live = false
     }
