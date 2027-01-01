@@ -5045,6 +5045,23 @@ export interface components {
             text: string;
         };
         /**
+         * Close
+         * @description How close a hit is, in a word (D176).
+         */
+        Close: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "same" | "much" | "meaning" | "some" | "loose";
+            /** Share */
+            share: number;
+            /** Meaning */
+            meaning: number | null;
+            /** Words */
+            words: components["schemas"]["LemmaForm"][];
+        };
+        /**
          * CocitedKnown
          * @description A pair named in advance (`cocited.known`).
          */
@@ -7173,6 +7190,7 @@ export interface components {
             phrase: components["schemas"]["PhraseInfo"] | null;
             /** Cocited */
             cocited: number | null;
+            close: components["schemas"]["Close"] | null;
         };
         /**
          * Identity

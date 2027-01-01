@@ -28,6 +28,14 @@ Phase 1 of a roadmap a friend of the owner's wrote for the public site, as plann
 
 ✔ Every link in the site names its passage, and every old link still opens the same page.
 
+## M186: Scores in plain words (D176)
+- [x] The linked share by wording and meaning measured on dev; levels for verses and chapters in the config, none for paragraphs and parashot
+- [x] `api/closeness.py`; `close` on each hit of `/similar`, the same whatever the list
+- [x] The level as a label, its grounds on a click; the seven modes in a sentence each, the method behind "How it works"
+- [x] Checks: known pairs (Psalms 14 / 53, the Decalogues, 2 Samuel 22 / Psalm 18), a pair alike in both directions
+
+✔ A reader can tell a retelling from a best match with little in common.
+
 ## M185: Page heads, a 404 and share cards (D175)
 - [x] `api/heads.py`: title, description, canonical and language alternates, Open Graph, breadcrumbs; a passage's text and links in the HTML
 - [x] `dist/pages.json` from the catalogs; a vitest checks that it covers every route

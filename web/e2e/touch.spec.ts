@@ -45,10 +45,13 @@ test('every mode of the list can be reached', async ({ page }) => {
 test('a tap shows what a tooltip holds; a control keeps its tap', async ({ page }) => {
   await loads(page, '/genesis/1/1')
   const tip = page.locator('.title-tip.open')
-  const score = page.locator('.breakdown span.score').first()
-  await score.scrollIntoViewIfNeeded()
-  await score.tap()
-  await expect(tip).toHaveText('Fused score')
+  const tag = page.locator('span.phrase-tag[title]').first()
+  await tag.scrollIntoViewIfNeeded()
+  const said = (await tag.getAttribute('title'))!
+  await expect(async () => {
+    await tag.tap() // the list may still be filling in, and a page that moves closes the tip
+    await expect(tip).toHaveText(said, { timeout: 1000 })
+  }).toPass()
   // inside the screen
   const box = (await tip.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
@@ -60,6 +63,12 @@ test('a tap shows what a tooltip holds; a control keeps its tap', async ({ page 
   const keep = page.locator('.hit-actions button.linkish').first()
   await expect(keep).toHaveAttribute('title', 'Keep the shared words highlighted')
   await keep.tap()
+  await expect(tip).toHaveCount(0)
+  // how close a hit is opens what it rests on (D176)
+  const close = page.locator('.breakdown').first()
+  await close.locator('summary').tap()
+  await expect(close.locator('.breakdown-body')).toBeVisible()
+  await expect(close.locator('.breakdown-body')).toContainText('Fused score')
   await expect(tip).toHaveCount(0)
   // no line of keys where there are none
   await expect(page.locator('.keys-hint').first()).toBeHidden()

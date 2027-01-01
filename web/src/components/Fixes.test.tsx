@@ -112,16 +112,30 @@ describe('Layout accessibility', () => {
 
 describe('ScoreBreakdown', () => {
   const hit = { score: 0.05, lex_score: 3, lex_rank: 2, sem_score: null, sem_rank: null, phr_score: 21, phr_rank: 1 }
+  const close = { level: 'much' as const, share: 0.614, meaning: 0.1, words: [{ lemma: '7225', he_lemma: 'רֵאשִׁית' }] }
+  const show = (el: React.ReactElement) => render(<MemoryRouter>{el}</MemoryRouter>).container
+
+  it('says how close a hit is in a word, and what that rests on', () => {
+    const c = show(<ScoreBreakdown hit={{ ...hit, close }} mode="fused" />)
+    expect(c.querySelector('summary')!.textContent).toBe('Much shared wording')
+    expect(c.textContent).toContain('Wording in common: 61%')
+    expect(c.querySelector('a')!.getAttribute('href')).toBe('/lemma/7225')
+    expect(c.querySelector('details')!.open).toBe(false) // the score itself is inside
+    expect(c.querySelector('.score')!.textContent).toBe('0.050')
+  })
+
+  it('has the details alone where a type has no levels', () => {
+    const c = show(<ScoreBreakdown hit={{ ...hit, close: null }} mode="semantic" />)
+    expect(c.querySelector('summary')!.textContent).toBe('Details')
+    expect(c.textContent).not.toContain('in common')
+  })
 
   it('shows the phrase rank only where the fused list has the phrase list', () => {
-    const { container, rerender } = render(<ScoreBreakdown hit={hit} mode="fused" />)
-    expect(container.querySelectorAll('.rankbar')).toHaveLength(2)
-    rerender(<ScoreBreakdown hit={hit} mode="fused" phrases />)
-    const bars = container.querySelectorAll('.rankbar')
+    expect(show(<ScoreBreakdown hit={hit} mode="fused" />).querySelectorAll('.rankbar')).toHaveLength(2)
+    const bars = show(<ScoreBreakdown hit={hit} mode="fused" phrases />).querySelectorAll('.rankbar')
     expect(bars).toHaveLength(3)
-    expect(bars[2].getAttribute('title')).toBe('Phr: rank 1, score 21.0')
-    expect(bars[1].textContent).toContain('—')
-    rerender(<ScoreBreakdown hit={hit} mode="lexical" phrases />)
-    expect(container.querySelectorAll('.rankbar')).toHaveLength(0)
+    expect(bars[2].textContent).toBe('By shared phrases1 of 50')
+    expect(bars[1].textContent).toContain('not in the top 50')
+    expect(show(<ScoreBreakdown hit={hit} mode="lexical" phrases />).querySelectorAll('.rankbar')).toHaveLength(0)
   })
 })

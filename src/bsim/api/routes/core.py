@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 
 from bsim.api import notes, queries
 from bsim.api.app import ServeState
+from bsim.api.closeness import Close as Measured
 from bsim.api.models.common import (
     Book,
     BookCount,
@@ -22,6 +23,7 @@ from bsim.api.models.common import (
 )
 from bsim.api.models.core import (
     Canon,
+    Close,
     CompareResponse,
     ConcordanceResponse,
     DiscoveriesResponse,
@@ -139,6 +141,8 @@ def similar(
     targets = queries.units_by_id(conn, [r["tgt_id"] for r in rows])
     starts = [t["start_verse_id"] for t in targets.values()]
     verses, previews = _texts(state, conn, u["unit_type"], starts)
+    close = state.closeness(conn).of(conn, u, list(targets.values()))
+    gloss = queries.gloss(conn, [lem for c in close.values() for lem in c.words])
     hits = []
     for r in rows:
         t = targets[r["tgt_id"]]
@@ -160,6 +164,7 @@ def similar(
                 if r["phrase_score"] is None
                 else PhraseInfo(score=r["phrase_score"], n_tokens=r["phrase_tokens"]),
                 cocited=r["cocited"],
+                close=_close(close.get(r["tgt_id"]), gloss),
             )
         )
     phrases = (state.meta.get("fusion") or {}).get("unit_phrases") or {}
@@ -171,6 +176,13 @@ def similar(
         "hits": hits,
         "phrases": mode == "fused" and u["unit_type"] in phrases,
     }
+
+
+def _close(c: Measured | None, gloss: dict[str, str]) -> Close | None:
+    if c is None:
+        return None
+    words = [LemmaForm(lemma=lem, he_lemma=gloss.get(lem, lem)) for lem in c.words]
+    return Close(level=c.level, share=round(c.share, 3), meaning=c.meaning, words=words)
 
 
 def _texts(

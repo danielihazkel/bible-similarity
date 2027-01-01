@@ -68,6 +68,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bsim.api import queries
 from bsim.api.addresses import Addresses
+from bsim.api.closeness import Closeness
 from bsim.api.heads import Cards, Heads
 from bsim.api.patterns import WordTable
 from bsim.api.search import (
@@ -177,6 +178,8 @@ class ServeState:
     _book_ids: frozenset[int] | None = None
     _verse_chapters: np.ndarray | None = None
     _addresses: Addresses | None = None
+    _closeness: Closeness | None = None
+    _closeness_lock: threading.Lock = field(default_factory=threading.Lock)
     _pool: queue.SimpleQueue = field(default_factory=queue.SimpleQueue)
     _words: WordTable | None = None
     _words_lock: threading.Lock = field(default_factory=threading.Lock)
@@ -195,6 +198,24 @@ class ServeState:
                     finally:
                         conn.close()
         return self._words
+
+    def closeness(self, conn: sqlite3.Connection) -> Closeness:
+        """How close the hits of a list are, in a word (`api/closeness.py`)."""
+        if self._closeness is None:
+            with self._closeness_lock:  # one object, with the weights it counts
+                if self._closeness is None:
+                    sql = "SELECT unit_type, count(*) FROM units GROUP BY unit_type"
+                    self._closeness = Closeness(self.cfg["closeness"], dict(conn.execute(sql)))
+        return self._closeness
+
+    def warm_closeness(self) -> None:
+        """Count the words' weights ahead of the first list (a second or two per unit type)."""
+        conn = self.connect()
+        try:
+            for unit_type in self.cfg["closeness"]["levels"]:
+                self.closeness(conn).weights(conn, unit_type)
+        finally:
+            conn.close()
 
     def domain_table(self) -> DomainTable:
         """Every word's SDBH domains for the workbench (`api/workbench.py`), in the word table's
@@ -432,6 +453,8 @@ def load_state(cfg: dict[str, Any], encoder: Encoder | None = None, log: Log = p
         pattern_cache=LruCache(serve["patterns"]["cache"]),
         workbench_cache=LruCache(serve["workbench"]["cache"]),
     )
+    if cfg["closeness"]["preload"]:
+        threading.Thread(target=state.warm_closeness, name="closeness", daemon=True).start()
     if serve["patterns"]["preload"]:
         threading.Thread(target=state.word_table, name="word-table", daemon=True).start()
     if cfg["labels"]["queue"]["preload"] and serve["personal"]:
