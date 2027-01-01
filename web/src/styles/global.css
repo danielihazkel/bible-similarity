@@ -559,12 +559,16 @@ h2 {
 
 /* the site's English name beside the Hebrew mark needs 1,375px with the Pinned menu and the pin
    button in the bar: under that (a scrollbar counted) the mark stands alone, as it does in Hebrew,
-   and English leaves out the jump button's key (its tooltip names it) */
+   and English leaves out the jump button's key (its tooltip names it) and sits closer: a system
+   font wider than Windows' (Linux) needs the room at 1280px */
 
 @media (min-width: 901px) and (max-width: 1399px) {
   .brand-name,
   :root:not([lang='he']) .jump-open kbd {
       display: none;
+    }
+  :root:not([lang='he']) .topbar {
+      column-gap: var(--space-4);
     }
 }
 
