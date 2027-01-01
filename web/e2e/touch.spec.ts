@@ -11,7 +11,7 @@ import { touchFaults } from './touch'
 async function loads(page: Page, path: string, locale = 'en') {
   await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
   await page.goto(path)
-  await expect(page.locator('h1').first()).not.toBeEmpty()
+  await expect(page.locator('main h1').first()).not.toBeEmpty()
   await expect(page.locator('p.status[role="status"], .list-placeholder')).toHaveCount(0)
   await expect(page.locator('.status.error')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)

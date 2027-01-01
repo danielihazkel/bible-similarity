@@ -28,7 +28,7 @@ for (const lang of ['en', 'he'] as const) {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
       await page.goto(path)
-      await expect(page.locator('h1').first()).toBeVisible()
+      await expect(page.locator('main h1').first()).toBeVisible()
       await expect(page.locator('.error-box')).toHaveCount(0)
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
       expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
@@ -39,10 +39,10 @@ for (const lang of ['en', 'he'] as const) {
 
 test('a first visit is in Hebrew, and the bar offers English', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
+  await expect(page.locator('main h1').first()).toHaveText('התנ״ך, קורא את עצמו')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.locator('.topbar').getByRole('button', { name: 'English', exact: true }).click()
-  await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
+  await expect(page.locator('main h1').first()).toHaveText('The Tanakh, read against itself')
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 })
 
