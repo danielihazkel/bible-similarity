@@ -1,9 +1,10 @@
-import { lazy } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { lazy, type ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { Layout } from './components/Layout'
-import { useT } from './context/localeContext'
-import { BROWSE } from './lib/nav'
+import { LocaleRouter } from './components/LocaleRouter'
+import { readable } from './lib/address'
 import { FrontPage } from './pages/FrontPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 // pages load on first visit (the front page ships with the app)
 const BooksPage = lazy(() => import('./pages/BooksPage').then((m) => ({ default: m.BooksPage })))
@@ -85,103 +86,111 @@ const TypeScenesPage = lazy(() => import('./pages/TypeScenesPage').then((m) => (
 const UnitPage = lazy(() => import('./pages/UnitPage').then((m) => ({ default: m.UnitPage })))
 const WordplayPage = lazy(() => import('./pages/WordplayPage').then((m) => ({ default: m.WordplayPage })))
 
-function NotFound() {
-  const m = useT()
-  return (
-    <p className="status">
-      {m.site.notFound} <Link to={BROWSE}>{m.site.backToBooks}</Link>.
-    </p>
-  )
+/** An older address (`/unit/v:15291`) opened inside the viewer goes on to the readable one, in the
+ * same history entry; the server does the same for a page it is asked for. */
+function Readable({ children }: { children: ReactNode }) {
+  const { pathname, search, hash } = useLocation()
+  const to = readable(pathname, search)
+  return to === undefined ? children : <Navigate replace to={to + hash} />
 }
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<FrontPage />} />
-          <Route path="browse" element={<BooksPage />} />
-          <Route path="browse/:bookId" element={<BookPage />} />
-          <Route path="unit/:unitId" element={<UnitPage />} />
-          <Route path="compare" element={<ComparePage />} />
-          <Route path="discoveries" element={<DiscoveriesPage />} />
-          <Route path="labels" element={<LabelsPage />} />
-          <Route path="lemma/:lemma" element={<ConcordancePage />} />
-          <Route path="phrases" element={<PhrasesPage />} />
-          <Route path="sequences" element={<SequencesPage />} />
-          <Route path="sequences/:seqId" element={<SequencePage />} />
-          <Route path="synopses" element={<SynopsesPage />} />
-          <Route path="synopses/:synId" element={<SynopsisPage />} />
-          <Route path="changes" element={<ChangesPage />} />
-          <Route path="borrowing" element={<BorrowingPage />} />
-          <Route path="typescenes" element={<TypeScenesPage />} />
-          <Route path="poetry" element={<PoetryPage />} />
-          <Route path="wordplay" element={<WordplayPage />} />
-          <Route path="names" element={<NamesPage />} />
-          <Route path="domains" element={<DomainsPage />} />
-          <Route path="domains/:code" element={<DomainsPage />} />
-          <Route path="structure" element={<StructurePage />} />
-          <Route path="acrostics" element={<AcrosticsPage />} />
-          <Route path="divisions" element={<DivisionsPage />} />
-          <Route path="ketiv" element={<KetivPage />} />
-          <Route path="roots" element={<RootsPage />} />
-          <Route path="root/:root" element={<RootPage />} />
-          <Route path="read/:unitId" element={<ReaderPage />} />
-          <Route path="refrains" element={<RefrainsPage />} />
-          <Route path="forms" element={<FormsPage />} />
-          <Route path="gematria" element={<GematriaPage />} />
-          <Route path="gematria-links" element={<GematriaLinksPage />} />
-          <Route path="els" element={<ElsPage />} />
-          <Route path="ciphers" element={<CiphersPage />} />
-          <Route path="masorah" element={<MasorahPage />} />
-          <Route path="places" element={<PlacesPage />} />
-          <Route path="place-lists" element={<PlaceListsPage />} />
-          <Route path="place-arc" element={<PlaceArcPage />} />
-          <Route path="place-links" element={<PlaceLinksPage />} />
-          <Route path="genealogy" element={<GenealogyPage />} />
-          <Route path="query" element={<QueryPage />} />
-          <Route path="workbench" element={<WorkbenchPage />} />
-          <Route path="divine" element={<DivinePage />} />
-          <Route path="etiologies" element={<EtiologiesPage />} />
-          <Route path="brackets" element={<BracketsPage />} />
-          <Route path="retold" element={<RetoldPage />} />
-          <Route path="haftarot" element={<HaftarotPage />} />
-          <Route path="chronology" element={<ChronologyPage />} />
-          <Route path="frameworks" element={<FrameworksPage />} />
-          <Route path="binomials" element={<BinomialsPage />} />
-          <Route path="sums" element={<SumsPage />} />
-          <Route path="vocabulary" element={<VocabularyPage />} />
-          <Route path="reception" element={<ReceptionPage />} />
-          <Route path="witnesses" element={<WitnessesPage />} />
-          <Route path="source" element={<SourcePage />} />
-          <Route path="glossary" element={<GlossaryPage />} />
-          <Route path="tours" element={<ToursPage />} />
-          <Route path="week" element={<WeekPage />} />
-          <Route path="notebook" element={<NotebookPage />} />
-          <Route path="psalms" element={<PsalmsPage />} />
-          <Route path="prophetic" element={<PropheticPage />} />
-          <Route path="laws" element={<LawsPage />} />
-          <Route path="cocited" element={<CocitedPage />} />
-          <Route path="spelling" element={<SpellingPage />} />
-          <Route path="teamim" element={<TeamimPage />} />
-          <Route path="pentateuch" element={<PentateuchPage />} />
-          <Route path="citations" element={<CitationsPage />} />
-          <Route path="findings" element={<FindingsPage />} />
-          <Route path="map" element={<MapPage />} />
-          <Route path="network" element={<NetworkPage />} />
-          <Route path="neighbourhood/:unitId" element={<NeighbourhoodPage />} />
-          <Route path="mainline" element={<MainlinePage />} />
-          <Route path="style" element={<StylometryPage />} />
-          <Route path="shifts" element={<ShiftsPage />} />
-          <Route path="language" element={<LanguagePage />} />
-          <Route path="speech" element={<SpeechPage />} />
-          <Route path="search" element={<SearchPage />} />
-          <Route path="eval" element={<EvalPage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="pages" element={<PagesPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <LocaleRouter>
+      <Readable>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<FrontPage />} />
+            <Route path="browse" element={<BooksPage />} />
+            <Route path="browse/:bookId" element={<BookPage />} />
+            {/* a passage by its readable address (lib/address.ts), and by its id as it was */}
+            <Route path=":book/:chapter" element={<UnitPage />} />
+            <Route path=":book/:chapter/:verses" element={<UnitPage />} />
+            <Route path="unit/:unitId" element={<UnitPage />} />
+            <Route path="compare" element={<ComparePage />} />
+            <Route path="discoveries" element={<DiscoveriesPage />} />
+            <Route path="labels" element={<LabelsPage />} />
+            <Route path="lemma/:lemma" element={<ConcordancePage />} />
+            <Route path="phrases" element={<PhrasesPage />} />
+            <Route path="sequences" element={<SequencesPage />} />
+            <Route path="sequences/:seqId" element={<SequencePage />} />
+            <Route path="synopses" element={<SynopsesPage />} />
+            <Route path="synopses/:synId" element={<SynopsisPage />} />
+            <Route path="changes" element={<ChangesPage />} />
+            <Route path="borrowing" element={<BorrowingPage />} />
+            <Route path="typescenes" element={<TypeScenesPage />} />
+            <Route path="poetry" element={<PoetryPage />} />
+            <Route path="wordplay" element={<WordplayPage />} />
+            <Route path="names" element={<NamesPage />} />
+            <Route path="domains" element={<DomainsPage />} />
+            <Route path="domains/:code" element={<DomainsPage />} />
+            <Route path="structure" element={<StructurePage />} />
+            <Route path="acrostics" element={<AcrosticsPage />} />
+            <Route path="divisions" element={<DivisionsPage />} />
+            <Route path="ketiv" element={<KetivPage />} />
+            <Route path="roots" element={<RootsPage />} />
+            <Route path="root/:root" element={<RootPage />} />
+            <Route path="read/:unitId" element={<ReaderPage />} />
+            <Route path="read/:book/:chapter" element={<ReaderPage />} />
+            <Route path="read/:book/:chapter/:verses" element={<ReaderPage />} />
+            <Route path="refrains" element={<RefrainsPage />} />
+            <Route path="forms" element={<FormsPage />} />
+            <Route path="gematria" element={<GematriaPage />} />
+            <Route path="gematria-links" element={<GematriaLinksPage />} />
+            <Route path="els" element={<ElsPage />} />
+            <Route path="ciphers" element={<CiphersPage />} />
+            <Route path="masorah" element={<MasorahPage />} />
+            <Route path="places" element={<PlacesPage />} />
+            <Route path="place-lists" element={<PlaceListsPage />} />
+            <Route path="place-arc" element={<PlaceArcPage />} />
+            <Route path="place-links" element={<PlaceLinksPage />} />
+            <Route path="genealogy" element={<GenealogyPage />} />
+            <Route path="query" element={<QueryPage />} />
+            <Route path="workbench" element={<WorkbenchPage />} />
+            <Route path="divine" element={<DivinePage />} />
+            <Route path="etiologies" element={<EtiologiesPage />} />
+            <Route path="brackets" element={<BracketsPage />} />
+            <Route path="retold" element={<RetoldPage />} />
+            <Route path="haftarot" element={<HaftarotPage />} />
+            <Route path="chronology" element={<ChronologyPage />} />
+            <Route path="frameworks" element={<FrameworksPage />} />
+            <Route path="binomials" element={<BinomialsPage />} />
+            <Route path="sums" element={<SumsPage />} />
+            <Route path="vocabulary" element={<VocabularyPage />} />
+            <Route path="reception" element={<ReceptionPage />} />
+            <Route path="witnesses" element={<WitnessesPage />} />
+            <Route path="source" element={<SourcePage />} />
+            <Route path="glossary" element={<GlossaryPage />} />
+            <Route path="tours" element={<ToursPage />} />
+            <Route path="week" element={<WeekPage />} />
+            <Route path="notebook" element={<NotebookPage />} />
+            <Route path="psalms" element={<PsalmsPage />} />
+            <Route path="prophetic" element={<PropheticPage />} />
+            <Route path="laws" element={<LawsPage />} />
+            <Route path="cocited" element={<CocitedPage />} />
+            <Route path="spelling" element={<SpellingPage />} />
+            <Route path="teamim" element={<TeamimPage />} />
+            <Route path="pentateuch" element={<PentateuchPage />} />
+            <Route path="citations" element={<CitationsPage />} />
+            <Route path="findings" element={<FindingsPage />} />
+            <Route path="map" element={<MapPage />} />
+            <Route path="network" element={<NetworkPage />} />
+            <Route path="neighbourhood/:unitId" element={<NeighbourhoodPage />} />
+            <Route path="neighbourhood/:book/:chapter" element={<NeighbourhoodPage />} />
+            <Route path="neighbourhood/:book/:chapter/:verses" element={<NeighbourhoodPage />} />
+            <Route path="mainline" element={<MainlinePage />} />
+            <Route path="style" element={<StylometryPage />} />
+            <Route path="shifts" element={<ShiftsPage />} />
+            <Route path="language" element={<LanguagePage />} />
+            <Route path="speech" element={<SpeechPage />} />
+            <Route path="search" element={<SearchPage />} />
+            <Route path="eval" element={<EvalPage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="pages" element={<PagesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </Readable>
+    </LocaleRouter>
   )
 }

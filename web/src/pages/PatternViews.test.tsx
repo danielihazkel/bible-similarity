@@ -176,7 +176,7 @@ describe('About', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Sources and licenses' })).toBeTruthy()
     expect(screen.getByText(/Miqra according to the Masorah/)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Psalms 14:1' }).getAttribute('href')).toBe('/unit/v:15291')
+    expect(screen.getByRole('link', { name: 'Psalms 14:1' }).getAttribute('href')).toBe('/unit/v%3A15291')
     cleanup()
     renderAt('/about', '/about', <AboutPage />, 'he')
     expect(screen.queryByRole('heading', { name: 'About' })).toBeNull()

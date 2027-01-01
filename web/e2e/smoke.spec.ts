@@ -7,7 +7,7 @@ const PAGES: [string, RegExp][] = [
   ['/', /The Tanakh, read against itself/],
   ['/browse', /Browse/],
   ['/search?q=%D7%A8%D7%90%D7%A9%D7%99%D7%AA&mode=lexical', /Search/],
-  ['/compare?a=c%3A26%3A14&b=c%3A26%3A53', /Compare/],
+  ['/compare?a=psalms.14&b=psalms.53', /Compare/],
   ['/discoveries', /Discoveries|Undiscovered/],
   ['/labels', /Your labels/],
   ['/labels?tab=queue', /Your labels/],
@@ -22,7 +22,7 @@ const PAGES: [string, RegExp][] = [
   ['/structure', /Structure/],
   ['/map', /Map/],
   ['/style?book=26', /Style/],
-  ['/unit/c%3A0%3A1?halves=1', /Genesis 1/],
+  ['/genesis/1?halves=1', /Genesis 1/],
   ['/browse/0?tab=verses', /Genesis/],
   ['/lemma/430', /Concordance|אלה/],
   ['/eval', /Evaluation/],
@@ -48,15 +48,15 @@ const PAGES: [string, RegExp][] = [
   ['/refrains?book=26&all=1', /Refrains/],
   ['/psalms', /Psalms/],
   ['/psalms?genre=lament_individual&sort=turn', /Psalms/],
-  ['/read/c%3A26%3A13?layers=mood%2Cturns', /Psalms 13/],
+  ['/read/psalms/13?layers=mood%2Cturns', /Psalms 13/],
   ['/pentateuch', /Pentateuch/],
   ['/pentateuch?book=3', /Pentateuch/],
-  ['/read/c%3A0%3A7?layers=sources%2Cturns', /Genesis 7/],
-  ['/read/c%3A16%3A4?layers=refrains%2Cturns', /Amos 4/],
-  ['/read/c%3A0%3A3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', /Genesis 3/],
-  ['/read/c%3A26%3A119?layers=leitworte%2Ccola&lw=root', /Psalms 119/],
-  ['/unit/c%3A31%3A3?halves=1&meter=1', /Lamentations 3/],
-  ['/unit/c%3A26%3A1?halves=1&clauses=1', /Psalms 1/],
+  ['/read/genesis/7?layers=sources%2Cturns', /Genesis 7/],
+  ['/read/amos/4?layers=refrains%2Cturns', /Amos 4/],
+  ['/read/genesis/3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', /Genesis 3/],
+  ['/read/psalms/119?layers=leitworte%2Ccola&lw=root', /Psalms 119/],
+  ['/lamentations/3?halves=1&meter=1', /Lamentations 3/],
+  ['/psalms/1?halves=1&clauses=1', /Psalms 1/],
   ['/network?type=pericope&unit=s%3A50', /Network of echoes/],
   ['/network?view=directions', /Network of echoes/],
   ['/findings', /Findings/],
@@ -65,12 +65,12 @@ const PAGES: [string, RegExp][] = [
   ['/network?view=directions&basis=cited', /Network of echoes/],
   ['/sequences?order=reverse&q=all', /Parallel sequences/],
   ['/changes?view=rewrites&pair=8-37', /How parallels differ/],
-  ['/unit/c%3A26%3A145?acrostic=1', /Psalms 145/],
+  ['/psalms/145?acrostic=1', /Psalms 145/],
   ['/domains', /Semantic domains/],
   ['/domains/001001', /Beings/],
-  ['/unit/c%3A0%3A1?mode=domain', /Genesis 1/],
-  ['/unit/c%3A0%3A1?mode=syntax', /Genesis 1/],
-  ['/unit/v%3A0?mode=teamim', /Genesis 1:1/],
+  ['/genesis/1?mode=domain', /Genesis 1/],
+  ['/genesis/1?mode=syntax', /Genesis 1/],
+  ['/genesis/1/1?mode=teamim', /Genesis 1:1/],
   ['/teamim', /The accents/],
   ['/poetry?sort=antithetic', /Parallel halves/],
   ['/shifts', /Shifts/],
@@ -123,7 +123,7 @@ const PAGES: [string, RegExp][] = [
   ['/week?date=2019-08-01&israel=1', /This week’s parasha/],
   ['/week?date=2019-04-24', /This week’s parasha/],
   ['/tours', /Guided tours/],
-  ['/compare?a=c%3A26%3A14&b=c%3A26%3A53&tour=parallels&step=1', /Compare/],
+  ['/compare?a=psalms.14&b=psalms.53&tour=parallels&step=1', /Compare/],
   ['/sums?list=ezra2&scope=every&book=35', /Do the sums add up/],
   ['/synopses', /Synopses/],
   ['/synopses/13', /Jeremiah 52/],
@@ -133,7 +133,7 @@ const PAGES: [string, RegExp][] = [
   ['/borrowing?unit=c%3A10%3A18', /Who borrowed/],
   ['/phrases?unit=c%3A10%3A18', /Shared phrases/],
   ['/changes?unit=c%3A10%3A18', /How parallels differ|Changes/],
-  ['/unit/c%3A0%3A22?syntax=1', /Genesis 22/],
+  ['/genesis/22?syntax=1', /Genesis 22/],
   ['/lemma/1350a', /גאל/],
   ['/about', /About/],
 ]
@@ -147,16 +147,19 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
-for (const [path, heading] of PAGES) {
-  test(`loads ${path}`, async ({ page }) => {
-    const errors = collectErrors(page)
-    await page.goto(path)
-    await expect(page.locator('h1').first()).toHaveText(heading)
-    await expect(page.locator('.status.error')).toHaveCount(0)
-    await page.waitForLoadState('networkidle')
-    expect(errors).toEqual([])
-  })
-}
+test.describe('every page loads', () => {
+  test.describe.configure({ mode: 'parallel' }) // they only read
+  for (const [path, heading] of PAGES) {
+    test(`loads ${path}`, async ({ page }) => {
+      const errors = collectErrors(page)
+      await page.goto(path)
+      await expect(page.locator('h1').first()).toHaveText(heading)
+      await expect(page.locator('.status.error')).toHaveCount(0)
+      await page.waitForLoadState('networkidle')
+      expect(errors).toEqual([])
+    })
+  }
+})
 
 test('navigation menus work at the current width', async ({ page }, info) => {
   await page.goto('/')
@@ -196,16 +199,31 @@ test('navigation menus work at the current width', async ({ page }, info) => {
   expect(overflow).toBeLessThanOrEqual(1)
 })
 
-for (const scheme of ['light', 'dark'] as const) {
-  test(`main pages have no serious accessibility violations (${scheme})`, async ({ page }) => {
-    test.setTimeout(480_000) // axe on every listed page: about 4 s each, 60 pages
-    await page.emulateMedia({ colorScheme: scheme })
-    await checkA11y(page)
-  })
-}
+/** Every page axe looks at, in parts that run side by side: about 4 s a page. */
+const A11Y_PAGES = ['/', '/browse', '/compare?a=psalms.14&b=psalms.53', '/style?book=26', '/sequences/4', '/poetry', '/names?e=1732', '/genesis/1', '/findings', '/sequences?view=arcs', '/network', '/network?view=directions', '/acrostics', '/divisions?book=14', '/ketiv', '/citations', '/phrases?view=spread', '/structure?view=small', '/eval', '/typescenes', '/wordplay?view=rhyme', '/poetry?view=pairs', '/poetry?view=meter', '/lamentations/3?halves=1&meter=1', '/roots', '/roots?view=key', '/root/1288', '/refrains', '/psalms', '/read/psalms/22?layers=mood%2Cspeakers', '/pentateuch', '/read/genesis/7?layers=sources', '/read/genesis/3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', '/domains', '/domains/001001', '/shifts', '/lemma/1350a', '/language?book=32', '/speech?book=2', '/speech?view=voices&voice=1732', '/speech?view=dialogue&book=7', '/forms', '/forms?view=lists', '/gematria?q=318', '/read/genesis/1?layers=gematria', '/gematria-links', '/ciphers', '/masorah', '/places', '/places?p=55', '/place-lists', '/place-arc', '/place-links', '/genealogy', '/genealogy?p=194', '/genealogy?p=1216', '/els', '/read/joshua/10?layers=places', '/query?q=%5Blemma%3D408%5D+%5Bform%3Djussive%5D', '/genesis/22?syntax=1', '/labels', '/labels?tab=queue', '/notebook', '/borrowing', '/workbench?a=chapters%3A26%3A42-83&b=book%3A26', '/workbench?tab=check&q=%5Blemma%3D430%5D&set=chapters%3A26%3A42-83', '/divine?book=26', '/read/psalms/53?layers=divine', '/etiologies?order=strongest', '/brackets?order=strongest', '/retold?group=retold&order=most', '/haftarot?p=p%3AVayera', '/chronology', '/frameworks?k=hezekiah', '/binomials?pair=2091%2B3701', '/sums?list=num1', '/vocabulary', '/reception', '/reception?unit=v%3A5520', '/read/deuteronomy/24?layers=reception', '/witnesses', '/witnesses?unit=v%3A2065', '/source?example=aleinu', '/read/exodus/20?layers=witnesses', '/glossary', '/tours', '/week?date=2019-08-01', '/findings?tour=parallels&step=1', '/synopses', '/synopses/13', '/neighbourhood/genesis/1/1', '/neighbourhood/psalms/23?hops=1', '/mainline', '/read/genesis/3?layers=mainline', '/prophetic', '/read/isaiah/5?layers=prophetic', '/laws', '/laws?pair=4', '/cocited', '/cocited?least=2&fused=out', '/spelling', '/spelling?lemma=1732&order=gap', '/teamim', '/teamim?accent=prose%3Ashalshelet&rare=prose%3Ashalshelet']
+const A11Y_PART = 12
+const A11Y_PARTS = Array.from({ length: Math.ceil(A11Y_PAGES.length / A11Y_PART) }, (_, i) => A11Y_PAGES.slice(i * A11Y_PART, (i + 1) * A11Y_PART))
 
-async function checkA11y(page: Page) {
-  for (const path of ['/', '/browse', '/compare?a=c%3A26%3A14&b=c%3A26%3A53', '/style?book=26', '/sequences/4', '/poetry', '/names?e=1732', '/unit/c%3A0%3A1', '/findings', '/sequences?view=arcs', '/network', '/network?view=directions', '/acrostics', '/divisions?book=14', '/ketiv', '/citations', '/phrases?view=spread', '/structure?view=small', '/eval', '/typescenes', '/wordplay?view=rhyme', '/poetry?view=pairs', '/poetry?view=meter', '/unit/c%3A31%3A3?halves=1&meter=1', '/roots', '/roots?view=key', '/root/1288', '/refrains', '/psalms', '/read/c%3A26%3A22?layers=mood%2Cspeakers', '/pentateuch', '/read/c%3A0%3A7?layers=sources', '/read/c%3A0%3A3?layers=speakers%2Ccola%2Cleitworte%2Cphrases%2Crare%2Cwordplay%2Cketiv%2Cturns', '/domains', '/domains/001001', '/shifts', '/lemma/1350a', '/language?book=32', '/speech?book=2', '/speech?view=voices&voice=1732', '/speech?view=dialogue&book=7', '/forms', '/forms?view=lists', '/gematria?q=318', '/read/c%3A0%3A1?layers=gematria', '/gematria-links', '/ciphers', '/masorah', '/places', '/places?p=55', '/place-lists', '/place-arc', '/place-links', '/genealogy', '/genealogy?p=194', '/genealogy?p=1216', '/els', '/read/c%3A5%3A10?layers=places', '/query?q=%5Blemma%3D408%5D+%5Bform%3Djussive%5D', '/unit/c%3A0%3A22?syntax=1', '/labels', '/labels?tab=queue', '/notebook', '/borrowing', '/workbench?a=chapters%3A26%3A42-83&b=book%3A26', '/workbench?tab=check&q=%5Blemma%3D430%5D&set=chapters%3A26%3A42-83', '/divine?book=26', '/read/c%3A26%3A53?layers=divine', '/etiologies?order=strongest', '/brackets?order=strongest', '/retold?group=retold&order=most', '/haftarot?p=p%3AVayera', '/chronology', '/frameworks?k=hezekiah', '/binomials?pair=2091%2B3701', '/sums?list=num1', '/vocabulary', '/reception', '/reception?unit=v%3A5520', '/read/c%3A4%3A24?layers=reception', '/witnesses', '/witnesses?unit=v%3A2065', '/source?example=aleinu', '/read/c%3A1%3A20?layers=witnesses', '/glossary', '/tours', '/week?date=2019-08-01', '/findings?tour=parallels&step=1', '/synopses', '/synopses/13', '/neighbourhood/v%3A0', '/neighbourhood/c%3A26%3A23?hops=1', '/mainline', '/read/c%3A0%3A3?layers=mainline', '/prophetic', '/read/c%3A11%3A5?layers=prophetic', '/laws', '/laws?pair=4', '/cocited', '/cocited?least=2&fused=out', '/spelling', '/spelling?lemma=1732&order=gap', '/teamim', '/teamim?accent=prose%3Ashalshelet&rare=prose%3Ashalshelet']) {
+test.describe('accessibility', () => {
+  test.describe.configure({ mode: 'parallel' }) // they only read
+  A11Y_PARTS.forEach((paths, i) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`main pages have no serious accessibility violations (${scheme}, part ${i + 1})`, async ({ page }) => {
+        test.setTimeout(120_000)
+        await page.emulateMedia({ colorScheme: scheme })
+        await checkA11y(page, paths)
+      })
+    }
+    test(`the Hebrew interface has no serious accessibility violations (part ${i + 1})`, async ({ page }) => {
+      test.setTimeout(120_000)
+      await page.addInitScript(() => localStorage.setItem('bsim.locale', 'he'))
+      await checkA11y(page, paths)
+    })
+  })
+})
+
+async function checkA11y(page: Page, paths: string[]) {
+  for (const path of paths) {
     await page.goto(path)
     await page.locator('h1').first().waitFor()
     await page.waitForLoadState('networkidle')
@@ -227,7 +245,7 @@ test('who speaks to whom: the checks, a book’s conversations, and an exchange 
   const first = page.locator('.dlg-exchange').first()
   await expect(first).toContainText('שאול')
   await first.getByRole('link').click()
-  await expect(page).toHaveURL(/\/read\/c%3A7%3A\d+\?layers=speakers/)
+  await expect(page).toHaveURL(/\/read\/1-samuel\/\d+\?layers=speakers/)
   await expect(page.locator('.reader-legend')).toContainText(' to ')
 })
 
@@ -239,7 +257,7 @@ test('names of God: the Elohistic Psalter found, the doubled psalms, Psalm 53 in
   await expect(page.locator('.dv-check').nth(1).locator('.dv-verdict')).toHaveText('Not borne out')
   await expect(page.locator('rect.dv-cell')).toHaveCount(929)
   await expect(page.getByRole('region', { name: /Psalms 53:1-7 and Psalms 14:1-7/ }).locator('tr.dv-kind-e_ward')).toHaveCount(4)
-  await page.goto('/read/c%3A26%3A53?layers=divine')
+  await page.goto('/read/psalms/53?layers=divine')
   await expect(page.locator('.reader-text .dv-elohim')).toHaveCount(7)
   await expect(page.locator('.reader-text .dv-yhwh')).toHaveCount(0)
 })
@@ -349,7 +367,7 @@ test('synopsis: the fall of Jerusalem in Jeremiah 52, Jeremiah 39 and II Kings 2
 
 test('compare: in the hollow of his hand, its measures: a link of meaning (Isa 40:12, Job 38:5)', async ({ page }) => {
   test.setTimeout(120_000) // the encoder loads on first use
-  await page.goto('/compare?a=v%3A10941&b=v%3A19512&marks=meaning')
+  await page.goto('/compare?a=isaiah.40.12&b=job.38.5&marks=meaning')
   await page.locator('.column').first().locator('.align-row').first().hover()
   const meaning = page.locator('.align-chip.meaning')
   await expect(meaning).toHaveCount(1, { timeout: 90_000 })
@@ -397,7 +415,7 @@ test('numbers and lists: Amos 1 among the sayings, Genesis 5 among the lists', a
   await expect(gen5).toContainText('genealogy')
   await expect(gen5).toContainText('Adam to Noah')
   await gen5.getByRole('link', { name: 'Read the chapter' }).click()
-  await expect(page).toHaveURL(/\/unit\/c%3A0%3A5$/)
+  await expect(page).toHaveURL(/\/genesis\/5$/)
 })
 
 test('gematria: Eliezer is 318, Genesis 1:1 adds up to 2701, and the reader links the two', async ({ page }) => {
@@ -407,7 +425,7 @@ test('gematria: Eliezer is 318, Genesis 1:1 adds up to 2701, and the reader link
   await expect(page.locator('.gm-forms li').first()).toContainText('וישב')
   await page.getByRole('radio', { name: /Lemmas/ }).click()
   await expect(page.locator('.gm-lemmas .lemma-chip', { hasText: 'אֱלִיעֶזֶר' }).first()).toBeVisible()
-  await page.goto('/read/c%3A0%3A1?layers=gematria')
+  await page.goto('/read/genesis/1?layers=gematria')
   await expect(page.locator('.reader-text .w-mark').first()).toHaveText('=913')
   await page.locator('.gm-total').first().click()
   await expect(page).toHaveURL(/\/gematria\?q=2701&view=verses$/)
@@ -439,7 +457,7 @@ test('atbash: the three places in Jeremiah are found, and the word panel reads �
   await expect(named).toBeChecked()
   await expect(page.locator('.cipher-hit')).toHaveCount(3)
   await expect(page.locator('.cipher-hit').first()).toContainText('בבל')
-  await page.goto('/unit/v%3A12068')
+  await page.goto('/jeremiah/25/26')
   // ששך is the verse's 20th word (the text is shown without te'amim by default)
   await page.locator('[data-word]').nth(19).click()
   const swapped = page.locator('.word-ciphers')
@@ -457,7 +475,7 @@ test('the Masorah: the ו of גחון is 4,829 letters past the middle, Lev 8:8 
   const exodus = page.locator('.msr-totals tbody tr', { hasText: 'Exodus' })
   await expect(exodus).toContainText('The Ten Commandments are divided otherwise')
   await exodus.getByRole('link').click()
-  await expect(page).toHaveURL(/\/unit\/v%3A2053$/)
+  await expect(page).toHaveURL(/\/exodus\/20\/2$/)
 })
 
 test('the map: Jerusalem opens with Judah named with it, Joshua 10 is drawn and read with its places', async ({ page }) => {
@@ -467,9 +485,9 @@ test('the map: Jerusalem opens with Judah named with it, Joshua 10 is drawn and 
   await expect(page).toHaveURL(/\/places\?p=55$/)
   await expect(page.locator('.place-panel')).toContainText('31.78° N, 35.23° E')
   await expect(page.locator('.geo-pt.selected')).toHaveCount(1)
-  await page.goto('/unit/c%3A5%3A10')
+  await page.goto('/joshua/10')
   await expect(page.getByRole('region', { name: 'Where this happens' }).locator('.geo-pt')).not.toHaveCount(0)
-  await page.goto('/read/c%3A5%3A10?layers=places')
+  await page.goto('/read/joshua/10?layers=places')
   await expect(page.locator('.reader-text .pl').first()).toBeVisible()
   // the places are listed in the key, which a phone starts folded (M182)
   const key = page.locator('details.reader-key')
@@ -589,7 +607,7 @@ test('other witnesses: the known readings, the Gerizim plus, the Samaritan Flood
   const sp = page.locator('.wt-verse .wt-text').first()
   await expect(sp.locator('.wt-added').filter({ hasText: 'בהרגריזימ' })).toHaveCount(1)
   await page.getByRole('link', { name: 'Read with the witnesses' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A1%3A20\?layers=witnesses/)
+  await expect(page).toHaveURL(/\/read\/exodus\/20\?layers=witnesses/)
   await expect(page.locator('.reader-text .wt-total').first()).toBeVisible()
 })
 
@@ -612,7 +630,7 @@ test('rabbinic reception: the law holds, divorce cited most, the Shema in Mishna
   await expect(page.getByRole('link', { name: /משנה ברכות א:ג/ })).toHaveAttribute('href', 'https://www.sefaria.org/Mishnah_Berakhot.1.3?lang=he')
   await page.getByRole('radio', { name: 'Bavli' }).click()
   await expect(page.locator('.rc-cites .rc-tag').first()).toHaveText('Bavli')
-  await page.goto('/read/c%3A4%3A24?layers=reception')
+  await page.goto('/read/deuteronomy/24?layers=reception')
   await expect(page.locator('.reader-text .rc-total').first()).toHaveText('143')
 })
 
@@ -665,7 +683,7 @@ test('the main line: not borne out at paragraph openings, the five known pauses 
   await expect(page.locator('.dv-verdict')).toHaveText('Not borne out')
   await expect(page.getByText('The pauses the commentaries point to are found: 5 of 5.')).toBeVisible()
   await expect(page.locator('.precision-note summary')).toContainText('57% right')
-  await page.goto('/read/c%3A0%3A3?layers=mainline')
+  await page.goto('/read/genesis/3?layers=mainline')
   await expect(page.locator('.reader-text .ml-background').first()).toBeVisible()
 })
 
@@ -676,7 +694,7 @@ test('the prophetic forms: every passage named in advance found, Isaiah’s firs
   await expect(page.locator('.precision-note summary')).toContainText('53% right')
   await page.goto('/prophetic?form=woe&book=11')
   await expect(page.locator('.pf-item').first().locator('.verse-ref')).toHaveText(/^Isaiah 1:4 – Isaiah 1:9$/)
-  await page.goto('/read/c%3A11%3A5?layers=prophetic')
+  await page.goto('/read/isaiah/5?layers=prophetic')
   await expect(page.locator('.reader-text .pf-woe').first()).toBeVisible()
 })
 
@@ -695,10 +713,10 @@ test('the accents: chanted alike and built alike, the tradition’s counts found
   await expect(rows.first()).toContainText('Genesis 19:16')
   await expect(rows.last()).toContainText('Ezra 5:15')
   // a verse's neighbours by chant, and a word's accents in the reader
-  await page.goto('/unit/v%3A0?mode=teamim')
+  await page.goto('/genesis/1/1?mode=teamim')
   await expect(page.getByRole('radio', { name: 'Chant' })).toBeChecked()
   await expect(page.locator('.hits .hit')).toHaveCount(10)
-  await page.goto('/read/c%3A0%3A1')
+  await page.goto('/read/genesis/1')
   await page.locator('.reader-text [data-word]').first().click()
   await expect(page.locator('.word-accents')).toHaveText('Accents Tipeha')
 })
@@ -728,7 +746,7 @@ test('verses cited together: the claim holds, the seven known pairs are found, a
   await expect(page.locator('.cc-pair').first()).toContainText('Numbers 9:2')
   await expect(page.locator('.cc-pair').first().locator('.cc-sources a').first()).toHaveAttribute('href', /^https:\/\/www\.sefaria\.org\/.+lang=he$/)
   // a hit the rabbis cite with the verse carries the tag
-  await page.goto('/unit/v%3A3964')
+  await page.goto('/numbers/9/2')
   await expect(page.locator('a.phrase-tag', { hasText: 'cited together' }).first()).toBeVisible()
 })
 
@@ -762,13 +780,14 @@ test('the gazetteer: Jerusalem is a town at 31.78° N, Abel names two places', a
 
 test('Ctrl+K jumps to a chapter by reference and to a word by its form', async ({ page }) => {
   await page.goto('/')
+  await page.locator('h1').first().waitFor() // the page listens once it is drawn
   await page.keyboard.press('Control+k')
   // the jump box's own field: the unit page has a combobox of its own (Top k)
   const box = page.getByRole('dialog').getByRole('combobox')
   await box.fill('Ps 23')
   await expect(page.getByRole('option', { name: 'Psalms 23' })).toBeVisible()
   await box.press('Enter')
-  await expect(page).toHaveURL(/\/unit\/c%3A26%3A23$/)
+  await expect(page).toHaveURL(/\/psalms\/23$/)
   await page.keyboard.press('Control+k')
   await box.fill('שָׁלוֹם')
   await page.getByRole('option', { name: /שלום.*7965/ }).click()
@@ -776,19 +795,20 @@ test('Ctrl+K jumps to a chapter by reference and to a word by its form', async (
 })
 
 test('Jeremiah 25 names its places, hides Babylon in ששך, and Genesis 49 holds יבא שילה', async ({ page }) => {
-  await page.goto('/unit/c%3A12%3A25?found=all')
+  await page.goto('/jeremiah/25?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
-  await expect(bar.getByRole('link', { name: /places on the map, most named/ })).toHaveAttribute('href', '/places?unit=c%3A12%3A25')
+  await expect(bar.getByRole('link', { name: /places on the map, most named/ })).toHaveAttribute('href', '/en/places?unit=c%3A12%3A25')
   await bar.getByRole('link', { name: /read through atbash or albam/ }).click()
   await expect(page).toHaveURL(/\/ciphers\?unit=c%3A12%3A25/)
   await expect(page.locator('.cipher-hit').filter({ hasText: 'ששך' }).first()).toBeVisible()
-  await page.goto('/unit/c%3A0%3A49?found=all')
+  await page.goto('/genesis/49?found=all')
   const gm = page.getByRole('navigation', { name: 'What the analyses found here' }).getByRole('link', { name: /the tradition.s values: .*יבא שילה/ })
-  await expect(gm).toHaveAttribute('href', '/read/c%3A0%3A49?layers=gematria')
+  await expect(gm).toHaveAttribute('href', '/en/read/genesis/49?layers=gematria')
 })
 
 test('Ctrl+K opens the map at a place: Babylon, far off the land, and Zion as Jerusalem', async ({ page }) => {
   await page.goto('/')
+  await page.locator('h1').first().waitFor() // the page listens once it is drawn
   await page.keyboard.press('Control+k')
   const box = page.getByRole('dialog').getByRole('combobox')
   await box.fill('בבל')
@@ -826,12 +846,6 @@ test('the Hebrew interface is right to left, persists and loads every page clean
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(1)
   expect(errors).toEqual([])
-})
-
-test('the Hebrew interface has no serious accessibility violations', async ({ page }) => {
-  test.setTimeout(480_000) // axe on every listed page
-  await page.addInitScript(() => localStorage.setItem('bsim.locale', 'he'))
-  await checkA11y(page)
 })
 
 // M168: on the real data (every nav entry, the notebook and the labels among them)
@@ -888,7 +902,7 @@ for (const locale of ['en', 'he'] as const) {
 }
 
 test('a chapter read is offered again by the jump box, "gen" finds Genesis, and the index pins a page', async ({ page }) => {
-  await page.goto('/unit/c%3A26%3A23')
+  await page.goto('/psalms/23')
   await expect(page.locator('h1').first()).toContainText('Psalms 23')
   await page.goto('/pages?q=acrostic')
   await page.getByRole('button', { name: 'Pin Acrostics' }).click()
@@ -910,19 +924,19 @@ test('the start page: a chapter read is one click away from a cold start, and it
   await page.locator('.jump-inline').getByRole('combobox').fill('Ps 23')
   await expect(page.locator('.jump-pop').getByRole('option', { name: 'Psalms 23' })).toBeVisible()
   await page.locator('.jump-inline').getByRole('combobox').press('Enter')
-  await expect(page).toHaveURL(/\/unit\/c%3A26%3A23$/)
+  await expect(page).toHaveURL(/\/psalms\/23$/)
   await expect(page.locator('h1').first()).toContainText('Psalms 23')
   await page.goto('/browse')
   await expect(page.locator('main h2').first()).toHaveText('Continue')
   await expect(page.locator('.tour-card')).toHaveCount(0)
   await page.locator('.start-passages a', { hasText: 'Psalms 23' }).click()
-  await expect(page).toHaveURL(/\/unit\/c%3A26%3A23$/)
+  await expect(page).toHaveURL(/\/psalms\/23$/)
 })
 
 // M171: the reading flow on the real data
 test('"Read with layers" from Genesis 22:2 opens chapter 22 at verse 2; Back from a hit returns to the same hit', async ({ page }) => {
   const scrollY = () => page.evaluate(() => Math.round(window.scrollY))
-  await page.goto('/unit/v%3A549?k=20')
+  await page.goto('/genesis/22/2?k=20')
   await expect(page.locator('h1').first()).toContainText('Genesis 22:2')
   const hit = page.locator('.hits .hit').nth(11)
   await hit.scrollIntoViewIfNeeded()
@@ -931,16 +945,16 @@ test('"Read with layers" from Genesis 22:2 opens chapter 22 at verse 2; Back fro
   expect(left).toBeGreaterThan(400)
   const ref = await hit.locator('.hit-ref').innerText()
   await hit.locator('.hit-ref').click()
-  await expect(page).toHaveURL(/\/unit\/v%3A\d+$/)
+  await expect(page).toHaveURL(/\/[a-z0-9-]+\/\d+\/\d+$/)
   await expect(page.locator('h1').first()).not.toContainText('Genesis 22:2')
   await expect.poll(scrollY).toBe(0)
   await page.goBack()
-  await expect(page).toHaveURL(/\/unit\/v%3A549\?k=20$/)
+  await expect(page).toHaveURL(/\/genesis\/22\/2\?k=20$/)
   await expect(page.locator('.hits .hit').nth(11).locator('.hit-ref')).toHaveText(ref)
   await expect(page.locator('.hits .hit').nth(11)).toBeInViewport()
   // and into the reader, at the verse
   await page.getByRole('link', { name: 'Read with layers' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A22#v549$/)
+  await expect(page).toHaveURL(/\/read\/genesis\/22#v549$/)
   const verse = page.locator('.reader-text li.at')
   await expect(verse).toHaveAttribute('id', 'v549')
   await expect(verse.locator('.verse-num')).toHaveText('2')
@@ -965,7 +979,7 @@ test('a page change in a list goes to the list’s top, and Back to the foot of 
 
 // M172: the unit page on the real data
 test('on a chapter page the similar chapters are one click from the top, and the findings read as groups', async ({ page }, info) => {
-  await page.goto('/unit/c%3A0%3A22')
+  await page.goto('/genesis/22')
   await expect(page.locator('h1').first()).toContainText('Genesis 22')
   await expect(page.locator('.dossier-family dt').first()).toHaveText('Parallels')
   expect(await page.locator('.dossier-family').count()).toBeGreaterThanOrEqual(5)
@@ -987,7 +1001,7 @@ test('on a chapter page the similar chapters are one click from the top, and the
 test('the reader: eight layers and the first verse of Genesis 22 on the first screen; every layer with the key folded', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop')
   await page.setViewportSize({ width: 1366, height: 860 })
-  await page.goto('/read/c%3A0%3A22?layers=speakers,leitworte,turns,cola,refrains,phrases,rare,places')
+  await page.goto('/read/genesis/22?layers=speakers,leitworte,turns,cola,refrains,phrases,rare,places')
   const first = page.locator('.reader-text li').first()
   await expect(page.locator('.reader-legend > li')).toHaveCount(8)
   await expect(page.locator('.reader-legend .layer-key.spk').first()).toBeVisible() // the layers' data is in
@@ -996,7 +1010,7 @@ test('the reader: eight layers and the first verse of Genesis 22 on the first sc
   // the toggles are in the families' order, not the set's
   await expect(page.locator('.layer-toggle.on')).toHaveCount(4)
   expect((await page.locator('.layer-toggle.on').allInnerTexts()).sort()).toEqual(['Main line', 'Places', 'Speakers', 'Turns'])
-  await page.goto('/read/c%3A0%3A22?layers=speakers,cola,leitworte,refrains,phrases,rare,wordplay,ketiv,mood,sources,turns,gematria,places,divine,reception,witnesses,mainline,prophetic&key=0')
+  await page.goto('/read/genesis/22?layers=speakers,cola,leitworte,refrains,phrases,rare,wordplay,ketiv,mood,sources,turns,gematria,places,divine,reception,witnesses,mainline,prophetic&key=0')
   await expect(page.locator('.layer-toggle.on')).toHaveCount(18)
   await expect(first).toBeInViewport({ ratio: 1 })
   // a word under a speaker's tint says who speaks it
@@ -1067,7 +1081,7 @@ test('a page’s heading is there before its data, and a passage’s place is he
   let release = () => {}
   let open = new Promise<void>((r) => (release = r))
   await page.route('**/api/**', async (route) => {
-    if (!/^\/api\/(books|meta)$/.test(new URL(route.request().url()).pathname)) await open
+    if (!/^\/api\/(books|meta|canon)$/.test(new URL(route.request().url()).pathname)) await open
     await route.continue().catch(() => {})
   })
   for (const path of ['/ketiv', '/citations', '/style', '/findings']) {
@@ -1079,7 +1093,7 @@ test('a page’s heading is there before its data, and a passage’s place is he
     await expect(page.locator('main .list-placeholder'), path).toHaveCount(0, { timeout: 30_000 })
   }
   open = new Promise<void>((r) => (release = r))
-  await page.goto('/unit/c%3A0%3A1', { waitUntil: 'commit' })
+  await page.goto('/genesis/1', { waitUntil: 'commit' })
   await expect(page.locator('main .heading-placeholder')).toBeAttached()
   release()
   await expect(page.locator('main h1')).toContainText('Genesis 1', { timeout: 30_000 })
@@ -1094,7 +1108,7 @@ test('a save that fails says so (no change is sent to the server)', async ({ pag
     sent++
     return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'held by the test' }) })
   })
-  await page.goto('/unit/v%3A0')
+  await page.goto('/genesis/1/1')
   const unsure = page.locator('.hit').first().getByRole('button', { name: 'Unsure' })
   await expect(page.locator('.hit').first()).toBeVisible({ timeout: 30_000 })
   test.skip((await unsure.count()) === 0, 'labels are read-only on this server')

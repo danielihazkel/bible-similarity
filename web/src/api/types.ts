@@ -12,6 +12,7 @@ export type UnitType = 'verse' | 'chapter' | 'pericope' | 'parasha'
 export type Exclude = 'neighbors' | 'chapter' | 'book' | 'known'
 
 export type Book = S['Book']
+export type Canon = S['Canon']
 
 export type UnitSummary = S['UnitSummary']
 

@@ -11,6 +11,7 @@ import { LemmaChips } from '../components/LemmaChips'
 import { ErrorBox, Loading } from '../components/Status'
 import { UnitPicker } from '../components/UnitPicker'
 import { useLocale, useT } from '../context/localeContext'
+import { refOf, unitOfRef } from '../lib/address'
 import { similarityBand } from '../lib/format'
 import { unitLabel, verseRef } from '../lib/names'
 import { alignHighlight, diffHighlight, highlightFor, type Highlight } from '../lib/highlight'
@@ -29,8 +30,12 @@ const MARKS: Marks[] = ['shared', 'changes', 'meaning']
 export function ComparePage() {
   const m = useT()
   const [params, update] = useQueryParams()
-  const a = params.get('a') ?? undefined
-  const b = params.get('b') ?? undefined
+  const unitIn = (k: 'a' | 'b') => {
+    const ref = params.get(k)
+    return ref === null ? undefined : unitOfRef(ref)
+  }
+  const a = unitIn('a')
+  const b = unitIn('b')
   const cmp = useCompare(a, b)
 
   return (
@@ -38,17 +43,17 @@ export function ComparePage() {
       <h1>{m.compare.title}</h1>
       <p className="lede">{m.compare.lede}</p>
       <div className="pickers">
-        <UnitPicker key={`a:${a}`} label="A" value={a} onChange={(id) => update({ a: id }, false)} />
+        <UnitPicker key={`a:${a}`} label="A" value={a} onChange={(id) => update({ a: refOf(id) }, false)} />
         <button
           type="button"
           className="swap"
           title={m.compare.swap}
           disabled={!a && !b}
-          onClick={() => update({ a: b ?? null, b: a ?? null }, false)}
+          onClick={() => update({ a: params.get('b'), b: params.get('a') }, false)}
         >
           ⇄
         </button>
-        <UnitPicker key={`b:${b}`} label="B" value={b} onChange={(id) => update({ b: id }, false)} />
+        <UnitPicker key={`b:${b}`} label="B" value={b} onChange={(id) => update({ b: refOf(id) }, false)} />
       </div>
       {a && b && <BorrowLineBetween a={a} b={b} />}
       {!a || !b ? (

@@ -29,7 +29,7 @@ for (const locale of ['en', 'he'])
   }
 
 test('every mode of the list can be reached', async ({ page }) => {
-  await loads(page, '/unit/v%3A0')
+  await loads(page, '/genesis/1/1')
   const modes = page.locator('.segmented').first().locator('button')
   await expect(modes).toHaveCount(7)
   const boxes = await modes.evaluateAll((bs) => bs.map((b) => [b.getBoundingClientRect().left, b.getBoundingClientRect().right]))
@@ -43,7 +43,7 @@ test('every mode of the list can be reached', async ({ page }) => {
 })
 
 test('a tap shows what a tooltip holds; a control keeps its tap', async ({ page }) => {
-  await loads(page, '/unit/v%3A0')
+  await loads(page, '/genesis/1/1')
   const tip = page.locator('.title-tip.open')
   const score = page.locator('.breakdown span.score').first()
   await score.scrollIntoViewIfNeeded()
@@ -72,7 +72,7 @@ test('a tap on a drawing’s mark and on a word of the reader says what a hover 
   await cell.tap({ force: true })
   await expect(page.locator('.title-tip.open')).toContainText('Genesis ↔ Exodus')
   // a word under a layer: its note beside it, and its panel as before
-  await page.goto('/read/c%3A0%3A1')
+  await page.goto('/read/genesis/1')
   const word = page.locator('main [data-word][title]').first()
   await word.tap()
   await expect(page.locator('.title-tip.open')).toContainText('Leitwort')
@@ -80,7 +80,7 @@ test('a tap on a drawing’s mark and on a word of the reader says what a hover 
 })
 
 test('the reader: the text on the first screen, the layers under one button', async ({ page }) => {
-  await loads(page, '/read/c%3A0%3A1')
+  await loads(page, '/read/genesis/1')
   const fold = page.locator('.layer-fold')
   await expect(fold).toHaveText('Layers · 3 on')
   await expect(fold).toHaveAttribute('aria-expanded', 'false')
@@ -136,7 +136,7 @@ test('a table wider than the screen fades at the side that holds more', async ({
 
 test('the graphs: labels at their size, room around a circle, a pinch zooms', async ({ page, context }) => {
   for (const [path, graph] of [
-    ['/neighbourhood/v%3A0', 'svg.nbh-graph'],
+    ['/neighbourhood/genesis/1/1', 'svg.nbh-graph'],
     ['/network', 'svg.network-graph'],
   ]) {
     await loads(page, path)

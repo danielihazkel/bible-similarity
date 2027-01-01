@@ -1,6 +1,7 @@
 // The guided tours' steps (DESIGN.md §11): each a page of the site, its captions in the catalogs
 // (`i18n/pages/tours.ts`). A step's page carries `?tour=<key>&step=<n>`, which shows the tour bar.
 import type { TourKey } from '../i18n/pages/tours'
+import { readableHref } from './address'
 
 export const TOURS: Record<TourKey, string[]> = {
   parallels: ['/compare?a=c%3A26%3A14&b=c%3A26%3A53', '/divine?book=26', '/synopses', '/sums?step=yes'],
@@ -15,6 +16,6 @@ export const isTour = (k: string | null): k is TourKey => k !== null && k in TOU
 
 /** The address of a tour's step (1-based): its page with the tour's parameters. */
 export function tourHref(key: TourKey, step: number): string {
-  const route = TOURS[key][step - 1]
+  const route = readableHref(TOURS[key][step - 1])
   return `${route}${route.includes('?') ? '&' : '?'}tour=${key}&step=${step}`
 }

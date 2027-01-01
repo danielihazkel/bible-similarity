@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useHaftarot } from '../api/hooks'
 import type { Haftarah, HaftarotResponse } from '../api/types'
 import { useLocale } from '../context/localeContext'
-import { unitLink } from '../lib/links'
+import { compareLink, unitLink } from '../lib/links'
 import { useQueryParams } from '../lib/urlState'
 import { isStageMissing } from '../api/client'
 import { ErrorBox, Loading, NotComputed } from '../components/Status'
@@ -201,7 +201,7 @@ function ChapterList({ p, onClose }: { p: Haftarah; onClose: () => void }) {
             <Link to={unitLink(c.unit_id)}>{locale === 'he' ? c.label_he : c.label_en}</Link>{' '}
             <span className="muted small">{t.of(c.rank, c.lex_rank, c.sem_rank)}</span>
             {c.haftarah && <span className="type-tag">{t.inHaftarah}</span>}{' '}
-            <Link className="small" to={`/compare?a=${encodeURIComponent(p.parasha)}&b=${encodeURIComponent(c.unit_id)}`}>
+            <Link className="small" to={compareLink(p.parasha, c.unit_id)}>
               {t.compare}
             </Link>
           </li>

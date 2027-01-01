@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { useNeighbourhood } from '../api/hooks'
 import type { NeighbourEdge, NeighbourNode } from '../api/types'
 import { Segmented } from '../components/Controls'
@@ -11,7 +11,8 @@ import { unitLabel } from '../lib/names'
 import { COARSE, NARROW, TARGET, useDrawingScale, useMedia } from '../lib/media'
 import { usePanZoom } from '../lib/panZoom'
 import { downloadSvg, standaloneSvg } from '../lib/svgExport'
-import { useQueryParams } from '../lib/urlState'
+import { usePassageId, useQueryParams } from '../lib/urlState'
+import { NotFoundPage } from './NotFoundPage'
 import '../i18n/pages/neighbourhood'
 import '../styles/pages/NeighbourhoodPage.css'
 
@@ -28,7 +29,7 @@ const ZOOM = 1.4
 /** A unit's parallels two steps out, as a graph (DESIGN.md §11.1, D149): each node a passage, each
  * edge drawn in the colour of its first kind; a click puts a passage in the middle. */
 export function NeighbourhoodPage() {
-  const { unitId = '' } = useParams()
+  const unitId = usePassageId()
   const { m, locale } = useLocale()
   const t = m.nbh
   const [params, update] = useQueryParams()
@@ -38,6 +39,7 @@ export function NeighbourhoodPage() {
   const hops = HOPS.includes(hRaw) ? hRaw : undefined
   const off = new Set((params.get('off') ?? '').split(',').filter(Boolean))
   const res = useNeighbourhood(unitId, k, hops)
+  if (unitId === undefined) return <NotFoundPage />
   if (res.isPending || res.error) return <PageWait className="page nbh-page" error={res.error} />
   const d = res.data
   const label = unitLabel(d.unit, locale)

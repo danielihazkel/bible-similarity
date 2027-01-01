@@ -4,13 +4,15 @@ import './styles/global.css'
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ApiError } from './api/client'
+import { ApiError, getJson } from './api/client'
+import type { Canon } from './api/types'
 import { App } from './App'
 import { LocaleProvider } from './context/Locale'
 import { loadLocale } from './context/localeContext'
 import { TextModeProvider } from './context/TextMode'
 import { ThemeProvider } from './context/Theme'
 import { loadCatalog } from './i18n'
+import { loadCanon } from './lib/address'
 import { startServiceWorker } from './lib/pwa'
 import { applyTheme, loadTheme } from './lib/theme'
 import { registerSW } from 'virtual:pwa-register'
@@ -56,5 +58,15 @@ const render = () =>
   )
 
 // the viewer's language first, so a Hebrew page never starts in English; if its catalog cannot be
-// loaded, the page opens in English
-loadCatalog(loadLocale()).then(render, render)
+// loaded, the page opens in English. What the addresses are built from comes with it (index.html
+// has asked for it already).
+declare global {
+  interface Window {
+    bsimCanon?: Promise<Response>
+  }
+}
+const canon = async (): Promise<Canon> => {
+  const res = await window.bsimCanon
+  return res?.ok ? res.json() : getJson<Canon>('/canon')
+}
+void Promise.allSettled([loadCatalog(loadLocale()), loadCanon(canon)]).then(render)

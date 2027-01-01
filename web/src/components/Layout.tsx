@@ -2,6 +2,7 @@ import { type RefObject, Suspense, useEffect, useLayoutEffect, useRef, useState 
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useT } from '../context/localeContext'
 import { useServer, useUnit } from '../api/hooks'
+import { isUnder, PSALMS_PAGE } from '../lib/address'
 import { useFitInWindow } from '../lib/menuFit'
 import { ALL_PAGES, isGroup, NAV_PAGE, type NavItem, type NavSection, navFor, navText, PERSONAL_PAGES } from '../lib/nav'
 import { isNavPage, passageLink, passageOf, usePins, visitPage, visitPassage } from '../lib/recent'
@@ -31,7 +32,7 @@ export function Layout() {
     const page = personal || !PERSONAL_PAGES.has(to) ? NAV_PAGE.get(to) : undefined
     return page ? [page] : []
   })
-  const within = (items: NavItem[]) => items.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))
+  const within = (items: NavItem[]) => items.some((i) => isUnder(pathname, i.to))
   const [mobileOpen, setMobileOpen] = useState(false)
   const [jumpOpen, setJumpOpen] = useState(false)
   // Ctrl+K (⌘K) opens the jump box anywhere, and closes it again
@@ -257,7 +258,7 @@ function NavItems({ items, label, labelledBy }: { items: NavItem[]; label?: stri
         const { label, hint } = navText(m, i.key)
         return (
           <li key={i.to}>
-            <NavLink to={i.to}>
+            <NavLink to={i.to} end={i.to === PSALMS_PAGE}>
               <span className="nav-item-label">{label}</span>
               {hint && <span className="nav-item-hint">{hint}</span>}
             </NavLink>

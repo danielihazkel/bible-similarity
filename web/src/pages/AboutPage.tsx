@@ -3,6 +3,7 @@ import { useMeta } from '../api/hooks'
 import { ErrorBox, Loading } from '../components/Status'
 import { useT } from '../context/localeContext'
 import { TableCsv } from '../components/TableCsv'
+import { compareLink, unitLink } from '../lib/links'
 import '../styles/pages/AboutPage.css'
 
 const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v))
@@ -28,8 +29,8 @@ function AboutEn() {
         </li>
       </ul>
       <p>
-        Hebrew versification and Jewish canon order throughout. Try <Link to="/unit/v:15291">Psalms 14:1</Link> or{' '}
-        <Link to="/compare?a=c:8:22&b=c:26:18">II Samuel 22 ↔ Psalms 18</Link>. How well each system finds known
+        Hebrew versification and Jewish canon order throughout. Try <Link to={unitLink('v:15291')}>Psalms 14:1</Link> or{' '}
+        <Link to={compareLink('c:8:22', 'c:26:18')}>II Samuel 22 ↔ Psalms 18</Link>. How well each system finds known
         cross-references: <Link to="/eval">Evaluation</Link>.
       </p>
       <h2>Sources and licenses</h2>
@@ -77,8 +78,8 @@ function AboutHe() {
         </li>
       </ul>
       <p>
-        חלוקת הפסוקים העברית וסדר הספרים של התנ״ך לאורך כל הדרך. נסו את <Link to="/unit/v:15291">תהלים יד:א</Link> או
-        את <Link to="/compare?a=c:8:22&b=c:26:18">שמואל ב כב ↔ תהלים יח</Link>. עד כמה כל שיטה מוצאת הפניות ידועות:{' '}
+        חלוקת הפסוקים העברית וסדר הספרים של התנ״ך לאורך כל הדרך. נסו את <Link to={unitLink('v:15291')}>תהלים יד:א</Link> או
+        את <Link to={compareLink('c:8:22', 'c:26:18')}>שמואל ב כב ↔ תהלים יח</Link>. עד כמה כל שיטה מוצאת הפניות ידועות:{' '}
         <Link to="/eval">הערכה</Link>.
       </p>
       <h2>מקורות ורישיונות</h2>

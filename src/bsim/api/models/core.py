@@ -26,6 +26,22 @@ Mode = Literal["lexical", "semantic", "fused", "structural", "domain", "syntax",
 SearchMode = Literal["lexical", "semantic", "fused"]  # no morphology for free text
 
 
+class CanonBook(ApiModel):
+    slug: str  # its name in an address: `1-samuel`
+    verses: list[int]  # of each chapter, the first first
+
+
+class CanonParasha(ApiModel):
+    unit_id: str
+    slug: str
+
+
+class Canon(ApiModel):
+    books: list[CanonBook]  # by book_id
+    pericopes: list[int]  # the verses of `s:1`, `s:2`, …, one after the other over the whole text
+    parashot: list[CanonParasha]
+
+
 class UnitDetail(ApiModel):
     unit: UnitSummary
     verses: list[Verse]
