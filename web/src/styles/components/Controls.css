@@ -2,8 +2,19 @@
 
 /* ---------- Controls ---------- */
 
-.lang-seg button {
-  padding: var(--space-1) var(--space-4);
+/* the language switch of the top bar: the language's name, its short form on a phone */
+
+.lang-short {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .lang-full {
+    display: none;
+  }
+  .lang-short {
+    display: inline;
+  }
 }
 
 .he-seg button {

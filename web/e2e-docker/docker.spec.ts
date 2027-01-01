@@ -36,7 +36,17 @@ for (const lang of ['en', 'he'] as const) {
   }
 }
 
+test('a first visit is in Hebrew, and the bar offers English', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('h1').first()).toHaveText('עיון')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await page.locator('.topbar').getByRole('button', { name: 'English', exact: true }).click()
+  await expect(page.locator('h1').first()).toHaveText('Browse')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+})
+
 test('the personal pages are off and say so; a non-commercial stage says not computed', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bsim.locale', 'en'))
   await page.goto('/labels')
   await expect(page.locator('.error-box')).toHaveCount(0)
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Labels' })).toHaveCount(0)

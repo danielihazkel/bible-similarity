@@ -6,6 +6,7 @@ import { useFitInWindow } from '../lib/menuFit'
 import { ALL_PAGES, isGroup, NAV_PAGE, type NavItem, type NavSection, navFor, navText, PERSONAL_PAGES } from '../lib/nav'
 import { isNavPage, passageLink, passageOf, usePins, visitPage, visitPassage } from '../lib/recent'
 import { enterEntry, restoreScroll, savedScroll, scrollToAnchor, scrollToTop, watchScroll } from '../lib/scroll'
+import { LocaleSwitch } from './Controls'
 import { DisplayMenu } from './DisplayMenu'
 import { JumpBox } from './JumpBox'
 import { PinButton } from './PinButton'
@@ -114,6 +115,7 @@ export function Layout() {
           {m.jump.open} <kbd aria-hidden="true" className="keys-hint">Ctrl K</kbd>
         </button>
         <DisplayMenu />
+        <LocaleSwitch />
       </header>
       <AppBanner />
       {jumpOpen && <JumpBox onClose={() => setJumpOpen(false)} />}

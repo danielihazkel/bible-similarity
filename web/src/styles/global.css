@@ -529,7 +529,7 @@ h2 {
    there, M169), a scrollbar counted; the e2e holds them (one row from 1280px, never more than two
    above the phone menu) */
 
-@media (min-width: 901px) and (max-width: 1219px) {
+@media (min-width: 901px) and (max-width: 1229px) {
   :root:not([lang='he']) .nav {
       order: 10;
       flex-basis: 100%;
@@ -543,7 +543,7 @@ h2 {
     }
 }
 
-@media (min-width: 901px) and (max-width: 1139px) {
+@media (min-width: 901px) and (max-width: 1189px) {
   :root[lang='he'] .nav {
       order: 10;
       flex-basis: 100%;
@@ -557,11 +557,13 @@ h2 {
     }
 }
 
-/* the site's English name beside the Hebrew mark needs 1,323px with the Pinned menu and the pin
-   button in the bar: under that (a scrollbar counted) the mark stands alone, as it does in Hebrew */
+/* the site's English name beside the Hebrew mark needs 1,375px with the Pinned menu and the pin
+   button in the bar: under that (a scrollbar counted) the mark stands alone, as it does in Hebrew,
+   and English leaves out the jump button's key (its tooltip names it) */
 
-@media (min-width: 901px) and (max-width: 1339px) {
-  .brand-name {
+@media (min-width: 901px) and (max-width: 1399px) {
+  .brand-name,
+  :root:not([lang='he']) .jump-open kbd {
       display: none;
     }
 }
@@ -1509,9 +1511,19 @@ button.chip {
 /* ---------- Small screens ---------- */
 
 @media (max-width: 720px) {
+  /* the brand, the menu, the jump box, Display and the language: one row in Hebrew at 360px */
   .topbar {
-      gap: var(--space-4);
-      padding: var(--space-4) var(--space-6);
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+    }
+  .topbar > .menu-toggle,
+  .topbar > .jump-open,
+  .topbar > .lang-switch,
+  .topbar .display-button {
+      padding-inline: var(--space-3);
+    }
+  .topbar .display-button span {
+      display: none;
     }
   .main {
       padding: var(--space-5) var(--space-6) var(--space-9);

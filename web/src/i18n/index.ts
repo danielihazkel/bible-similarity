@@ -1,5 +1,6 @@
-// Interface languages (DESIGN.md §11.1). English is the default and ships with the viewer;
-// Hebrew is opt-in and its catalog (`he.ts` and `pages/he/`) is a chunk loaded when it is chosen.
+// Interface languages (DESIGN.md §11.1). Hebrew is the default (D172); its catalog
+// (`he.ts` and `pages/he/`) is a chunk of its own, loaded before the first render unless the viewer
+// chose English. English, the source catalog, ships with the viewer.
 import { en, type Messages } from './en'
 
 export type Locale = 'en' | 'he'
@@ -8,6 +9,9 @@ export type { Messages }
 export const EN: Messages = en
 
 const loaded: Partial<Record<Locale, Messages>> = { en }
+
+/** The interface language of a viewer who has chosen none. */
+export const DEFAULT_LOCALE: Locale = 'he'
 
 /** A language's messages if they are loaded (English always is). */
 export const catalogOf = (l: Locale): Messages | undefined => loaded[l]
@@ -18,9 +22,10 @@ export async function loadCatalog(l: Locale): Promise<Messages> {
   return loaded[l]
 }
 
-export const LOCALES: { value: Locale; label: string; title: string }[] = [
-  { value: 'en', label: 'EN', title: 'English interface' },
-  { value: 'he', label: 'עב', title: 'ממשק בעברית' },
+/** Each language in its own words: `short` is the start of `label`, for a narrow bar. */
+export const LOCALES: { value: Locale; label: string; short: string; title: string }[] = [
+  { value: 'en', label: 'English', short: 'EN', title: 'English interface' },
+  { value: 'he', label: 'עברית', short: 'עב', title: 'ממשק בעברית' },
 ]
 
 export const dirOf = (l: Locale) => (l === 'he' ? 'rtl' : 'ltr')

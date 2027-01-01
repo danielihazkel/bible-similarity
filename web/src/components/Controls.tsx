@@ -307,9 +307,15 @@ export function ThemeToggle() {
   )
 }
 
-/** English / Hebrew interface (the scripture is Hebrew either way). */
-export function LocaleToggle() {
-  const m = useT()
+/** The top bar's language switch: one button naming the other interface language in its own words
+ * (the scripture is Hebrew either way). */
+export function LocaleSwitch() {
   const { locale, setLocale } = useLocale()
-  return <Segmented label={m.site.language} className="lang-seg" value={locale} onChange={setLocale} options={LOCALES} />
+  const other = LOCALES.find((l) => l.value !== locale)!
+  return (
+    <button type="button" className="copy-link lang-switch" lang={other.value} title={other.title} aria-label={other.label} onClick={() => setLocale(other.value)}>
+      <span className="lang-full">{other.label}</span>
+      <span className="lang-short">{other.short}</span>
+    </button>
+  )
 }

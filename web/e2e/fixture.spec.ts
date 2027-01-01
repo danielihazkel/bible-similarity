@@ -751,6 +751,7 @@ for (const locale of ['en', 'he'] as const) {
   test(`Ctrl+K jumps to a passage, a word, a place or a page (${locale})`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
     await page.goto('/map')
+    await expect(page.locator('h1').first()).toBeVisible() // the Hebrew loads before the first render
     await page.keyboard.press('Control+k')
     // the jump box's own field: a page may have comboboxes of its own (the unit page's Top k)
     const box = page.getByRole('dialog').getByRole('combobox')
@@ -1210,8 +1211,8 @@ test.describe('the offline app', () => {
     const r = await request.get('/manifest.webmanifest')
     expect(r.headers()['content-type']).toContain('application/manifest+json')
     const manifest = await r.json()
-    expect(manifest.name).toBe('Tanakh Similarity')
-    expect(manifest.name_localized.he.value).toBe('מקבילות בתנ״ך')
+    expect(manifest.name).toBe('מקבילות בתנ״ך')
+    expect(manifest.name_localized.en.value).toBe('Tanakh Similarity')
     for (const icon of manifest.icons) expect((await request.get(icon.src)).ok(), icon.src).toBe(true)
     expect((await request.get('/sw.js')).headers()['cache-control']).toBe('no-cache')
   })
@@ -1296,6 +1297,54 @@ test.describe('the audit’s faults (M167)', () => {
   })
 })
 
+// D172: Hebrew unless the viewer chose English, and the switch in the bar itself
+test.describe('the interface language of a first visit', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('is Hebrew; the bar offers English, and the choice is kept', async ({ page }) => {
+    await page.goto('/')
+    const html = page.locator('html')
+    await expect(page.locator('h1').first()).toHaveText('עיון')
+    await expect(html).toHaveAttribute('lang', 'he')
+    await expect(html).toHaveAttribute('dir', 'rtl')
+    // nothing to open first, at any width
+    const toEnglish = page.locator('.topbar').getByRole('button', { name: 'English', exact: true })
+    await expect(toEnglish).toBeInViewport({ ratio: 1 })
+    await toEnglish.click()
+    await expect(html).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await page.reload()
+    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await expect(html).toHaveAttribute('lang', 'en')
+    await page.locator('.topbar').getByRole('button', { name: 'עברית', exact: true }).click()
+    await expect(page.locator('h1').first()).toHaveText('עיון')
+    await expect(html).toHaveAttribute('dir', 'rtl')
+  })
+
+  test('never starts in English while the Hebrew is on its way', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((r) => (release = r))
+    await page.route(/\/assets\/he-[^/]+\.js$/, async (route) => {
+      await held
+      await route.continue()
+    })
+    const asked = page.waitForRequest(/\/assets\/he-[^/]+\.js$/)
+    await page.goto('/', { waitUntil: 'commit' })
+    await asked
+    await page.waitForTimeout(300)
+    await expect(page.locator('.topbar')).toHaveCount(0)
+    release()
+    await expect(page.locator('h1').first()).toHaveText('עיון')
+  })
+
+  test('opens in English, left to right, if the Hebrew cannot be loaded', async ({ page }) => {
+    await page.route(/\/assets\/he-[^/]+\.js$/, (route) => route.abort())
+    await page.goto('/')
+    await expect(page.locator('h1').first()).toHaveText('Browse')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  })
+})
+
 // M168: the top bar in one row, the Display menu, the theme switch
 test.describe('the Display menu and the theme (M168)', () => {
   // the lines the bar's visible parts sit on
@@ -1335,6 +1384,16 @@ test.describe('the Display menu and the theme (M168)', () => {
       }
     })
 
+    test(`a phone's bar with the language in it (${locale})`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'phone')
+      await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
+      await loads(page, '/')
+      // Hebrew on one row; English, with the site's name, on two
+      expect(await rows(page)).toBe(locale === 'he' ? 1 : 2)
+      await expect(page.locator('.lang-switch')).toHaveText(locale === 'he' ? /EN$/ : /עב$/)
+      await expect(page.locator('.lang-full')).toBeHidden()
+    })
+
     test(`the Display menu opens inside the window and passes axe in both themes (${locale})`, async ({ page }) => {
       await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
       await loads(page, '/')
@@ -1342,7 +1401,7 @@ test.describe('the Display menu and the theme (M168)', () => {
       await button.click()
       const panel = page.locator('#display-panel')
       await expect(panel).toBeVisible()
-      await expect(panel.getByRole('radiogroup')).toHaveCount(3)
+      await expect(panel.getByRole('radiogroup')).toHaveCount(2)
       const box = (await panel.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width)

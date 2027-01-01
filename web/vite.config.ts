@@ -29,11 +29,11 @@ export default defineConfig({
       injectRegister: false, // main.tsx registers it (production builds only)
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Tanakh Similarity',
-        short_name: 'Tanakh Similarity',
-        description: 'Parallels, echoes and patterns across the Hebrew Bible, in Hebrew.',
-        lang: 'en',
-        dir: 'ltr',
+        name: 'מקבילות בתנ״ך',
+        short_name: 'מקבילות',
+        description: 'מקבילות, הדים ודפוסים לאורך התנ״ך.',
+        lang: 'he',
+        dir: 'rtl',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -45,11 +45,11 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        // the Hebrew name, for the browsers that read localized manifest members (others show
-        // the English one); not in the plugin's types, hence the spread
+        // the English name, for the browsers that read localized manifest members (others show
+        // the Hebrew one); not in the plugin's types, hence the spread
         ...{
-          name_localized: { he: { value: 'מקבילות בתנ״ך', lang: 'he', dir: 'rtl' } },
-          short_name_localized: { he: { value: 'מקבילות', lang: 'he', dir: 'rtl' } },
+          name_localized: { en: { value: 'Tanakh Similarity', lang: 'en', dir: 'ltr' } },
+          short_name_localized: { en: { value: 'Tanakh Similarity', lang: 'en', dir: 'ltr' } },
         },
       },
       workbox: {

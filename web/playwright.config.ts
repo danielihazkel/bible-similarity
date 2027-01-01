@@ -10,6 +10,13 @@ import { defineConfig, devices } from '@playwright/test'
 // own Chromium (`npx playwright install chromium`).
 export const PUBLIC_PORT = 8779
 
+/** A browser whose viewer chose English: the tests read the English strings, and set Hebrew where
+ * they test it. A test of the default (Hebrew) starts from an empty `storageState`. */
+export const englishAt = (...origins: string[]) => ({
+  cookies: [],
+  origins: origins.map((origin) => ({ origin, localStorage: [{ name: 'bsim.locale', value: 'en' }] })),
+})
+
 export function e2eConfig(fixture: boolean) {
   const port = fixture ? 8778 : 8777
   const channel = process.env.CI ? undefined : 'msedge'
@@ -28,6 +35,7 @@ export function e2eConfig(fixture: boolean) {
       baseURL: `http://127.0.0.1:${port}`,
       channel,
       trace: 'retain-on-failure',
+      storageState: englishAt(`http://127.0.0.1:${port}`, `http://127.0.0.1:${PUBLIC_PORT}`),
       // the offline app's service worker would answer /api from its cache; only the tests of
       // the offline app itself let it run (`test.use({ serviceWorkers: 'allow' })`)
       serviceWorkers: 'block',
