@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 // A smoke check of the public image (M157, DEPLOY.md step 3) against `docker run` on :8001.
 const PAGES = [
   '/',
+  '/browse',
   '/findings',
   '/unit/c%3A0%3A1',
   '/read/c%3A0%3A3?layers=mainline',
@@ -38,10 +39,10 @@ for (const lang of ['en', 'he'] as const) {
 
 test('a first visit is in Hebrew, and the bar offers English', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('h1').first()).toHaveText('עיון')
+  await expect(page.locator('h1').first()).toHaveText('התנ״ך, קורא את עצמו')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await page.locator('.topbar').getByRole('button', { name: 'English', exact: true }).click()
-  await expect(page.locator('h1').first()).toHaveText('Browse')
+  await expect(page.locator('h1').first()).toHaveText('The Tanakh, read against itself')
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 })
 
@@ -52,4 +53,11 @@ test('the personal pages are off and say so; a non-commercial stage says not com
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Labels' })).toHaveCount(0)
   await page.goto('/speech')
   await expect(page.getByText(/not computed in this build/i).first()).toBeVisible()
+})
+
+test('a clip of the front page plays (D173)', async ({ page }) => {
+  await page.goto('/')
+  const clip = page.locator('.clip').first()
+  await clip.locator('.clip-frame').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(() => clip.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5)
 })

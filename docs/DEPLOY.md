@@ -102,6 +102,11 @@ open stay available offline.
 | BEREL 3.0 (base model) | not shipped; the verse vectors come from a model fine-tuned from it | Apache-2.0 | none for the vectors |
 | Noto Serif Hebrew, React and the viewer's libraries | in the viewer build | SIL OFL, MIT | notices in the build |
 
+The front page's clips (`web/src/assets/clips/`, committed) show the displayed text and some results.
+They are recorded from a `--no-nc` bundle, so nothing CC BY-NC is in them; the text in them stays
+CC BY-SA, credited by the footer. To record them again after a change of look, serve such a bundle
+with `configs/public.yaml` and run `npm run clips -- --base=http://127.0.0.1:<port>` in `web/`.
+
 What `--no-nc` removes, from `deploy.noncommercial` in `configs/default.yaml`:
 
 | Source | Stages | Tables (emptied) | Eval files |

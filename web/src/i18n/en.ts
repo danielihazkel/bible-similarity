@@ -54,6 +54,7 @@ import type { vcEn } from './pages/vocabulary'
 import type { splEn } from './pages/spelling'
 import type { tmEn } from './pages/teamim'
 import type { glossEn } from './pages/glossary'
+import type { frEn } from './pages/front'
 import type { trEn } from './pages/tours'
 import type { wkEn } from './pages/week'
 import type { fwEn } from './pages/frameworks'
@@ -668,6 +669,7 @@ export interface Groups {
   cc: typeof ccEn
   wt: typeof wtEn
   gloss: typeof glossEn
+  fr: typeof frEn
   tr: typeof trEn
   wk: typeof wkEn
   wb: typeof wbEn

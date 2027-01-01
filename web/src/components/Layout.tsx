@@ -104,7 +104,7 @@ export function Layout() {
             isGroup(e) ? (
               <NavMenu key={e.key} id={`menu-${e.key}`} label={m.nav[e.key]} items={e.items} sections={e.sections} active={within(e.items)} pathname={pathname} mobileOpen={mobileOpen} />
             ) : (
-              <NavLink key={e.to} to={e.to} end={e.to === '/'}>
+              <NavLink key={e.to} to={e.to}>
                 {navText(m, e.key).label}
               </NavLink>
             ),

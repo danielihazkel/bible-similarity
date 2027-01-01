@@ -24,8 +24,8 @@ interface View {
   k: number
 }
 
-/** The part of the view the panel leaves free, in CSS pixels from the view's top left: beside a
- * card down one side, above a sheet along the bottom (a phone's). */
+/** The part of the view left free, in CSS pixels from the view's top left: beside a card down one
+ * side, above a sheet along the bottom (a phone's), and under the search field where it spans the view. */
 interface Free {
   x0: number
   x1: number
@@ -33,13 +33,15 @@ interface Free {
   y1: number
 }
 
-function freeOf(r: DOMRect, p: DOMRect | undefined): Free {
-  const all = { x0: 0, x1: r.width, y0: 0, y1: r.height }
+function freeOf(r: DOMRect, p: DOMRect | undefined, search: DOMRect | undefined): Free {
+  const y0 = search && search.width > r.width / 2 ? Math.max(0, Math.round(search.bottom - r.top)) : 0
+  const all = { x0: 0, x1: r.width, y0, y1: r.height }
   if (!p || !p.width || !p.height) return all
   const ox = Math.min(r.right, p.right) - Math.max(r.left, p.left)
   const oy = Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top)
   if (ox <= 0 || oy <= 0) return all
-  if (oy > r.height / 2) return p.left - r.left > r.right - p.right ? { ...all, x1: p.left - r.left } : { ...all, x0: p.right - r.left }
+  // told by its width: a phone's sheet may cover most of the height too
+  if (ox < r.width / 2) return p.left - r.left > r.right - p.right ? { ...all, x1: p.left - r.left } : { ...all, x0: p.right - r.left }
   return { ...all, y1: p.top - r.top }
 }
 
@@ -105,22 +107,23 @@ export function TreeView({ ix, layout, name, t, num, selected, line, anchor, cen
   useEffect(() => {
     const el = ref.current
     if (!el || typeof ResizeObserver === 'undefined') return
+    const field = stage.current?.querySelector('.gt-search .control') // not the list that drops under it
     const measure = () => {
       if (!el.clientWidth) return
       setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }))
-      const f = freeOf(el.getBoundingClientRect(), panel.current?.getBoundingClientRect())
+      const f = freeOf(el.getBoundingClientRect(), panel.current?.getBoundingClientRect(), field?.getBoundingClientRect())
       setFree((o) => (o && o.x0 === f.x0 && o.x1 === f.x1 && o.y0 === f.y0 && o.y1 === f.y1 ? o : f))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     if (panel.current) ro.observe(panel.current)
     return () => ro.disconnect()
-  }, [panel])
+  }, [panel, stage])
   const fr = free ?? { x0: 0, x1: size.w, y0: 0, y1: size.h }
   const cx = (fr.x0 + fr.x1) / 2
-  const cy = fr.y0 + (fr.y1 - fr.y0) / 3
+  const cy = Math.max(fr.y0 + (fr.y1 - fr.y0) / 3, fr.y0 + (fr.y0 ? NODE_H / 2 + 16 : 0))
   const top = layout.nodes.find((n) => n.node.placement === 'root') ?? layout.nodes[0]
-  const home: View = { k: 1, x: cx - (top?.x ?? 0), y: 16 }
+  const home: View = { k: 1, x: cx - (top?.x ?? 0), y: fr.y0 + 16 }
   const [stored, setView] = useState<View>()
   const [glide, setGlide] = useState(false) // the next move eases (a button's, not a drag's)
   const [auto, setAuto] = useState<number>() // the person last brought into view, until the reader moves
@@ -160,7 +163,7 @@ export function TreeView({ ix, layout, name, t, num, selected, line, anchor, cen
     if (c) {
       const sx = view.x + c.x * view.k
       const sy = view.y + (c.y + NODE_H / 2) * view.k
-      if (auto !== undefined || sx < fr.x0 + NODE_W / 2 || sx > fr.x1 - NODE_W / 2 || sy > fr.y1) at(view, id!, c.x, c.y + NODE_H / 2)
+      if (auto !== undefined || sx < fr.x0 + NODE_W / 2 || sx > fr.x1 - NODE_W / 2 || sy < fr.y0 || sy > fr.y1) at(view, id!, c.x, c.y + NODE_H / 2)
     }
   }
 

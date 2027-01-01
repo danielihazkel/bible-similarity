@@ -6,6 +6,7 @@ import { HebrewText } from '../components/HebrewText'
 import { ErrorBox, Loading, PageWait } from '../components/Status'
 import { UnitName } from '../components/UnitName'
 import { useLocale } from '../context/localeContext'
+import { BROWSE } from '../lib/nav'
 import { verseRef } from '../lib/names'
 import { unitLink } from '../lib/links'
 import { useQueryParams } from '../lib/urlState'
@@ -33,7 +34,7 @@ export function BookPage() {
   return (
     <div className="page">
       <p className="crumbs">
-        <Link to="/">{m.units.books}</Link> › {m.units.sections[book.section] ?? book.section}
+        <Link to={BROWSE}>{m.units.books}</Link> › {m.units.sections[book.section] ?? book.section}
       </p>
       <h1>
         <UnitName en={book.name} he={book.he_name} big spaced />

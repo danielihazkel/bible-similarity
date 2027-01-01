@@ -379,6 +379,30 @@ def test_service_worker_network_only_matches_no_store():
         assert not re.match(pattern, f"http://127.0.0.1:8000{path}"), path
 
 
+def test_web_dist_clip_in_parts(built):
+    """A clip of the front page (D173): an iPhone asks for a video in parts and plays nothing
+    without them, so a range is a 206 of those very bytes, never compressed."""
+    cfg, _ = built
+    dist = Path(cfg["paths"]["web_dist"])
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>viewer</html>", encoding="utf-8")
+    clip = bytes(range(256)) * 64
+    (dist / "assets" / "clip-1a2b.mp4").write_bytes(clip)
+    client = TestClient(create_app(cfg, encoder=fake_encoder, log=lambda _: None))
+    gzip = {"accept-encoding": "gzip"}
+    r = client.get("/assets/clip-1a2b.mp4", headers={**gzip, "range": "bytes=0-1"})
+    assert r.status_code == 206 and r.content == clip[:2]
+    assert r.headers["content-range"] == f"bytes 0-1/{len(clip)}"
+    assert r.headers["content-type"] == "video/mp4"
+    r = client.get("/assets/clip-1a2b.mp4", headers={**gzip, "range": "bytes=5000-"})
+    assert r.status_code == 206 and r.content == clip[5000:]
+    assert "content-encoding" not in r.headers
+    r = client.get("/assets/clip-1a2b.mp4", headers=gzip)
+    assert r.status_code == 200 and r.content == clip
+    assert "content-encoding" not in r.headers and r.headers["accept-ranges"] == "bytes"
+    assert "immutable" in r.headers["cache-control"]
+
+
 def test_web_dist_missing(client):
     assert client.get("/").status_code == 404
     assert client.get("/api/books").status_code == 200

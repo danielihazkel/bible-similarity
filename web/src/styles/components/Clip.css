@@ -1,0 +1,93 @@
+/* Clip.tsx: a recording of the site in a frame, its steps under it (the front page, D173) */
+
+.clip-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+
+.clip-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip-button {
+  position: absolute;
+  bottom: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-round);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.clip-button:hover {
+  background: var(--accent-soft);
+}
+
+.clip-button svg {
+  fill: currentcolor;
+}
+
+.clip-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.clip-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.clip-steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-round);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.clip-steps li.on {
+  color: var(--text);
+}
+
+.clip-steps li.on::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+/* one under the other on a phone, so a step never jumps to another line */
+
+@media (max-width: 720px) {
+  .clip-narrow {
+    width: 100%;
+    max-width: 24.5rem;
+    margin-inline: auto;
+  }
+  .clip-steps {
+    flex-direction: column;
+  }
+}

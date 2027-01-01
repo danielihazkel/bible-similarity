@@ -30,6 +30,9 @@ The Hebrew catalogs (`web/src/i18n/he.ts`, `web/src/i18n/pages/he/`) are an inte
 | the map page | מקומות על המפה | מקומות במפה |
 | synopses (the page) | סינופסיסים | סינופסיס |
 | continue (the start page) | המשיכו מכאן | המשך |
+| start reading (the front page) | התחילו לקרוא | התחלת קריאה |
+| try it yourself | נסו בעצמכם | נסו זאת |
+| a clip (a short recording) | סרטון | קליפ |
 | zoom (the control group) | הגדלה והקטנה | הגדלה (the zoom-in button) |
 | pin (a page, a hit), pinned | נעיצה, נעוצים | הצמדה, מוצמדים (צמד is a pair) |
 | the top bar | הסרגל העליון | סרגל הכלים |

@@ -140,7 +140,7 @@ afterEach(() => {
 describe('BooksPage', () => {
   it('groups the books by section and links each to its page', async () => {
     mockApi(true)
-    renderAt('/', <Route path="/" element={<BooksPage />} />)
+    renderAt('/browse', <Route path="/browse" element={<BooksPage />} />)
     expect(await screen.findByRole('heading', { name: /Torah/ })).toBeTruthy()
     expect(screen.getByRole('heading', { name: /Writings/ })).toBeTruthy()
     expect(screen.getByRole('link', { name: /^תהלים\s*Psalms/ }).getAttribute('href')).toBe('/browse/26')
@@ -150,7 +150,7 @@ describe('BooksPage', () => {
 describe('Hebrew interface', () => {
   it('names the sections and books in Hebrew only', async () => {
     mockApi(true)
-    renderAt('/', <Route path="/" element={<BooksPage />} />, 'he')
+    renderAt('/browse', <Route path="/browse" element={<BooksPage />} />, 'he')
     expect(await screen.findByRole('heading', { name: 'תורה' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'עיון' })).toBeTruthy()
     expect(screen.queryByText('Genesis')).toBeNull()

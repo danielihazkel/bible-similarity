@@ -29,8 +29,12 @@ const sectioned = (key: GroupKey, sections: NavSection[]): NavGroup => ({
 })
 export type NavEntry = NavItem | NavGroup
 
+/** The reader's own start page: the way back in and the books (`pages/BooksPage.tsx`). The address
+ * `/` is the front page, which the brand links to (D173). */
+export const BROWSE = '/browse'
+
 export const NAV: NavEntry[] = [
-  { to: '/', key: 'browse' },
+  { to: BROWSE, key: 'browse' },
   { to: '/findings', key: 'findings' },
   { to: '/search', key: 'search' },
   { to: '/compare', key: 'compare' },

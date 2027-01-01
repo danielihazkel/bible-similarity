@@ -14,6 +14,18 @@ Finished milestones (M0–M141, M144–M146, H1–H5) are in [TASKS_DONE.md](TAS
 
 ---
 
+## M183: A front page with clips (D173)
+Asked for by the owner for the public site (2027-01-01): a first page that says what the site is, shows its main features, and clips of how to use them.
+
+- [x] `/` is the front page; the start page and the books at `/browse` (the nav's first item, the breadcrumb, the recent lists, the installed app's `start_url`)
+- [x] `pages/FrontPage.tsx`, English and Hebrew; a line of the last passages for a returning reader
+- [x] `components/Clip.tsx`: fetched near the window, plays on screen, a pause button, still under reduced motion or data saving, the steps as a list
+- [x] `web/scripts/clips.mjs` (`npm run clips`): five clips, two languages, two sizes, from a `--no-nc` bundle; committed in `web/src/assets/clips/`
+- [x] Found while recording, on a phone: the unit page's section links shrank over each other; the family tree put the person chosen half off the screen, under the search field
+- [x] Checks: vitest, the fixture e2e (front page: links, play and pause, nothing fetched early, axe, touch), the public and Docker checks, a clip served in byte ranges
+
+✔ A first visitor learns what the site does and how to use four of its features without leaving the page.
+
 ## Series P (chosen 2026-12-10): the order of work is M178 → M182, one milestone at a time
 
 Chosen by the owner from a survey of the docs, the pipeline and the viewer: a licence and a release, three analyses, a phone round. Not chosen: pericope lists, a labelling sprint, a test run for the model in use, backup and restore of the personal data, the split of `api/hooks.ts`, more tours. Dropped: words in sevens, which §16.2 already tested (`leitwort_numbers`, the divisors 6 to 13). Every analysis milestone as M163–M166 were: every tunable value in `configs/default.yaml`, the claims and the known answers fixed in config before the first run, a `Source` in `store/analyses.py`, the tables in `store/schema.sql`, the fixture, Findings and the dossier, an export, the page in both catalogs and its own stylesheet (D150), the stage in `bsim all`; pytest, vitest, fixture e2e with axe, smoke on the real build.

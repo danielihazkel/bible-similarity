@@ -2,9 +2,11 @@ import { lazy } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { useT } from './context/localeContext'
-import { BooksPage } from './pages/BooksPage'
+import { BROWSE } from './lib/nav'
+import { FrontPage } from './pages/FrontPage'
 
-// pages load on first visit (the landing page ships with the app)
+// pages load on first visit (the front page ships with the app)
+const BooksPage = lazy(() => import('./pages/BooksPage').then((m) => ({ default: m.BooksPage })))
 const FindingsPage = lazy(() => import('./pages/FindingsPage').then((m) => ({ default: m.FindingsPage })))
 const CitationsPage = lazy(() => import('./pages/CitationsPage').then((m) => ({ default: m.CitationsPage })))
 const KetivPage = lazy(() => import('./pages/KetivPage').then((m) => ({ default: m.KetivPage })))
@@ -87,7 +89,7 @@ function NotFound() {
   const m = useT()
   return (
     <p className="status">
-      {m.site.notFound} <Link to="/">{m.site.backToBooks}</Link>.
+      {m.site.notFound} <Link to={BROWSE}>{m.site.backToBooks}</Link>.
     </p>
   )
 }
@@ -97,7 +99,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<BooksPage />} />
+          <Route index element={<FrontPage />} />
+          <Route path="browse" element={<BooksPage />} />
           <Route path="browse/:bookId" element={<BookPage />} />
           <Route path="unit/:unitId" element={<UnitPage />} />
           <Route path="compare" element={<ComparePage />} />

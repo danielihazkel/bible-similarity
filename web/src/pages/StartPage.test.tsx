@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// M170: the start page (`/`): the jump field, Continue, the pinned pages, the notebook's latest, the books
+// M170: the start page (`/browse`): the jump field, Continue, the pinned pages, the notebook's latest, the books
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
@@ -63,9 +63,9 @@ function renderHome({ locale = 'en', personal = true, notes = [] as NotebookEntr
   const view = render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <LocaleProvider initial={locale}>
-        <MemoryRouter initialEntries={['/']}>
+        <MemoryRouter initialEntries={['/browse']}>
           <Routes>
-            <Route path="/" element={<BooksPage />} />
+            <Route path="/browse" element={<BooksPage />} />
             <Route path="*" element={<Location />} />
           </Routes>
         </MemoryRouter>
