@@ -57,8 +57,12 @@ const SEARCH: SearchResponse = {
       verse: verse(1, ['אָמַר', 'נָבָל']),
       label_en: 'Psalms 14:1',
       label_he: 'תהלים יד א',
+      marks: [1],
+      found: 1,
     },
   ],
+  n_words: 1,
+  not_found: [{ word: 'נבאל', near: [{ word: 'נבל', query: 'נבל', n_verses: 30 }] }],
 }
 const COMPARE: CompareResponse = {
   a: unit('c:26:14', 'Psalms 14', 1, 1),
@@ -169,6 +173,24 @@ describe('Hebrew interface', () => {
 })
 
 describe('SearchPage', () => {
+  it('marks the words found, says how many, and offers words close to one not found', async () => {
+    mockApi(true)
+    const { container } = renderAt('/search?q=נבל&mode=lexical&k=20', <Route path="/search" element={<SearchPage />} />)
+    expect(await screen.findByText('Psalms 14:1')).toBeTruthy()
+    expect(container.querySelector('.hit-text .w-shared')!.textContent).toContain('נָבָל')
+    expect(screen.getByText('word found')).toBeTruthy()
+    expect(container.querySelector('.hit .score')).toBeNull() // no number that says nothing
+    expect(screen.getByText(/No verse has the word “נבאל”/)).toBeTruthy()
+    const near = new URL(container.querySelector<HTMLAnchorElement>('.near-words a')!.href)
+    expect([near.searchParams.get('q'), near.searchParams.get('k')]).toEqual(['נבל', '20'])
+  })
+
+  it('shows what can be searched for where nothing is', async () => {
+    mockApi(true)
+    renderAt('/search', <Route path="/search" element={<SearchPage />} />)
+    expect((await screen.findAllByRole('listitem')).length).toBe(3)
+  })
+
   it('waits for the semantic encoder while it is still loading', async () => {
     const calls = mockApi(false)
     renderAt('/search?q=נבל', <Route path="/search" element={<SearchPage />} />)

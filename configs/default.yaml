@@ -2343,6 +2343,7 @@ serve:                        # `bsim serve` (DESIGN.md §10)
     bigrams: true             # surface BM25 also indexes adjacent-token bigrams
     max_query_chars: 500
     max_k: 200                # /search returns at most this many verses (ranked past retrieval.k)
+    suggestions: 3            # words of the Tanakh offered for a word it does not have
     query_cache: 256          # query embeddings kept in memory (LRU) for repeated searches
 
 deploy:                       # `bsim deploy-bundle`: what a public read-only server needs, nothing personal (DESIGN.md §10.3, docs/DEPLOY.md)

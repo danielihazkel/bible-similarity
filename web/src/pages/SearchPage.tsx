@@ -4,17 +4,46 @@ import { useBooks, useEncoderStatus, useResolve, useSearch, useServer } from '..
 import { BookSelect, KSelect, ModeToggle } from '../components/Controls'
 import { HebrewKeypad } from '../components/HebrewKeypad'
 import { CopyPassage } from '../components/CopyButton'
-import { HebrewText } from '../components/HebrewText'
+import { HebrewPlain, HebrewText } from '../components/HebrewText'
 import { KeepButton } from '../components/NotebookPanel'
+import { ModeHint } from '../components/ModeHint'
 import { ScoreBreakdown } from '../components/ScoreBreakdown'
 import { ErrorBox, Loading } from '../components/Status'
 import { UnitName } from '../components/UnitName'
 import { useLocale, useT } from '../context/localeContext'
 import { hasHebrew } from '../lib/hebrew'
 import { unitLabel } from '../lib/names'
+import { sharedMarks } from '../lib/highlight'
 import { readLink, unitLink } from '../lib/links'
 import { DEFAULT_K, DEFAULT_MODE, parseK, parseMode, SEARCH_K_OPTIONS, SEARCH_MODES, useQueryParams } from '../lib/urlState'
 import '../styles/pages/SearchPage.css'
+
+/** The page's own parameters with another query in them. */
+function withQuery(params: URLSearchParams, q: string): string {
+  const next = new URLSearchParams(params)
+  next.set('q', q)
+  return next.toString()
+}
+
+/** What can be written in the field, each a search of its own. */
+function Examples() {
+  const m = useT()
+  return (
+    <div className="search-examples">
+      <p>{m.search.examplesLead}</p>
+      <ul>
+        {m.search.examples.map((e) => (
+          <li key={e.q}>
+            <Link to={`/search?q=${encodeURIComponent(e.q)}`}>
+              <HebrewPlain text={e.q} />
+            </Link>{' '}
+            <span className="muted">({e.note})</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function SearchPage() {
   const { m, locale } = useLocale()
@@ -50,8 +79,9 @@ export function SearchPage() {
         />
         <BookSelect label={m.search.book} all={m.search.allBooks} books={books.data} value={book} onChange={(v) => update({ book: v })} />
       </div>
+      <ModeHint mode={mode} />
       <p className="muted small">
-        {m.modes.hints[mode]}. {m.search.hint}
+        {m.search.hint}
         {!server.encoder && <> {m.server.encoderOff}</>}
       </p>
 
@@ -85,8 +115,16 @@ export function SearchPage() {
         </p>
       )}
 
-      {!q ? null : !hasHebrew(q) ? (
-        !resolved && <p className="status">{m.search.notRef}</p>
+      {!q ? (
+        <Examples />
+      ) : !hasHebrew(q) ? (
+        !resolved && (
+          <>
+            <p className="status">{m.search.notRef}</p>
+            <p>{m.search.nearRef}</p>
+            <Examples />
+          </>
+        )
       ) : needsEncoder && encoder.error ? null : search.isPending ? (
         <Loading label={encoderLoading ? m.search.waiting : m.search.searching} />
       ) : search.error ? (
@@ -105,8 +143,31 @@ export function SearchPage() {
               </>
             )}
           </p>
+          {search.data.not_found.map((w) => (
+            <p key={w.word} className="near-words">
+              {m.search.notFound(w.word)}
+              {w.near.length > 0 && (
+                <>
+                  {' '}
+                  {m.search.didYouMean}{' '}
+                  {w.near.map((n, i) => (
+                    <span key={n.word}>
+                      {i > 0 && ' · '}
+                      <Link to={`/search?${withQuery(params, n.query)}`}>
+                        <HebrewPlain text={n.word} />
+                      </Link>{' '}
+                      <span className="muted small">({m.search.inVerses(n.n_verses)})</span>
+                    </span>
+                  ))}
+                </>
+              )}
+            </p>
+          ))}
           {search.data.hits.length === 0 ? (
-            <p className="status">{m.search.noMatches}</p>
+            <>
+              <p className="status">{m.search.noMatches}</p>
+              <Examples />
+            </>
           ) : (
             <ol className="hits">
               {search.data.hits.map((h) => (
@@ -116,7 +177,8 @@ export function SearchPage() {
                     <Link className="hit-ref" to={unitLink(`v:${h.verse.verse_id}`)}>
                       <UnitName en={h.label_en} he={h.label_he} />
                     </Link>
-                    <ScoreBreakdown hit={h} mode={search.data.mode} />
+                    {h.found > 0 && <span className="close-tag">{m.search.found(h.found, search.data.n_words)}</span>}
+                    {mode !== 'lexical' && <ScoreBreakdown hit={h} mode={search.data.mode} />}
                     <span className="hit-actions">
                       <Link className="linkish" to={readLink(`v:${h.verse.verse_id}`)} title={m.hit.readTitle}>
                         {m.hit.read}
@@ -126,7 +188,7 @@ export function SearchPage() {
                     </span>
                   </div>
                   <p className="hit-text">
-                    <HebrewText verse={h.verse} />
+                    <HebrewText verse={h.verse} highlight={sharedMarks(h.marks)} />
                   </p>
                 </li>
               ))}

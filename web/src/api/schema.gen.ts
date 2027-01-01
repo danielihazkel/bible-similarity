@@ -8683,6 +8683,15 @@ export interface components {
             /** Known */
             known: boolean;
         };
+        /** NearWord */
+        NearWord: {
+            /** Word */
+            word: string;
+            /** Query */
+            query: string;
+            /** N Verses */
+            n_verses: number;
+        };
         /** NeighbourEdge */
         NeighbourEdge: {
             /** A */
@@ -8767,6 +8776,16 @@ export interface components {
             communities: components["schemas"]["NetworkCommunity"][];
             /** Central */
             central: components["schemas"]["NetworkNode"][];
+        };
+        /**
+         * NotFound
+         * @description A word of the query that no verse has, and the Tanakh's words spelled most like it.
+         */
+        NotFound: {
+            /** Word */
+            word: string;
+            /** Near */
+            near: components["schemas"]["NearWord"][];
         };
         /**
          * NoteIn
@@ -10902,6 +10921,16 @@ export interface components {
             label_en: string;
             /** Label He */
             label_he: string;
+            /**
+             * Marks
+             * @default []
+             */
+            marks: number[];
+            /**
+             * Found
+             * @default 0
+             */
+            found: number;
         };
         /** SearchResponse */
         SearchResponse: {
@@ -10920,6 +10949,16 @@ export interface components {
             mode: "lexical" | "semantic" | "fused" | "structural" | "domain" | "syntax" | "teamim";
             /** K */
             k: number;
+            /**
+             * N Words
+             * @default 0
+             */
+            n_words: number;
+            /**
+             * Not Found
+             * @default []
+             */
+            not_found: components["schemas"]["NotFound"][];
             /** Hits */
             hits: components["schemas"]["SearchHit"][];
         };
