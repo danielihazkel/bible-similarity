@@ -2,6 +2,7 @@
 // shape (checked by tsc). Static text is a string; text with values is a function, which formats
 // its own numbers and plurals. Scripture is never translated: these are interface strings only.
 
+import { countEn } from './fmt'
 import type { ovEn } from './pages/overview'
 import type { parEn } from './pages/parallels'
 import type { patEn } from './pages/patterns'
@@ -55,6 +56,7 @@ import type { splEn } from './pages/spelling'
 import type { tmEn } from './pages/teamim'
 import type { glossEn } from './pages/glossary'
 import type { frEn } from './pages/front'
+import type { hdEn } from './pages/head'
 import type { trEn } from './pages/tours'
 import type { wkEn } from './pages/week'
 import type { fwEn } from './pages/frameworks'
@@ -115,7 +117,11 @@ const core = {
       lexicon: 'Word senses and semantic domains: UBS Dictionary of Biblical Hebrew, SDBH (CC BY-SA 4.0); name types: OpenScriptures HebrewLexicon (CC BY 4.0).',
       syntax: 'Clauses, phrases and speech: ETCBC, BHSA (CC BY-NC 4.0).',
     },
-    notFound: 'Page not found.',
+    notFound: 'Page not found',
+    notFoundHint: 'Look for a passage, a word, a person, a place or a page:',
+    chapterOf: (book: string, chapter: number) => `${book} ${chapter}`,
+    bookLength: (book: string, n: number) => `${book} has ${countEn(n, 'chapter', 'chapters')}. The last one:`,
+    chapterLength: (chapter: string, n: number) => `${chapter} has ${countEn(n, 'verse', 'verses')}. The whole chapter:`,
     backToBooks: 'Back to the books',
   },
 
@@ -670,6 +676,7 @@ export interface Groups {
   wt: typeof wtEn
   gloss: typeof glossEn
   fr: typeof frEn
+  hd: typeof hdEn
   tr: typeof trEn
   wk: typeof wkEn
   wb: typeof wbEn

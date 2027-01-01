@@ -55,12 +55,20 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    Response,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bsim.api import queries
 from bsim.api.addresses import Addresses
+from bsim.api.heads import Cards, Heads
 from bsim.api.patterns import WordTable
 from bsim.api.search import (
     BackgroundEncoder,
@@ -553,6 +561,8 @@ def create_app(
             response = Response(status_code=304, headers={"ETag": etag})  # the handler is skipped
         else:
             response = await call_next(request)
+        if path.startswith("/api/"):  # a search engine may read it to run the viewer, not list it
+            response.headers["X-Robots-Tag"] = "noindex"
         response.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - t0) * 1000:.1f}"
         if request.method == "GET" and response.status_code == 200:
             if path.startswith(NO_STORE_PATHS):
@@ -603,7 +613,39 @@ def _mount_web(app: FastAPI, dist: Path, log: Log) -> None:
     root = dist.resolve()
     app.mount("/assets", StaticFiles(directory=dist / "assets", check_dir=False), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    state: ServeState = app.state.serve
+    serve = state.cfg["serve"]
+    heads = Heads(dist, state.addresses, serve["main_url"], serve["personal"])
+    cards = Cards(heads, LruCache(serve["card_cache"]))
+
+    @app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+    def robots() -> Response:
+        return Response(heads.robots(), media_type="text/plain")
+
+    @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+    @app.api_route("/sitemaps/{name}.xml", methods=["GET", "HEAD"], include_in_schema=False)
+    def sitemap(name: str | None = None) -> Response:
+        lines = heads.sitemap(name)
+        if lines is None:
+            raise HTTPException(status_code=404, detail="Not Found")
+        return StreamingResponse(lines, media_type="application/xml")
+
+    @app.api_route("/cards/{path:path}.png", methods=["GET", "HEAD"], include_in_schema=False)
+    def card(path: str) -> Response:
+        """The picture of a shared link (D175): of a passage that exists, so nobody can have the
+        site draw words of their own."""
+        conn = state.acquire()
+        try:
+            png = cards.draw(conn, path)
+        finally:
+            state.release(conn)
+        if png is None:
+            raise HTTPException(status_code=404, detail="Not Found")
+        return Response(
+            png, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"}
+        )
+
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(path: str, request: Request) -> Response:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
@@ -615,11 +657,22 @@ def _mount_web(app: FastAPI, dist: Path, log: Log) -> None:
         if found:
             again = f.name in ("sw.js", "index.html")
             return FileResponse(f, headers=REVALIDATE if again else None)
-        to = app.state.serve.addresses.redirect(path, request.url.query)
+        to = state.addresses.redirect(path, request.url.query)
         if to is not None:  # the page has a readable address (D174)
             return Response(
                 status_code=301, headers={"Location": to, "Cache-Control": "public, max-age=3600"}
             )
-        return FileResponse(index, headers=REVALIDATE)
+        heads.refresh()
+        if heads.texts is None:
+            return FileResponse(index, headers=REVALIDATE)
+        parts = [p for p in path.split("/") if p]
+        loc = "en" if parts and parts[0] == "en" else "he"
+        conn = state.acquire()
+        try:
+            page = heads.page(conn, parts[1:] if loc == "en" else parts, request.url.query, loc)
+        finally:
+            state.release(conn)
+        html = heads.html(page, loc, str(request.base_url))
+        return HTMLResponse(html, status_code=page.status, headers=REVALIDATE)
 
     log(f"viewer: {dist}")

@@ -2253,6 +2253,7 @@ serve:                        # `bsim serve` (DESIGN.md §10)
   max_compare_verses: 300     # /compare refuses units longer than this (each side)
   structure_cache: 256        # /structure/{unit}: responses kept in memory (LRU; deterministic)
   gzip_min_bytes: 1000        # responses at least this large are gzip-compressed
+  card_cache: 64              # /cards: pictures of shared links kept in memory (LRU; about 60 KB each)
   api_max_age: 300            # Cache-Control max-age (s) of GET /api responses (data is read-only)
   sqlite_cache_mb: 64         # per-connection page cache; the DB file is also memory-mapped
   sqlite_pool: 4              # idle read-only connections kept between requests (keeps their cache)

@@ -150,6 +150,12 @@ export function unitAt(parts: string[]): string | undefined {
   return k === undefined ? undefined : `s:${k}`
 }
 
+/** How many verses a chapter has; nothing when there is no such chapter (or no answer yet). */
+export const versesIn = (book: number, chapter: number): number | undefined => index?.canon.books[book]?.verses[chapter - 1] || undefined
+
+/** How many chapters a book has; nothing before the answer is there. */
+export const chaptersIn = (book: number): number | undefined => index?.canon.books[book]?.verses.length
+
 /** The book an address starts with. */
 export const bookAt = (slug: string): number | undefined => index?.bookOf.get(slug)
 

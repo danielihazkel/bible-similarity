@@ -8,7 +8,7 @@
 //   cross-reference הפניה · Sefaria ספריא
 
 import { hebrewNumeral } from '../lib/hebrew'
-import { countHe, numHe } from './fmt'
+import { countHe, inHe, numHe } from './fmt'
 import type { Messages } from './en'
 import { ovHe } from './pages/he/overview'
 import { parHe } from './pages/he/parallels'
@@ -63,6 +63,7 @@ import { splHe } from './pages/he/spelling'
 import { tmHe } from './pages/he/teamim'
 import { glossHe } from './pages/he/glossary'
 import { frHe } from './pages/he/front'
+import { hdHe } from './pages/he/head'
 import { trHe } from './pages/he/tours'
 import { wkHe } from './pages/he/week'
 import { fwHe } from './pages/he/frameworks'
@@ -123,7 +124,11 @@ export const he: Messages = {
       lexicon: 'מובני מילים ותחומי משמעות: SDBH של חבר אגודות התנ״ך (CC BY-SA 4.0); סוגי שמות: OpenScriptures HebrewLexicon ‏(CC BY 4.0).',
       syntax: 'פסוקיות, צירופים ודיבור: ETCBC, ‏BHSA ‏(CC BY-NC 4.0).',
     },
-    notFound: 'הדף לא נמצא.',
+    notFound: 'הדף לא נמצא',
+    notFoundHint: 'חפשו קטע, מילה, אדם, מקום או עמוד:',
+    chapterOf: (book: string, chapter: number) => `${book} ${hebrewNumeral(chapter)}`,
+    bookLength: (book: string, n: number) => `${inHe(book)} יש ${countHe(n, 'פרק אחד', 'שני פרקים', 'פרקים')}. האחרון:`,
+    chapterLength: (chapter: string, n: number) => `${inHe(chapter)} יש ${countHe(n, 'פסוק אחד', 'שני פסוקים', 'פסוקים')}. הפרק כולו:`,
     backToBooks: 'חזרה לספרים',
   },
 
@@ -657,6 +662,7 @@ export const he: Messages = {
   wt: wtHe,
   gloss: glossHe,
   fr: frHe,
+  hd: hdHe,
   tr: trHe,
   wk: wkHe,
   wb: wbHe,

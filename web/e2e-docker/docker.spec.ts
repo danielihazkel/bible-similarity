@@ -61,3 +61,19 @@ test('a clip of the front page plays (D173)', async ({ page }) => {
   await clip.locator('.clip-frame').evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await expect.poll(() => clip.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5)
 })
+
+test('a link has a title and a picture of its own, and what is no page is not found (D174, D175)', async ({ request }) => {
+  const html = await (await request.get('/psalms/14/2')).text()
+  expect(html).toContain('<title>תהילים יד:ב')
+  const picture = /property="og:image" content="([^"]+)"/.exec(html)![1]
+  const png = await request.get(new URL(picture).pathname)
+  expect([png.status(), png.headers()['content-type']]).toEqual([200, 'image/png'])
+  const old = await request.get('/unit/c%3A26%3A13', { maxRedirects: 0 })
+  expect(old.status()).toBe(301)
+  for (const path of ['/psalms/151', '/nowhere', '/cards/nowhere/1.png', '/sitemaps/nowhere.xml']) expect((await request.get(path)).status(), path).toBe(404)
+  const robots = await (await request.get('/robots.txt')).text()
+  const main = /^Sitemap: (\S+)$/m.exec(robots)
+  if (!main) return expect(robots).toContain('Disallow: /\n') // a server without a main address
+  const sitemap = await request.get(new URL(main[1]).pathname)
+  expect(await sitemap.text()).toContain('<sitemapindex')
+})
