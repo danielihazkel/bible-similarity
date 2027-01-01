@@ -63,7 +63,7 @@ from bsim.api.routes._common import (
     unprocessable,
     verse_or_404,
 )
-from bsim.api.search import EncoderLoading, EncoderUnavailable
+from bsim.api.search import EncoderLoading, EncoderUnavailable, found_words, suggestions
 from bsim.api.search import search as run_search
 from bsim.config import resolve_path
 from bsim.retrieve.fusion import final_systems
@@ -356,11 +356,15 @@ def search(
     vids = df.tgt.tolist()
     verses = queries.verses_by_id(conn, vids)
     labels = queries.verse_labels(conn, vids)
+    min_root = state.cfg["serve"]["search"]["min_root_letters"]
     hits = []
     for row in df.to_dict("records"):
         vid = int(row["tgt"])
+        marks, found = found_words(tokens, verses[vid]["display_tokens"], min_root)
         hits.append(
             SearchHit(
+                marks=marks,
+                found=found,
                 rank=int(row["rank"]),
                 score=float(row["score"]),
                 lex_score=num(row.get("lex_score"), float),
@@ -376,6 +380,10 @@ def search(
         "query": q,
         "normalized": normalized,
         "tokens": tokens,
+        "n_words": len(set(tokens)),
+        "not_found": suggestions(
+            state.surface, normalized, state.cfg["serve"]["search"]["suggestions"]
+        ),
         "mode": mode,
         "k": k,
         "book": book,

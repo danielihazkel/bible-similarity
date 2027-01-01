@@ -162,6 +162,21 @@ class SearchHit(Breakdown):
     verse: Verse
     label_en: str
     label_he: str
+    marks: list[int] = []  # the verse's display tokens that are words of the query
+    found: int = 0  # how many of the query's different words (`SearchResponse.n_words`) it has
+
+
+class NearWord(ApiModel):
+    word: str
+    query: str  # the whole query with it in the place of the word not found
+    n_verses: int
+
+
+class NotFound(ApiModel):
+    """A word of the query that no verse has, and the Tanakh's words spelled most like it."""
+
+    word: str
+    near: list[NearWord]
 
 
 class SearchResponse(ApiModel):
@@ -171,6 +186,8 @@ class SearchResponse(ApiModel):
     tokens: list[str]  # lexical tokens after prefix stripping (bigrams not listed)
     mode: Mode
     k: int
+    n_words: int = 0  # the query's different words
+    not_found: list[NotFound] = []
     hits: list[SearchHit]
 
 

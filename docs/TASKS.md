@@ -28,6 +28,13 @@ Phase 1 of a roadmap a friend of the owner's wrote for the public site, as plann
 
 ✔ Every link in the site names its passage, and every old link still opens the same page.
 
+## M187: Search (D177)
+- [x] The words found marked; how many of the query's words a verse has
+- [x] Nearest spellings for a word no verse has; a limit on how many are looked up
+- [x] Worked examples on an empty search, a search without results and a reference that is none
+
+✔ אלוהים finds its verses.
+
 ## M186: Scores in plain words (D176)
 - [x] The linked share by wording and meaning measured on dev; levels for verses and chapters in the config, none for paragraphs and parashot
 - [x] `api/closeness.py`; `close` on each hit of `/similar`, the same whatever the list

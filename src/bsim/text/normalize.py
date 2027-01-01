@@ -12,6 +12,7 @@ import re
 
 MAQAF = "\u05be"
 FINALS = str.maketrans("ךםןףץ", "כמנפצ")
+_TO_FINAL = str.maketrans("כמנפצ", "ךםןףץ")
 
 _NON_LETTER = re.compile(r"[^\u05d0-\u05ea\s]")
 _SPACES = re.compile(r"\s+")
@@ -25,6 +26,11 @@ def consonantal(s: str) -> str:
 
 def fold_finals(s: str) -> str:
     return s.translate(FINALS)
+
+
+def unfold_final(word: str) -> str:
+    """The last letter back in its final form (אברהמ -> אברהם): a folded word as it is written."""
+    return word[:-1] + word[-1:].translate(_TO_FINAL)
 
 
 def match_key(word: str) -> str:

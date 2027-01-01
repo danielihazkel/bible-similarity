@@ -8,3 +8,16 @@
   padding: var(--space-4) var(--space-6);
   font-weight: 600;
 }
+
+.near-words {
+  margin: var(--space-3) 0;
+}
+
+.search-examples ul {
+  margin: var(--space-3) 0;
+  padding-inline-start: 1.4em;
+}
+
+.search-page .hit .close-tag {
+  cursor: default;
+}

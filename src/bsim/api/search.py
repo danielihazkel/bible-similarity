@@ -20,6 +20,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,7 @@ import scipy.sparse as sp
 from bsim.lexical.bm25 import Bm25Index, build_bm25
 from bsim.lexical.tokens import with_bigrams
 from bsim.retrieve.fusion import rrf
-from bsim.text.normalize import consonantal, fold_finals, strip_prefix
+from bsim.text.normalize import consonantal, fold_finals, strip_prefix, unfold_final
 
 Encoder = Callable[[list[str]], np.ndarray]  # texts -> float32 [n, d], L2-normalized
 
@@ -59,6 +60,96 @@ class SurfaceIndex:
         if not cols:
             return np.zeros(self.doc_t.shape[1], dtype=np.float32)
         return np.asarray(self.doc_t[cols].sum(axis=0), dtype=np.float32).ravel()
+
+    def n_verses(self, token: str) -> int:
+        i = self.terms.get(token)
+        return 0 if i is None else int(self.doc_t.indptr[i + 1] - self.doc_t.indptr[i])
+
+    @cached_property
+    def longest(self) -> int:
+        """Letters in the longest word (a pair of words is a term too, with a `_` between)."""
+        return max((len(t) for t in self.terms if "_" not in t), default=0)
+
+    def near(self, token: str, n: int) -> list[str]:
+        """The `n` words of the Tanakh spelled most like a word it does not have: a vowel letter
+        more or less first, then one letter off, then (five letters and up) two; the commoner
+        first. A word more than two letters longer than any of them is near none, and is not
+        looked up: the spellings to try grow with the square of its length."""
+        if len(token) > self.longest + 2:
+            return []
+        best: dict[str, float] = {}
+        for cand, cost in _edits(token).items():
+            if cand in self.terms:
+                best[cand] = cost
+        if len(best) < n and len(token) >= 5:
+            for one, cost in _edits(token).items():
+                for cand, more in _edits(one).items():
+                    if cand in self.terms and cost + more < best.get(cand, 9):
+                        best[cand] = cost + more
+        best.pop(token, None)
+        found = [c for c in best if len(c) >= self.min_root]
+        return sorted(found, key=lambda c: (best[c], -self.n_verses(c), c))[:n]
+
+
+_LETTERS = "אבגדהוזחטיכלמנסעפצקרשת"
+_VOWEL_LETTERS = "וי"
+
+
+def _edits(word: str) -> dict[str, float]:
+    """Every string one letter off `word` (dropped, added, changed, two swapped), with its cost:
+    half for a vowel letter more or less (full or defective spelling), else one."""
+    out: dict[str, float] = {}
+
+    def put(s: str, cost: float) -> None:
+        out[s] = min(cost, out.get(s, 9))
+
+    for i in range(len(word) + 1):
+        a, b = word[:i], word[i:]
+        for c in _LETTERS:
+            put(a + c + b, 0.5 if c in _VOWEL_LETTERS else 1)
+            if b:
+                put(a + c + b[1:], 1)
+        if b:
+            put(a + b[1:], 0.5 if b[0] in _VOWEL_LETTERS else 1)
+        if len(b) > 1:
+            put(a + b[1] + b[0] + b[2:], 1)
+    out.pop(word, None)
+    return out
+
+
+def found_words(
+    tokens: list[str], display_tokens: list[str], min_root: int
+) -> tuple[list[int], int]:
+    """(the display tokens of a verse that are words of the query, how many of the query's
+    different words the verse has)."""
+    wanted = set(tokens)
+    marks, seen = [], set()
+    for i, word in enumerate(display_tokens):
+        hit = wanted.intersection(search_tokens(word, min_root))
+        if hit:
+            marks.append(i)
+            seen |= hit
+    return marks, len(seen)
+
+
+def suggestions(surface: SurfaceIndex, normalized: str, n: int) -> list[dict[str, Any]]:
+    """Per word of the query that no verse has: the words most like it, as they would be typed
+    (`query`: the whole query with one of them in its place). At most `n` words are looked up."""
+    words = normalized.split()
+    out = []
+    for i, word in enumerate(words):
+        tokens = search_tokens(word, surface.min_root)
+        if not tokens or tokens[0] in surface.terms or word in words[:i]:
+            continue
+        near = []
+        for token in surface.near(tokens[0], n):
+            spelled = unfold_final(token)
+            query = " ".join(spelled if w == word else w for w in words)
+            near.append({"word": spelled, "query": query, "n_verses": surface.n_verses(token)})
+        out.append({"word": word, "near": near})
+        if len(out) == n:
+            break
+    return out
 
 
 def build_surface_index(

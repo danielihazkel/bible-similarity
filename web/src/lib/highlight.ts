@@ -8,6 +8,11 @@ export function diffHighlight(marks: Record<string, DiffOp> | undefined): Highli
   return new Map(Object.entries(marks ?? {}).map(([i, op]) => [Number(i), `diff-${op}` as Mark]))
 }
 
+/** The words found by a search, marked as shared words are. */
+export function sharedMarks(tokens: number[]): Highlight {
+  return new Map(tokens.map((i) => [i, 'shared' as Mark]))
+}
+
 /**
  * Display-token highlights for one side of an `/explain` result. A token is `formula` when every
  * shared word on it lies inside a formula; words without a display alignment are skipped.
