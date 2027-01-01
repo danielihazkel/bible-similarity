@@ -66,7 +66,7 @@ const CLIPS = {
   },
 
   compare: async (r) => {
-    await r.open('/compare?a=c%3A26%3A14&b=c%3A26%3A53')
+    await r.open('/compare?a=psalms.14&b=psalms.53')
     const row = (side, n) => r.page.locator('section.column').nth(side).locator('.align-row').nth(n)
     r.step()
     await r.hold(0.7)
@@ -91,7 +91,7 @@ const CLIPS = {
   },
 
   layers: async (r) => {
-    await r.open('/read/c%3A26%3A29?layers=')
+    await r.open('/read/psalms/29?layers=')
     r.step()
     await r.hold(1.2)
     r.step()

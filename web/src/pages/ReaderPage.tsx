@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useReader, useStructure, useUnit, useUnitParallelism } from '../api/hooks'
 import type { DivineName, PlaceKind, ReaderGap, ReaderResponse, ReaderSpeaker, ReaderVerse, UnitDetail, Verse } from '../api/types'
 import { Segmented } from '../components/Controls'
@@ -17,8 +17,9 @@ import { type Counts, parts } from '../lib/reception'
 import { readLink, unitLink } from '../lib/links'
 import { NARROW, useMedia } from '../lib/media'
 import { verseRef } from '../lib/names'
-import { useQueryParams } from '../lib/urlState'
+import { usePassageId, useQueryParams } from '../lib/urlState'
 import { witnessUrl } from '../lib/witnesses'
+import { NotFoundPage } from './NotFoundPage'
 import '../i18n/pages/divine'
 import '../i18n/pages/ketiv'
 import '../i18n/pages/patterns'
@@ -58,9 +59,10 @@ const SPEAKER_COLOURS = 8
 
 /** The layered reader (§16.39): one unit with the analyses' word-level findings as layers. */
 export function ReaderPage() {
-  const unitId = useParams().unitId!
+  const unitId = usePassageId()
   const { search } = useLocation()
   const detail = useUnit(unitId)
+  if (unitId === undefined) return <NotFoundPage />
   if (detail.isPending || detail.error) return <PageWait className="page reader-page" error={detail.error} />
   const { unit, verses } = detail.data
   // a verse is read in its chapter, at the verse

@@ -9,13 +9,18 @@
     <title>מקבילות בתנ״ך</title>
     <script>
       // the interface language before the first paint (context/localeContext.ts owns the key): Hebrew,
-      // unless English was chosen
+      // unless English was chosen, or nothing was and the address is an English page's
+      var locale = null
       try {
-        if (localStorage.getItem('bsim.locale') === 'en') {
-          document.documentElement.lang = 'en'
-          document.documentElement.dir = 'ltr'
-        }
+        locale = localStorage.getItem('bsim.locale')
       } catch {}
+      if (locale === 'en' || (locale !== 'he' && /^\/en(\/|$)/.test(location.pathname))) {
+        document.documentElement.lang = 'en'
+        document.documentElement.dir = 'ltr'
+      }
+      // what the addresses are built from (lib/address.ts), asked for before the scripts arrive
+      window.bsimCanon = fetch('/api/canon')
+      window.bsimCanon.catch(function () {})
       // the theme before the first paint (lib/theme.ts owns the key): the choice, or the system's
       var theme = null
       try {

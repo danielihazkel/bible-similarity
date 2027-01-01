@@ -60,6 +60,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bsim.api import queries
+from bsim.api.addresses import Addresses
 from bsim.api.patterns import WordTable
 from bsim.api.search import (
     BackgroundEncoder,
@@ -167,6 +168,7 @@ class ServeState:
     _verse_books: np.ndarray | None = None
     _book_ids: frozenset[int] | None = None
     _verse_chapters: np.ndarray | None = None
+    _addresses: Addresses | None = None
     _pool: queue.SimpleQueue = field(default_factory=queue.SimpleQueue)
     _words: WordTable | None = None
     _words_lock: threading.Lock = field(default_factory=threading.Lock)
@@ -263,6 +265,17 @@ class ServeState:
                 conn.close()
             self._verse_chapters = np.array([c for (c,) in rows], dtype=np.int64)
         return self._verse_chapters
+
+    @property
+    def addresses(self) -> Addresses:
+        """The viewer's readable addresses (`api/addresses.py`), read once."""
+        if self._addresses is None:
+            conn = self.connect()
+            try:
+                self._addresses = Addresses(conn)
+            finally:
+                conn.close()
+        return self._addresses
 
     def acquire(self) -> sqlite3.Connection:
         """An idle pooled connection, or a new one."""
@@ -591,7 +604,7 @@ def _mount_web(app: FastAPI, dist: Path, log: Log) -> None:
     app.mount("/assets", StaticFiles(directory=dist / "assets", check_dir=False), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str) -> FileResponse:
+    def spa(path: str, request: Request) -> Response:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
         try:
@@ -602,6 +615,11 @@ def _mount_web(app: FastAPI, dist: Path, log: Log) -> None:
         if found:
             again = f.name in ("sw.js", "index.html")
             return FileResponse(f, headers=REVALIDATE if again else None)
+        to = app.state.serve.addresses.redirect(path, request.url.query)
+        if to is not None:  # the page has a readable address (D174)
+            return Response(
+                status_code=301, headers={"Location": to, "Cache-Control": "public, max-age=3600"}
+            )
         return FileResponse(index, headers=REVALIDATE)
 
     log(f"viewer: {dist}")

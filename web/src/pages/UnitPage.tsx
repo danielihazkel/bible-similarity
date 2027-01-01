@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import {
   useDossier,
   useExplain,
@@ -32,7 +32,8 @@ import { unitLabel, verseRef } from '../lib/names'
 import { clauseBreaks, colonBreaks } from '../lib/cola'
 import { isFound } from '../lib/dossier'
 import { diffHighlight, highlightFor, type Highlight } from '../lib/highlight'
-import { DEFAULT_K, DEFAULT_MODE, MODES, parseExclude, parseK, parseMode, useQueryParams, VERSE_MODES } from '../lib/urlState'
+import { DEFAULT_K, DEFAULT_MODE, MODES, parseExclude, parseK, parseMode, usePassageId, useQueryParams, VERSE_MODES } from '../lib/urlState'
+import { NotFoundPage } from './NotFoundPage'
 import '../i18n/pages/meter'
 import '../i18n/pages/patterns'
 import '../i18n/pages/reader'
@@ -42,8 +43,9 @@ import '../styles/pages/UnitPage.css'
 const ACROSTIC_MAX_Q = 0.05
 
 export function UnitPage() {
-  const unitId = useParams().unitId!
+  const unitId = usePassageId()
   const detail = useUnit(unitId)
+  if (unitId === undefined) return <NotFoundPage />
   if (detail.isPending || detail.error) return <PageWait className="page unit-page" error={detail.error} />
   // key: reset hover / pin state when navigating to another unit
   return <UnitView key={unitId} detail={detail.data} />

@@ -2,6 +2,7 @@
 import { useCallback } from 'react'
 import { type Location, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { Exclude, Mode, UnitType } from '../api/types'
+import { passageAt } from './address'
 
 /** The modes every unit type has a list for (and discoveries). */
 export const MODES: Mode[] = ['lexical', 'semantic', 'fused', 'structural', 'domain', 'syntax']
@@ -94,6 +95,9 @@ export function useQueryParams() {
   )
   return [params, update] as const
 }
+
+/** The passage the address names, or nothing when it names none. */
+export const usePassageId = (): string | undefined => passageAt(useLocation().pathname)?.id
 
 /** A whole number kept in one query parameter (a selection: a cluster, a chapter, a place). Set
  * with a new history entry, so Back undoes it; `undefined` removes it. */

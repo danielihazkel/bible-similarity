@@ -14,6 +14,20 @@ Finished milestones (M0–M141, M144–M146, H1–H5) are in [TASKS_DONE.md](TAS
 
 ---
 
+## Series Q (chosen 2027-01-01): found, shared and understood, M184 → M188
+
+Phase 1 of a roadmap a friend of the owner's wrote for the public site, as planned with the owner: readable addresses, page heads with share cards, scores in plain words, search, filters. Each is published before the next.
+
+## M184: Readable addresses (D174)
+- [x] `api/addresses.py` and `web/src/lib/address.ts`: unit ↔ address, one canon in both tests; on the full database both give the same 27,671 addresses, all different, each read back to its unit
+- [x] `GET /api/canon`; the viewer builds its links from it and keeps it
+- [x] 301 from ids, Hebrew and short names, lone books; the same inside the viewer
+- [x] English under `/en`, Hebrew without a prefix; the switch moves between them, a stored choice wins
+- [x] Compare's `a` / `b` in the same form; the recent passages stored by id
+- [x] Checks: pytest, vitest, the fixture, public and real-data e2e moved to the new addresses, new e2e for redirects and the language
+
+✔ Every link in the site names its passage, and every old link still opens the same page.
+
 ## M183: A front page with clips (D173)
 Asked for by the owner for the public site (2027-01-01): a first page that says what the site is, shows its main features, and clips of how to use them.
 

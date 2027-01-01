@@ -62,14 +62,14 @@ for (const path of PAGES) {
 }
 
 test('a verse lists its similar verses and links to them', async ({ page }) => {
-  await page.goto('/unit/v%3A0')
+  await page.goto('/genesis/1/1')
   const hits = page.locator('.hit')
   await expect(hits.first()).toBeVisible()
   expect(await hits.count()).toBeGreaterThan(0)
 })
 
 test('a verse page says what the analyses found and links to the filtered lists', async ({ page }) => {
-  await page.goto('/unit/v%3A1?found=all')
+  await page.goto('/genesis/1/2?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await expect(bar).toBeVisible()
   await bar.getByRole('link', { name: /parallel with a borrowing estimate/ }).click()
@@ -79,7 +79,7 @@ test('a verse page says what the analyses found and links to the filtered lists'
 })
 
 test('a verse page names its places, its hidden names and its letter value', async ({ page }) => {
-  await page.goto('/unit/v%3A0?found=all')
+  await page.goto('/genesis/1/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: /1 place on the map, most named אמר/ }).click()
   await expect(page).toHaveURL(/\/places\?unit=v%3A0/)
@@ -94,17 +94,17 @@ test('a verse page names its places, its hidden names and its letter value', asy
 })
 
 test('a chapter whose lines fall like a lament links to the stresses of its lines', async ({ page }) => {
-  await page.goto('/unit/v%3A1?found=all')
+  await page.goto('/genesis/1/2?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: /lines fall like a lament/ }).click()
-  await expect(page).toHaveURL(/\/unit\/c%3A0%3A1\?halves=1&meter=1/)
+  await expect(page).toHaveURL(/\/genesis\/1\?halves=1&meter=1/)
   await expect(page.locator('.source .meter-badge').first()).toHaveText('3:1')
   await page.goto('/poetry?view=meter')
   await expect(page.getByRole('heading', { name: 'Does Lamentations fall?' })).toBeVisible()
 })
 
 test('a verse with two words of one root links to them, and on to the root', async ({ page }) => {
-  await page.goto('/unit/v%3A0?found=all')
+  await page.goto('/genesis/1/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: /pair of words of one root/ }).click()
   await expect(page).toHaveURL(/\/roots\?unit=v%3A0/)
@@ -115,9 +115,9 @@ test('a verse with two words of one root links to them, and on to the root', asy
 })
 
 test('the unit page opens the layered reader, whose layers paint the words', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A1')
+  await page.goto('/genesis/1')
   await page.getByRole('link', { name: 'Read with layers' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1$/)
   // speakers and turns are on by default: Genesis 1:2 is spoken, a turn comes before 1:3
   await expect(page.locator('.reader-text .spk')).toHaveCount(2)
   await expect(page.locator('.reader-gap.gap-turn')).toHaveCount(1)
@@ -128,7 +128,7 @@ test('the unit page opens the layered reader, whose layers paint the words', asy
   await page.locator('.reader-text .wp').first().click()
   await expect(page.locator('.reader-text .wp-partner')).toHaveCount(1)
   await page.getByRole('link', { name: /Next/ }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A2\?layers=/)
+  await expect(page).toHaveURL(/\/read\/genesis\/2\?layers=/)
 })
 
 test('gematria: a word in each system, its forms and lemmas, and a verse total from the reader', async ({ page }) => {
@@ -139,7 +139,7 @@ test('gematria: a word in each system, its forms and lemmas, and a verse total f
   // the word's value in each system: one choice of a few (M174)
   await page.locator('.gm-systems').getByRole('radio', { name: /Ordinal/ }).click()
   await expect(page).toHaveURL(/system=ordinal/)
-  await page.goto('/read/c%3A0%3A1?layers=gematria')
+  await page.goto('/read/genesis/1?layers=gematria')
   await expect(page.locator('.reader-text .w-mark').first()).toHaveText('=913')
   await page.locator('.gm-total').first().click()
   await expect(page).toHaveURL(/\/gematria\?q=1282&view=verses$/)
@@ -183,12 +183,12 @@ test('places on the map: the points, a place panel, the unit page and the reader
   await expect(page.locator('.place-verse')).toHaveCount(2)
   await page.getByRole('radio', { name: 'Regions' }).click()
   await expect(page.locator('.geo-pt')).toHaveCount(1)
-  await page.goto('/unit/c%3A0%3A1')
+  await page.goto('/genesis/1')
   const where = page.getByRole('region', { name: 'Where this happens' })
   await expect(where.locator('.geo-pt')).toHaveCount(1)
   await where.getByRole('link', { name: 'Open on the map' }).click()
   await expect(page).toHaveURL(/\/places\?unit=c%3A0%3A1$/)
-  await page.goto('/read/c%3A0%3A1?layers=places')
+  await page.goto('/read/genesis/1?layers=places')
   await expect(page.locator('.reader-text .pl-town')).toHaveCount(2)
 })
 
@@ -198,7 +198,7 @@ test('equal values: the tests, the equivalences, Genesis 1:1 and the pairs', asy
   await expect(page.locator('.gl-tests').first().locator('tbody tr')).toHaveCount(3)
   await expect(page.locator('.gl-eq tbody tr')).toHaveCount(2)
   await expect(page.locator('.gl-props tbody tr')).toHaveCount(2)
-  await expect(page.getByRole('link', { name: 'v:3' })).toHaveAttribute('href', '/unit/v%3A3')
+  await expect(page.getByRole('link', { name: 'v:3' })).toHaveAttribute('href', '/en/genesis/2/1')
   await expect(page.locator('.gl-pairs li')).toHaveCount(1)
   await page.getByRole('checkbox', { name: 'With pairs spelled alike' }).click()
   await expect(page.locator('.gl-pairs li')).toHaveCount(2)
@@ -379,34 +379,34 @@ test('a place name shows where it lies: its site, kind and point', async ({ page
 })
 
 test('a verse in two refrains links to them, and on to the refrain in its passage', async ({ page }) => {
-  await page.goto('/unit/v%3A2?found=all')
+  await page.goto('/genesis/1/3?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '2 refrains' }).click()
   await expect(page).toHaveURL(/\/refrains\?unit=v%3A2&all=1/)
   await expect(page.locator('li.refrain')).toHaveCount(2)
   await page.locator('li.refrain').first().getByRole('link', { name: 'Read in the passage' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=refrains/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=refrains/)
   await expect(page.locator('.reader-text .rf')).toHaveCount(8)
 })
 
 test('a psalm links to its form and turn, and on to its words of distress and praise', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A1?found=all')
+  await page.goto('/genesis/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '1 psalm: its genre, form and turn' }).click()
   await expect(page).toHaveURL(/\/psalms\?unit=c%3A0%3A1/)
   await expect(page.locator('li.psalm')).toHaveCount(1)
   await expect(page.getByRole('img', { name: /Mood of/ })).toBeVisible()
   await page.locator('li.psalm').getByRole('link', { name: 'Read with its mood' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=mood/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=mood/)
   await expect(page.locator('.reader-text .md-praise').first()).toBeVisible()
   await expect(page.locator('.reader-text .md-distress').first()).toBeVisible()
 })
 
 test('a chapter of the Pentateuch opens in the reader with its side of the P / non-P split', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A1?found=all')
+  await page.goto('/genesis/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '3 verses on the P-like side' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=sources/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=sources/)
   await expect(page.locator('.reader-text .src-tag')).toHaveCount(3)
   await expect(page.locator('.reader-text .src-differs')).toHaveCount(1)
   // the link is in the key, which a phone starts folded (M182)
@@ -417,7 +417,7 @@ test('a chapter of the Pentateuch opens in the reader with its side of the P / n
 })
 
 test('a chapter with an exchange links to who speaks to whom, and on to the reader', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A1?found=all')
+  await page.goto('/genesis/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '1 exchange between two speakers' }).click()
   await expect(page).toHaveURL(/\/speech\?view=dialogue&book=0$/)
@@ -425,12 +425,12 @@ test('a chapter with an exchange links to who speaks to whom, and on to the read
   await expect(page.locator('.dlg-verdict.holds')).toHaveCount(2)
   await expect(page.locator('.dlg-exchange')).toHaveCount(1)
   await page.locator('.dlg-exchange').getByRole('link').click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=speakers/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=speakers/)
   await expect(page.locator('.reader-legend')).toContainText('to 4872')
 })
 
 test('a chapter with a numerical saying and a list links to them on the Numbers and lists page', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A1?found=all')
+  await page.goto('/genesis/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '2 graded numerical sayings and lists' }).click()
   await expect(page).toHaveURL(/\/forms\?unit=c%3A0%3A1$/)
@@ -473,7 +473,7 @@ test('names of God: the checks, the strip, a book and the reader layer', async (
   await page.getByRole('region', { name: 'Books' }).locator('tbody').getByRole('button').first().click()
   await expect(page).toHaveURL(/\/divine\?book=0/)
   await page.locator('#chapters').getByRole('link', { name: '1', exact: true }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=divine/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=divine/)
   await expect(page.locator('.reader-text .dv')).toHaveCount(3)
   await expect(page.locator('.reader-text .dv-yhwh')).toHaveCount(1)
 })
@@ -506,7 +506,7 @@ test('resumptive repetition: the checks, the repetitions, a filter', async ({ pa
   await expect(page).toHaveURL(/\/brackets\?show=strong/)
   await expect(page.locator('li.brk-bracket')).toHaveCount(1)
   await page.locator('li.brk-bracket').getByRole('link', { name: 'compare the two' }).click()
-  await expect(page).toHaveURL(/\/compare\?a=v%3A0&b=v%3A4/)
+  await expect(page).toHaveURL(/\/compare\?a=genesis.1.1&b=genesis.2.2/)
 })
 
 test('retold speech: the checks, the groups, the passages and their changes, a filter', async ({ page }) => {
@@ -608,8 +608,8 @@ test('rabbinic reception: the checks, who cites a verse, the reader’s counts a
   await expect(cite).toHaveAttribute('href', 'https://www.sefaria.org/Mishnah_Berakhot.1.3?lang=he')
   await page.getByRole('link', { name: 'Read with its citations' }).click()
   await expect(page.locator('.reader-text .rc-total').first()).toHaveText('3')
-  await page.goto('/unit/v%3A0?found=all')
-  await expect(page.locator('.dossier-chip').filter({ hasText: 'rabbinic citations' })).toHaveAttribute('href', '/reception?unit=v%3A0')
+  await page.goto('/genesis/1/1?found=all')
+  await expect(page.locator('.dossier-chip').filter({ hasText: 'rabbinic citations' })).toHaveAttribute('href', '/en/reception?unit=v%3A0')
 })
 
 test('source finder: an example searched, a pasted text, the limit', async ({ page }) => {
@@ -633,8 +633,8 @@ test('other witnesses: the checks, a plus compared word by word, the reader’s 
   await expect(sp.locator('.wt-added')).toHaveCount(4)
   await page.getByRole('link', { name: 'Read with the witnesses' }).click()
   await expect(page.locator('.reader-text .wt-total').first()).toHaveText('ש 0')
-  await page.goto('/unit/c%3A0%3A1?found=all')
-  await expect(page.locator('.dossier-chip').filter({ hasText: 'other witnesses' })).toHaveAttribute('href', '/witnesses?unit=c%3A0%3A1')
+  await page.goto('/genesis/1?found=all')
+  await expect(page.locator('.dossier-chip').filter({ hasText: 'other witnesses' })).toHaveAttribute('href', '/en/witnesses?unit=c%3A0%3A1')
 })
 
 test('vocabulary: the checks, the novelty chart, a lemma’s first use', async ({ page }) => {
@@ -647,7 +647,7 @@ test('vocabulary: the checks, the novelty chart, a lemma’s first use', async (
   await page.goto('/lemma/7225')
   await expect(page.locator('.conc-first')).toContainText('found once in the Bible')
   await page.locator('.conc-first a').click()
-  await expect(page).toHaveURL(/\/unit\/v%3A0/)
+  await expect(page).toHaveURL(/\/genesis\/1\/1/)
 })
 
 test('a guided tour from the start page, step by step, and a term explained on Findings', async ({ page }) => {
@@ -684,7 +684,7 @@ test('synopses: two chains joined into three columns, marked against a chosen on
 })
 
 test('compare: the words of a hovered pair linked in meaning', async ({ page }) => {
-  await page.goto('/compare?a=v%3A0&b=v%3A1&marks=meaning')
+  await page.goto('/compare?a=genesis.1.1&b=genesis.1.2&marks=meaning')
   await page.locator('.column').first().locator('.align-row').first().hover()
   await expect(page.locator('.align-chip').first()).toBeVisible()
   await expect(page.locator('.column').first().locator('.align-row .w-shared').first()).toBeVisible()
@@ -716,7 +716,7 @@ test('workbench: a set built from the form, its contrast, a broken pattern item,
 })
 
 test('a chapter that starts in running text links to its place on the Divisions page', async ({ page }) => {
-  await page.goto('/unit/c%3A0%3A2?found=all')
+  await page.goto('/genesis/2?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: 'a chapter start inside running text' }).click()
   await expect(page).toHaveURL(/\/divisions\?book=0&unit=c%3A0%3A2/)
@@ -726,18 +726,18 @@ test('a chapter that starts in running text links to its place on the Divisions 
 })
 
 test('a verse with a ketiv / qere links to it, and the parallel that writes the qere', async ({ page }) => {
-  await page.goto('/unit/v%3A4?found=all')
+  await page.goto('/genesis/2/2?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '1 word written one way and read another' }).click()
   await expect(page).toHaveURL(/\/ketiv\?unit=v%3A4/)
   await expect(page.locator('.kq-item')).toHaveCount(1)
   await expect(page.locator('.kq-item .w-focus')).toHaveCount(1)
   await page.locator('.kq-item').getByRole('link', { name: /writes .*: the qere/ }).click()
-  await expect(page).toHaveURL(/\/unit\/v%3A5/)
+  await expect(page).toHaveURL(/\/exodus\/1\/1/)
 })
 
 test('a verse that is cited links to the citation and its source', async ({ page }) => {
-  await page.goto('/unit/v%3A0?found=all')
+  await page.goto('/genesis/1/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '1 explicit citation' }).click()
   await expect(page).toHaveURL(/\/citations\?unit=v%3A0/)
@@ -748,7 +748,7 @@ test('a verse that is cited links to the citation and its source', async ({ page
 })
 
 test('a verse in a chapter echoed by another book links to its directed echoes', async ({ page }) => {
-  await page.goto('/unit/v%3A5?found=all')
+  await page.goto('/exodus/1/1?found=all')
   const bar = page.getByRole('navigation', { name: 'What the analyses found here' })
   await bar.getByRole('link', { name: '2 directed echoes with other books' }).click()
   await expect(page).toHaveURL(/\/network\?view=directions&unit=v%3A5/)
@@ -772,7 +772,7 @@ for (const locale of ['en', 'he'] as const) {
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
     await box.press('Enter')
-    await expect(page).toHaveURL(/\/unit\/v%3A1$/)
+    await expect(page).toHaveURL(/\/genesis\/1\/2$/)
     await page.keyboard.press('Control+k')
     await box.fill('ראשית')
     await page.getByRole('option', { name: /ראשית.*7225/ }).click()
@@ -819,7 +819,7 @@ test.describe('labels', () => {
   test('a pair is labelled from a list of similar verses and shows on the Labels page', async ({ page }, info) => {
     // it writes to the server's one labels file: run once, not on every device at the same time
     test.skip(info.project.name !== 'desktop')
-    await page.goto('/unit/v%3A0')
+    await page.goto('/genesis/1/1')
     const first = page.locator('.hit').first()
     const real = first.getByRole('button', { name: 'Real' })
     await real.click()
@@ -881,7 +881,7 @@ test.describe('labels', () => {
 test('a verse is kept with a note and a collection, and shows in the notebook', async ({ page }, info) => {
   // it writes to the server's one labels file: run once, not on every device at the same time
   test.skip(info.project.name !== 'desktop')
-  await page.goto('/unit/v%3A1')
+  await page.goto('/genesis/1/2')
   const panel = page.getByRole('region', { name: 'Notebook' })
   await panel.getByRole('button', { name: /Keep in notebook/ }).click()
   await expect(panel.getByText('In your notebook')).toBeVisible()
@@ -930,7 +930,7 @@ test('a verse is kept with a note and a collection, and shows in the notebook', 
   const html = readFileSync(await file.path(), 'utf8')
   expect(html).toContain('<title>Notebook: Speeches</title>')
   expect(html).toContain('ויאמר: the second time')
-  expect(html).toMatch(/href="http:\/\/127\.0\.0\.1:\d+\/unit\/v%3A1"/)
+  expect(html).toMatch(/href="http:\/\/127\.0\.0\.1:\d+\/genesis\/1\/2"/)
   // printed: the note as text, the editors and the controls left out
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.nb-print-note')).toHaveText('ויאמר: the second time')
@@ -996,16 +996,16 @@ for (const locale of ['en', 'he'] as const) {
     await page.goto('/findings')
     const table = page.locator('.precision-table')
     await expect(table.locator('tbody tr')).toHaveCount(2)
-    await expect(table.getByRole('link', { name: locale === 'en' ? 'Naming etiologies' : 'מדרשי שמות' })).toHaveAttribute('href', '/etiologies')
+    await expect(table.getByRole('link', { name: locale === 'en' ? 'Naming etiologies' : 'מדרשי שמות' })).toHaveAttribute('href', locale === 'en' ? '/en/etiologies' : '/etiologies')
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
   })
 }
 
 test("a verse's neighbourhood: from its page, a kind switched off, another verse in the middle", async ({ page }) => {
-  await page.goto('/unit/v%3A0')
+  await page.goto('/genesis/1/1')
   await page.getByRole('link', { name: 'Its neighbourhood as a graph' }).click()
-  await expect(page).toHaveURL(/\/neighbourhood\/v%3A0$/)
+  await expect(page).toHaveURL(/\/neighbourhood\/genesis\/1\/1$/)
   await expect(page.locator('.nbh-node.centre')).toHaveCount(1)
   const nodes = await page.locator('.nbh-graph circle').count()
   expect(nodes).toBeGreaterThan(1)
@@ -1017,10 +1017,10 @@ test("a verse's neighbourhood: from its page, a kind switched off, another verse
   expect(await page.locator('.nbh-edge').count()).toBeLessThanOrEqual(edges)
   // v:5 has hits of its own (v:3's are all its neighbours, left out)
   await page.getByRole('row', { name: /^v:5/ }).getByRole('link', { name: 'Put in the middle' }).click()
-  await expect(page).toHaveURL(/\/neighbourhood\/v%3A5\?off=fused$/)
+  await expect(page).toHaveURL(/\/neighbourhood\/exodus\/1\/1\?off=fused$/)
   await expect(page.locator('.nbh-node.centre')).toHaveCount(1)
   await expect(page.getByRole('checkbox', { name: 'Only on the combined list' })).not.toBeChecked()
-  await page.goto('/neighbourhood/v%3A3')
+  await page.goto('/neighbourhood/genesis/2/1')
   await expect(page.getByText('Nothing is stored as like this passage.')).toBeVisible()
 })
 
@@ -1029,7 +1029,7 @@ test('the main line: the claim, a pause, and its background marked in the reader
   await expect(page.locator('.dv-verdict')).toHaveText('Not borne out')
   await expect(page.locator('.ml-pause')).toHaveCount(1)
   await page.getByRole('link', { name: 'read it with the layer' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=mainline$/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=mainline$/)
   await expect(page.locator('.reader-text .ml-background').first()).toBeVisible()
 })
 
@@ -1043,7 +1043,7 @@ test('the prophetic forms: the passages named in advance, a woe saying, its word
   await expect(page.locator('.pf-item')).toHaveCount(1)
   await expect(page.locator('.pf-item .w-focus')).toHaveCount(2)
   await page.getByRole('link', { name: 'read it with the layer' }).click()
-  await expect(page).toHaveURL(/\/read\/c%3A0%3A1\?layers=prophetic$/)
+  await expect(page).toHaveURL(/\/read\/genesis\/1\?layers=prophetic$/)
   await expect(page.locator('.reader-text .pf')).toHaveCount(3)
 })
 
@@ -1081,16 +1081,16 @@ test('the accents: the claim, the counts, the rare words, a verse by chant, and 
   await expect(page.locator('.tm-detail tbody tr')).toHaveCount(2)
   // the commonest chant leads to its first verse's neighbours by chant
   await page.locator('table.tm-common tbody tr').first().getByRole('link').click()
-  await expect(page).toHaveURL(/\/unit\/v%3A1\?mode=teamim$/)
+  await expect(page).toHaveURL(/\/genesis\/1\/2\?mode=teamim$/)
   await expect(page.getByRole('radio', { name: 'Chant' })).toBeChecked()
-  await page.goto('/unit/v%3A0?mode=teamim')
+  await page.goto('/genesis/1/1?mode=teamim')
   await expect(page.locator('.hits .hit')).toHaveCount(2) // the neighbouring verses are hidden, as in every mode
   // a chapter has no list by chant: the mode is not offered, and the address falls back
-  await page.goto('/unit/c%3A0%3A1?mode=teamim')
+  await page.goto('/genesis/1?mode=teamim')
   await expect(page.getByRole('radio', { name: 'Fused' })).toBeChecked()
   await expect(page.getByRole('radio', { name: 'Chant' })).toHaveCount(0)
   // the reader's word panel names the word's accent
-  await page.goto('/read/c%3A0%3A1')
+  await page.goto('/read/genesis/1')
   await page.locator('.reader-text [data-word]').nth(3).click()
   await expect(page.locator('.word-accents')).toHaveText('Accents Silluq')
   await page.locator('.word-accents a').click()
@@ -1141,13 +1141,13 @@ test('verses cited together: the claim, the known pairs, a lead with its sources
   await page.reload()
   await expect(page.locator('.cc-pair')).toHaveCount(1)
   // a hit of a verse's list that the rabbis cite with it leads to their pair
-  await page.goto('/unit/v%3A0')
+  await page.goto('/genesis/1/1')
   await page.locator('a.phrase-tag', { hasText: 'cited together · 2' }).click()
   await expect(page).toHaveURL(/\/cocited\?unit=v%3A3$/)
   await expect(page.locator('.unit-filter')).toBeVisible()
   await expect(page.locator('.cc-pair')).toHaveCount(1)
   // and the passage's findings name it among the parallels
-  await page.goto('/unit/v%3A5?found=all')
+  await page.goto('/exodus/1/1?found=all')
   await page.getByRole('link', { name: /2 pairs of verses the rabbis cite together/ }).click()
   await expect(page).toHaveURL(/\/cocited\?unit=v%3A5$/)
   await expect(page.locator('.cc-pair')).toHaveCount(2)
@@ -1166,7 +1166,7 @@ test('a selection is in the URL: a reload keeps it, Back undoes it', async ({ pa
 })
 
 test('the reader keeps the chosen word in the URL', async ({ page }) => {
-  await page.goto('/read/c%3A0%3A1')
+  await page.goto('/read/genesis/1')
   await page.locator('.w-click').first().click()
   await expect(page).toHaveURL(/[?&]w=\d+%3A\d+|[?&]w=\d+:\d+/)
   await page.reload()
@@ -1190,7 +1190,7 @@ test.describe('the offline app', () => {
     test.skip(info.project.name !== 'desktop')
     const heading = page.getByRole('heading', { level: 1 })
     const banner = page.locator('.app-banner')
-    await page.goto('/unit/v%3A0')
+    await page.goto('/genesis/1/1')
     await expect(heading).toBeVisible()
     // installed, and in control of the page at once (clientsClaim)
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null), { timeout: 20_000 }).toBe(true)
@@ -1233,7 +1233,7 @@ test.describe('the offline app', () => {
 test.describe('the audit’s faults (M167)', () => {
   test('no table is left to the browser’s defaults', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
-    for (const path of ['/laws', '/cocited', '/spelling?lemma=7225', '/teamim', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/c%3A0%3A1', '/language', '/findings']) {
+    for (const path of ['/laws', '/cocited', '/spelling?lemma=7225', '/teamim', '/mainline', '/prophetic', '/reception', '/witnesses?unit=c%3A0%3A1', '/neighbourhood/genesis/1', '/language', '/findings']) {
       await loads(page, path)
       await expect(page.locator('main table').first()).toBeVisible()
       const bare = await page.evaluate(() =>
@@ -1515,7 +1515,7 @@ test.describe('pinned and recent pages, the index of every page (M169)', () => {
 
     test(`before typing, the jump box lists the pinned pages and what was opened last; "gen" finds Genesis (${locale})`, async ({ page }) => {
       await start(page, locale, ['/gematria'])
-      await loads(page, '/unit/c%3A0%3A1')
+      await loads(page, '/genesis/1')
       await loads(page, '/map')
       await loads(page, '/search')
       await page.keyboard.press('Control+k')
@@ -1547,7 +1547,7 @@ test.describe('pinned and recent pages, the index of every page (M169)', () => {
     await expect(pin).toHaveAttribute('aria-pressed', 'true')
     await page.reload()
     await expect(page.getByRole('button', { name: 'Pin Phrases' })).toHaveAttribute('aria-pressed', 'true')
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     await expect(page.locator('.topbar > .pin-button')).toHaveCount(0) // a passage is not a page of the nav
     const menu = page.getByRole('button', { name: /^Pinned/ })
     await menu.click()
@@ -1612,19 +1612,19 @@ test.describe('the front page (D173)', () => {
       await expect(page).toHaveURL(/\/browse$/)
       await expect(page.locator('h1').first()).toHaveText(locale === 'en' ? 'Browse' : 'עיון')
       await page.locator('.brand').click()
-      await expect(page).toHaveURL(/\/$/)
+      await expect(page).toHaveURL(locale === 'en' ? /\/en$/ : /\d\/$/)
     })
   }
 
   test('a reader who comes back has the passages read last, and the way to all of them', async ({ page }) => {
-    await loads(page, '/unit/v%3A1')
-    await loads(page, '/read/c%3A0%3A1')
+    await loads(page, '/genesis/1/2')
+    await loads(page, '/read/genesis/1')
     await loads(page, '/')
     const line = page.getByRole('navigation', { name: 'Continue' })
     await expect(line.locator('.front-passage')).toHaveText(['c:0:1', 'v:1'])
-    await expect(line.getByRole('link', { name: 'All recent passages' })).toHaveAttribute('href', '/browse')
+    await expect(line.getByRole('link', { name: 'All recent passages' })).toHaveAttribute('href', '/en/browse')
     await line.locator('.front-passage').first().click()
-    await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
+    await expect(page).toHaveURL(/\/read\/genesis\/1$/)
   })
 
   test('a clip is asked for when it nears the window, plays there, and stops when told', async ({ page }) => {
@@ -1682,8 +1682,8 @@ test.describe('the start page (M170)', () => {
   for (const locale of ['en', 'he'] as const) {
     test(`from a cold start the passage read last is one click away (${locale})`, async ({ page }) => {
       await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
-      await loads(page, '/unit/v%3A1')
-      await loads(page, '/read/c%3A0%3A1')
+      await loads(page, '/genesis/1/2')
+      await loads(page, '/read/genesis/1')
       await loads(page, '/map')
       // a cold start: the address typed again
       await loads(page, '/browse')
@@ -1695,7 +1695,7 @@ test.describe('the start page (M170)', () => {
       await expect(page.locator('.start-pages a')).toHaveText([locale === 'en' ? 'Map' : 'מפה'])
       // the tours are one line now
       await expect(page.locator('.tour-card')).toHaveCount(0)
-      await expect(page.locator('.start-tours a').first()).toHaveAttribute('href', '/tours')
+      await expect(page.locator('.start-tours a').first()).toHaveAttribute('href', locale === 'en' ? '/en/tours' : '/tours')
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -1704,7 +1704,7 @@ test.describe('the start page (M170)', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow).toBeLessThanOrEqual(1)
       await cards.first().click()
-      await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
+      await expect(page).toHaveURL(/\/read\/genesis\/1$/)
     })
   }
 
@@ -1723,7 +1723,7 @@ test.describe('the start page (M170)', () => {
     await field.fill('Gen 1:2')
     await expect(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
     await field.press('Enter')
-    await expect(page).toHaveURL(/\/unit\/v%3A1$/)
+    await expect(page).toHaveURL(/\/genesis\/1\/2$/)
     // Ctrl+K still opens the box over the start page, beside the field
     await page.goto('/browse')
     await page.keyboard.press('Control+k')
@@ -1749,7 +1749,7 @@ test.describe('the start page (M170)', () => {
     const results = await new AxeBuilder({ page }).include('.start-page').withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
     await page.locator('.start-notes a').first().click()
-    await expect(page).toHaveURL(/\/unit\/v%3A2$/)
+    await expect(page).toHaveURL(/\/genesis\/1\/3$/)
   })
 })
 
@@ -1759,9 +1759,9 @@ test.describe('the reading flow (M171)', () => {
 
   test('"Read with layers" from a verse opens its chapter at the verse, marked, and a layer keeps it', async ({ page }) => {
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 420 }) // short: the chapter scrolls
-    await loads(page, '/unit/v%3A1')
+    await loads(page, '/genesis/1/2')
     await page.getByRole('link', { name: 'Read with layers' }).click()
-    await expect(page).toHaveURL(/\/read\/c%3A0%3A1#v1$/)
+    await expect(page).toHaveURL(/\/read\/genesis\/1#v1$/)
     const verse = page.locator('.reader-text li.at')
     await expect(verse).toHaveAttribute('id', 'v1')
     await expect(verse).toBeInViewport()
@@ -1776,45 +1776,47 @@ test.describe('the reading flow (M171)', () => {
     await expect(page).toHaveURL(/layers=[^#]*rare[^#]*#v1$/)
     await expect(verse).toHaveAttribute('id', 'v1')
     // the address opened cold lands on the verse too
-    await page.goto('/read/v%3A4')
-    await expect(page).toHaveURL(/\/read\/c%3A[^#]+#v4$/)
+    await page.goto('/read/genesis/2/2')
+    await expect(page).toHaveURL(/\/read\/genesis\/2#v4$/)
     await expect(page.locator('.reader-text li.at')).toHaveAttribute('id', 'v4')
   })
 
   test('a new page starts at the top; Back returns to the hit that was left, and a reload stays there', async ({ page }) => {
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 360 })
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     const hit = page.locator('.hits .hit').last()
     await hit.scrollIntoViewIfNeeded()
     await expect.poll(() => scrollY(page)).toBeGreaterThan(100)
     await page.waitForTimeout(150) // the scroll is the entry's place once its event has run
     const left = await scrollY(page)
     await hit.locator('.hit-ref').click()
-    await expect(page).toHaveURL(/\/unit\/v%3A[1-9]$/)
+    await expect(page).toHaveURL(/\/(genesis\/1\/[23]|genesis\/2\/[12]|exodus\/1\/1)$/)
     await expect(page.locator('h1').first()).not.toBeEmpty()
     await expect.poll(() => scrollY(page)).toBe(0)
     await page.goBack()
-    await expect(page).toHaveURL(/\/unit\/v%3A0$/)
+    await expect(page).toHaveURL(/\/genesis\/1\/1$/)
     // the hit is on screen again (the browser may move the window as the panels above it load)
     await expect(hit).toBeInViewport()
     expect(await scrollY(page)).toBeGreaterThanOrEqual(left - 4)
     await page.reload()
     await expect(page.locator('.hits .hit').last()).toBeInViewport()
     await page.goForward()
-    await expect(page).toHaveURL(/\/unit\/v%3A[1-9]$/)
+    await expect(page).toHaveURL(/\/(genesis\/1\/[23]|genesis\/2\/[12]|exodus\/1\/1)$/)
     await expect.poll(() => scrollY(page)).toBe(0)
   })
 
   test('a hit is read in the reader, and its reference and text are copied as the text display shows them', async ({ page, context }, info) => {
     test.skip(info.project.name !== 'desktop') // the clipboard is read back once
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     const hit = page.locator('.hits .hit').first()
-    const target = (await hit.locator('.hit-ref').getAttribute('href'))!.replace('/unit/', '')
-    await expect(hit.getByRole('link', { name: 'Read' })).toHaveAttribute('href', `/read/${target}`)
+    const target = (await hit.locator('.hit-ref').getAttribute('href'))!.replace('/en/', '')
+    await expect(hit.getByRole('link', { name: 'Read' })).toHaveAttribute('href', `/en/read/${target}`)
     await hit.getByRole('button', { name: 'Copy reference' }).click()
     await expect(hit.getByRole('button', { name: 'Copied' })).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(decodeURIComponent(target)) // the fixture's label is the id
+    const reference = await page.evaluate(() => navigator.clipboard.readText())
+    expect(reference).toMatch(/^v:\d+$/) // the fixture's label is the id
+    await expect(hit.locator('.hit-ref')).toContainText(reference)
     // letters only: the copy follows the text display
     await page.getByRole('button', { name: /Display/ }).click()
     await page.getByRole('radio', { name: 'אותיות' }).click()
@@ -1825,7 +1827,7 @@ test.describe('the reading flow (M171)', () => {
     // the unit's own heading has the two as well
     await expect(page.locator('.head-actions').getByRole('button')).toHaveCount(2)
     await hit.getByRole('link', { name: 'Read' }).click()
-    await expect(page).toHaveURL(/\/read\/c%3A[^#]+#v\d+$/)
+    await expect(page).toHaveURL(/\/read\/(genesis|exodus)\/\d+#v\d+$/)
   })
 
   for (const locale of ['en', 'he'] as const) {
@@ -1850,7 +1852,7 @@ test.describe('the reading flow (M171)', () => {
       await row.getByRole('button', { name: locale === 'en' ? /Keep in notebook/ : /שמירה במחברת/ }).click()
       await expect(row.getByRole('link', { name: locale === 'en' ? /In your notebook/ : /במחברת שלכם/ })).toBeVisible()
       await row.getByRole('link', { name: locale === 'en' ? 'Read' : 'קריאה', exact: true }).click()
-      await expect(page).toHaveURL(/\/read\/c%3A[^#]+#v\d+$/)
+      await expect(page).toHaveURL(/\/read\/(genesis|exodus)\/\d+#v\d+$/)
       await expect(page.locator('.reader-text li.at')).toHaveCount(1)
     })
   }
@@ -1870,7 +1872,7 @@ test.describe('the reading flow (M171)', () => {
     await expect(list.getByRole('option').first()).toHaveText('c:0:1') // the fixture's label of Genesis 1
     await field.press('ArrowDown')
     await field.press('Enter')
-    await expect(page).toHaveURL(/[?&]a=c%3A0%3A1/)
+    await expect(page).toHaveURL(/[?&]a=genesis\.1$/)
   })
 })
 
@@ -1879,7 +1881,7 @@ test.describe('the unit page (M172)', () => {
   for (const locale of ['en', 'he'] as const) {
     test(`the findings read as groups, the rest behind "more" and the empty analyses folded (${locale})`, async ({ page }) => {
       await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
-      await loads(page, '/unit/c%3A0%3A1')
+      await loads(page, '/genesis/1')
       const families = page.locator('.dossier-family')
       await expect(families.first()).toBeVisible() // the dossier comes after the page
       expect(await families.count()).toBeGreaterThan(2)
@@ -1909,7 +1911,7 @@ test.describe('the unit page (M172)', () => {
   test('the section strip sticks under the bar, marks the section in view, and the similar chapters are one click from the top', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop') // on a phone the strip is a plain row at the head of the page
     await page.setViewportSize({ width: 1280, height: 420 }) // short: the page scrolls
-    await loads(page, '/unit/c%3A0%3A1')
+    await loads(page, '/genesis/1')
     const strip = page.getByRole('navigation', { name: 'On this page' })
     await expect(strip.getByRole('link').first()).toHaveText('Text')
     await expect(strip.locator('a[aria-current]')).toHaveCount(1)
@@ -1918,7 +1920,7 @@ test.describe('the unit page (M172)', () => {
     await expect(head).toBeInViewport()
     await expect(page.locator('#unit-similar')).toBeFocused()
     await expect(strip.locator('a[aria-current]')).toHaveText('Similar chapters')
-    await expect(page).toHaveURL(/\/unit\/c%3A0%3A1$/) // a jump is not an address
+    await expect(page).toHaveURL(/\/genesis\/1$/) // a jump is not an address
     // the strip is right under the bar, the heading right under the strip
     const at = await page.evaluate(() => ({
       bar: document.querySelector('.topbar')!.getBoundingClientRect().bottom,
@@ -1932,7 +1934,7 @@ test.describe('the unit page (M172)', () => {
   })
 
   test('the list’s controls: the filters behind Hide, and Reset back to the list as it opens', async ({ page }) => {
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     const bar = page.locator('.results-bar')
     await expect(bar.getByRole('button', { name: 'Reset' })).toHaveCount(0)
     const hide = bar.getByRole('button', { name: /^Hide/ })
@@ -1953,7 +1955,7 @@ test.describe('the unit page (M172)', () => {
     await bar.getByRole('radio', { name: 'Lexical' }).click()
     await expect(page).toHaveURL(/mode=lexical/)
     await bar.getByRole('button', { name: 'Reset' }).click()
-    await expect(page).toHaveURL(/\/unit\/v%3A0$/)
+    await expect(page).toHaveURL(/\/genesis\/1\/1$/)
     await expect(bar.getByRole('button', { name: 'Reset' })).toHaveCount(0)
     await expect(bar.getByRole('radio', { name: 'Fused' })).toBeChecked()
   })
@@ -1961,7 +1963,7 @@ test.describe('the unit page (M172)', () => {
   test('the controls of the list are one row on a desktop', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
     await page.setViewportSize({ width: 1280, height: 800 })
-    await loads(page, '/unit/v%3A0?mode=lexical') // with Reset in the row
+    await loads(page, '/genesis/1/1?mode=lexical') // with Reset in the row
     const tops = await page.locator('.results-bar > *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.top, r.bottom]))
     expect(tops.length).toBeGreaterThanOrEqual(5) // the modes, the top k, Hide, the marks, Reset
     expect(Math.max(...tops.map((t) => t[0]))).toBeLessThan(Math.min(...tops.map((t) => t[1])))
@@ -1979,7 +1981,7 @@ test.describe('the reader’s layers (M173)', () => {
       // says `key=1` for an open key, where a wider screen says `key=0` for a folded one (M182)
       const phone = info.project.name === 'phone'
       await page.addInitScript((l) => localStorage.setItem('bsim.locale', l), locale)
-      await loads(page, '/read/c%3A0%3A1')
+      await loads(page, '/read/genesis/1')
       await openLayers(page)
       const layers = page.locator('.layer-panel')
       await expect(layers.locator('.layer-family')).toHaveCount(6)
@@ -2006,7 +2008,7 @@ test.describe('the reader’s layers (M173)', () => {
       else await expect(page.locator('details.reader-key')).not.toHaveAttribute('open', '')
       await openLayers(page)
       await page.locator('.layer-panel').getByRole('button', { name: locale === 'en' ? 'Reset' : 'איפוס' }).click()
-      await expect(page).toHaveURL(/\/read\/c%3A0%3A1$/)
+      await expect(page).toHaveURL(/\/read\/genesis\/1$/)
       if (phone) await expect(page.locator('details.reader-key')).not.toHaveAttribute('open', '')
       else await expect(page.locator('details.reader-key')).toHaveAttribute('open', '')
     })
@@ -2015,12 +2017,12 @@ test.describe('the reader’s layers (M173)', () => {
   test('with eight layers on the first verse is on the first screen; folded, the text starts under the layers whatever is on', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop')
     await page.setViewportSize({ width: 1366, height: 860 })
-    await loads(page, `/read/c%3A0%3A1?layers=${EIGHT}`)
+    await loads(page, `/read/genesis/1?layers=${EIGHT}`)
     const first = page.locator('.reader-text li').first()
     await expect(page.locator('.reader-legend > li')).toHaveCount(8)
     await expect(first).toBeInViewport({ ratio: 1 })
     // every layer, the key folded: the text is right under the layers
-    await loads(page, `/read/c%3A0%3A1?layers=${ALL}&key=0`)
+    await loads(page, `/read/genesis/1?layers=${ALL}&key=0`)
     await expect(page.locator('.layer-toggle.on')).toHaveCount(18)
     await expect(first).toBeInViewport({ ratio: 1 })
     const at = await page.evaluate(() => ({
@@ -2031,7 +2033,7 @@ test.describe('the reader’s layers (M173)', () => {
   })
 
   test('a clicked word lists what the layers say about it', async ({ page }) => {
-    await loads(page, '/read/c%3A0%3A1')
+    await loads(page, '/read/genesis/1')
     const word = page.locator('.reader-text .spk').first()
     const said = (await word.getAttribute('title'))!.split('\n')
     await word.click()
@@ -2188,11 +2190,11 @@ test.describe('the scales, the chart palettes, headings before data (M176)', () 
     test.skip(info.project.name !== 'desktop')
     test.setTimeout(240_000)
     // the heading of these pages is their data (a passage, a lemma, a chain): its place is held
-    const HELD = /^\/(unit|read|neighbourhood|lemma|root|domains\/|sequences\/|synopses\/)/
-    // every answer but the two a page has from the start (the books, the build) waits for `open`
+    const HELD = /^\/(genesis|exodus|read|neighbourhood|lemma|root|domains\/|sequences\/|synopses\/)/
+    // every answer but those a page has from the start (the books, the build, the addresses) waits for `open`
     let open: Promise<void> = Promise.resolve()
     await page.route('**/api/**', async (route) => {
-      if (!/^\/api\/(books|meta)$/.test(new URL(route.request().url()).pathname)) await open
+      if (!/^\/api\/(books|meta|canon)$/.test(new URL(route.request().url()).pathname)) await open
       await route.continue().catch(() => {})
     })
     const seen = new Set<string>()
@@ -2271,7 +2273,7 @@ test.describe('saving and feedback (M177)', () => {
     await page.route('**/api/labels**', (route) =>
       route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'disk full' }) }),
     )
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     const region = page.getByRole('region', { name: 'Saved and removed' })
     await expect(region.getByRole('status')).toBeEmpty()
     const unsure = page.locator('.hit').first().getByRole('button', { name: 'Unsure' })
@@ -2294,7 +2296,7 @@ test.describe('saving and feedback (M177)', () => {
       localStorage.setItem('bsim.theme', 'dark')
     })
     await page.route('**/api/labels**', (route) => (route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'disk full' }) })))
-    await loads(page, '/unit/v%3A0')
+    await loads(page, '/genesis/1/1')
     await page.locator('.hit').first().getByRole('button', { name: 'לא בטוח' }).click()
     const alert = page.getByRole('region', { name: 'שמירות והסרות' }).getByRole('alert')
     await expect(alert).toContainText('השמירה נכשלה')
@@ -2305,5 +2307,62 @@ test.describe('saving and feedback (M177)', () => {
     await alert.getByRole('button', { name: 'סגירה' }).focus()
     await page.keyboard.press('Escape')
     await expect(alert).toHaveCount(0)
+  })
+})
+
+test.describe('readable addresses (D174)', () => {
+  test('an older address goes on to the readable one, from the server and inside the viewer', async ({ page, request }) => {
+    const res = await request.get('/unit/v%3A1?mode=semantic', { maxRedirects: 0 })
+    expect([res.status(), res.headers().location]).toEqual([301, '/genesis/1/2?mode=semantic'])
+    await page.goto('/unit/v%3A1?mode=semantic')
+    await expect(page).toHaveURL(/\/en\/genesis\/1\/2\?mode=semantic$/)
+    await expect(page.locator('h1')).toContainText('v:1')
+    // opened by the viewer itself (an old bookmark in the offline app): the same page, in place
+    await page.evaluate(() => {
+      history.pushState(null, '', '/en/read/c%3A0%3A2?layers=rare#v4')
+      dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expect(page).toHaveURL(/\/en\/read\/genesis\/2\?layers=rare#v4$/)
+    await expect(page.locator('h1')).toContainText('c:0:2')
+  })
+
+  test('a book by another name, or in Hebrew, leads to the passage', async ({ page }) => {
+    for (const [path, at] of [['/gen/1/2', '/en/genesis/1/2'], ['/en/בראשית/ב', '/en/genesis/2'], ['/read/בראשית/א', '/en/read/genesis/1'], ['/exodus', '/en/browse/1']]) {
+      await page.goto(path)
+      await expect.poll(() => new URL(page.url()).pathname, { message: path }).toBe(at)
+      await expect(page.locator('h1')).toBeVisible()
+    }
+    // the same where the server is not asked: the viewer's own way
+    await page.evaluate(() => {
+      history.pushState(null, '', '/en/gen/1/2')
+      dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expect(page).toHaveURL(/\/en\/genesis\/1\/2$/)
+  })
+
+  test('a passage that is not there says so', async ({ page }) => {
+    for (const path of ['/genesis/99', '/genesis/1/77', '/nowhere/1']) {
+      await page.goto(path)
+      await expect(page.getByText('Page not found.'), path).toBeVisible()
+    }
+  })
+
+  test.describe('the language', () => {
+    test.use({ storageState: { cookies: [], origins: [] } })
+    test('a link opens in the language it was sent in, and the switch moves between the two', async ({ page }) => {
+      await page.goto('/en/genesis/1/2')
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+      await expect(page.locator('h1')).toContainText('v:1')
+      await page.goto('/genesis/1/2')
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      await expect(page.locator('h1')).toContainText('v:1')
+      await page.getByRole('button', { name: 'English', exact: true }).click()
+      await expect(page).toHaveURL(/\/en\/genesis\/1\/2$/)
+      await expect(page.locator('.brand')).toHaveAttribute('href', /^\/en\/?$/)
+      // a choice made is kept: a Hebrew address then opens in English
+      await page.goto('/genesis/2')
+      await expect(page).toHaveURL(/\/en\/genesis\/2$/)
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    })
   })
 })

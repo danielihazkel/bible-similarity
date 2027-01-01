@@ -21,6 +21,7 @@ from bsim.api.models.common import (
     UnitSummary,
 )
 from bsim.api.models.core import (
+    Canon,
     CompareResponse,
     ConcordanceResponse,
     DiscoveriesResponse,
@@ -74,6 +75,13 @@ router = APIRouter()
 @router.get("/books", response_model=list[Book])
 def books(conn: Conn) -> list[dict[str, Any]]:
     return queries.books(conn)
+
+
+@router.get("/canon", response_model=Canon)
+def canon(state: State) -> dict[str, Any]:
+    """What the viewer builds its readable addresses from (`/psalms/14/1`): each book's name in an
+    address and the verses of its chapters, the paragraphs' lengths in order, the parashot."""
+    return state.addresses.canon()
 
 
 @router.get("/units/{unit_type}", response_model=list[UnitSummary])

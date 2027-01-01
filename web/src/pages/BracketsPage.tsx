@@ -7,7 +7,7 @@ import { PagedList } from '../components/Pager'
 import { UnitName } from '../components/UnitName'
 import { useLocale } from '../context/localeContext'
 import type { Highlight } from '../lib/highlight'
-import { readLink, unitLink } from '../lib/links'
+import { compareLink, readLink, unitLink } from '../lib/links'
 import { bookOption } from '../lib/names'
 import { parsePage, useQueryParams } from '../lib/urlState'
 import { isStageMissing } from '../api/client'
@@ -163,7 +163,7 @@ function BracketItem({ b, alpha }: { b: Bracket; alpha: number }) {
         <HebrewText verse={b.b} highlight={mark(b.b_disp)} />
       </p>
       <p className="small brk-links">
-        <Link to={readLink(b.unit_id)}>{t.read}</Link> · <Link to={`/compare?a=${encodeURIComponent(`v:${b.a.verse_id}`)}&b=${encodeURIComponent(`v:${b.b.verse_id}`)}`}>{t.compare}</Link>
+        <Link to={readLink(b.unit_id)}>{t.read}</Link> · <Link to={compareLink(`v:${b.a.verse_id}`, `v:${b.b.verse_id}`)}>{t.compare}</Link>
       </p>
     </li>
   )

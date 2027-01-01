@@ -18,6 +18,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/canon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Canon
+         * @description What the viewer builds its readable addresses from (`/psalms/14/1`): each book's name in an
+         *     address and the verses of its chapters, the paragraphs' lengths in order, the parashot.
+         */
+        get: operations["canon_api_canon_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/units/{unit_type}": {
         parameters: {
             query?: never;
@@ -4463,6 +4484,29 @@ export interface components {
             known_holds: boolean;
             /** Books */
             books: components["schemas"]["BracketBook"][];
+        };
+        /** Canon */
+        Canon: {
+            /** Books */
+            books: components["schemas"]["CanonBook"][];
+            /** Pericopes */
+            pericopes: number[];
+            /** Parashot */
+            parashot: components["schemas"]["CanonParasha"][];
+        };
+        /** CanonBook */
+        CanonBook: {
+            /** Slug */
+            slug: string;
+            /** Verses */
+            verses: number[];
+        };
+        /** CanonParasha */
+        CanonParasha: {
+            /** Unit Id */
+            unit_id: string;
+            /** Slug */
+            slug: string;
         };
         /** ChangeExample */
         ChangeExample: {
@@ -13165,6 +13209,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Book"][];
+                };
+            };
+        };
+    };
+    canon_api_canon_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Canon"];
                 };
             };
         };

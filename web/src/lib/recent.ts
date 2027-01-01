@@ -4,7 +4,7 @@
 // (and a write from another tab).
 
 import { useMemo, useSyncExternalStore } from 'react'
-import { readLink, unitLink } from './links'
+import { passageAt, passagePath } from './address'
 import { BROWSE, NAV_PAGES } from './nav'
 
 export const PINS_KEY = 'bsim.pins'
@@ -27,19 +27,25 @@ export interface Recent {
 const PINNABLE: ReadonlySet<string> = new Set(NAV_PAGES.map((p) => p.to).filter((to) => to !== BROWSE))
 export const isNavPage = (pathname: string): boolean => PINNABLE.has(pathname)
 
-/** The passage a path shows (`/unit/…`, `/read/…`), or nothing. */
+/** The passage a path shows on its page or in the reader, or nothing. */
 export function passageOf(pathname: string): { view: 'unit' | 'read'; id: string } | undefined {
-  const m = /^\/(unit|read)\/([^/]+)$/.exec(pathname)
-  if (!m) return undefined
-  try {
-    return { view: m[1] as 'unit' | 'read', id: decodeURIComponent(m[2]) }
-  } catch {
-    return undefined // a malformed escape
-  }
+  const p = passageAt(pathname)
+  return p && p.view !== 'neighbourhood' ? { view: p.view, id: p.id } : undefined
 }
 
 /** A passage's path in its view, as the links write it. */
-export const passageLink = (view: 'unit' | 'read', id: string) => (view === 'read' ? readLink(id) : unitLink(id))
+export const passageLink = (view: 'unit' | 'read', id: string) => passagePath(view, id)
+
+// Kept by its id, whatever the address it was opened by, so that the list still reads where the
+// addresses cannot be built (`lib/address.ts`); the links written from it are the readable ones.
+const keptAs = (to: string) => {
+  const p = passageOf(to)
+  return p ? `/${p.view}/${encodeURIComponent(p.id)}` : to
+}
+const shownAs = (to: string) => {
+  const p = passageOf(to)
+  return p ? passageLink(p.view, p.id) : to
+}
 
 // storage, with a copy in memory for a browser that refuses it (the lists then last the visit)
 const memory = new Map<string, string>()
@@ -92,13 +98,15 @@ function parseRecent(raw: string | null): Recent {
   const v = parse(raw) as { pages?: unknown; passages?: unknown } | undefined
   const pages = Array.isArray(v?.pages) ? v.pages.filter(isText).filter(isNavPage) : []
   const passages = Array.isArray(v?.passages)
-    ? v.passages.filter((p): p is RecentPassage => !!p && isText(p.to) && isText(p.en) && isText(p.he) && !!passageOf(p.to))
+    ? v.passages.filter((p): p is RecentPassage => !!p && isText(p.to) && isText(p.en) && isText(p.he) && !!passageOf(p.to)).map((p) => ({ ...p, to: shownAs(p.to) }))
     : []
   return { pages: pages.slice(0, MAX_RECENT_PAGES), passages: passages.slice(0, MAX_RECENT_PASSAGES) }
 }
 
 export const loadPins = (): string[] => parsePins(read(PINS_KEY))
 export const loadRecent = (): Recent => parseRecent(read(RECENT_KEY))
+
+const save = (r: Recent) => write(RECENT_KEY, { ...r, passages: r.passages.map((p) => ({ ...p, to: keptAs(p.to) })) })
 
 /** Pins a nav page (at the end of the list) or takes its pin away. */
 export function togglePin(to: string) {
@@ -112,7 +120,7 @@ export function visitPage(to: string) {
   if (!isNavPage(to)) return
   const r = loadRecent()
   if (r.pages[0] === to) return
-  write(RECENT_KEY, { ...r, pages: [to, ...r.pages.filter((p) => p !== to)].slice(0, MAX_RECENT_PAGES) })
+  save({ ...r, pages: [to, ...r.pages.filter((p) => p !== to)].slice(0, MAX_RECENT_PAGES) })
 }
 
 /** A passage was opened: first of the recent passages, in the view it was opened in. */
@@ -123,7 +131,7 @@ export function visitPassage(p: RecentPassage) {
   const first = r.passages[0]
   if (first && first.to === p.to && first.en === p.en && first.he === p.he) return
   const others = r.passages.filter((x) => passageOf(x.to)?.id !== id)
-  write(RECENT_KEY, { ...r, passages: [p, ...others].slice(0, MAX_RECENT_PASSAGES) })
+  save({ ...r, passages: [p, ...others].slice(0, MAX_RECENT_PASSAGES) })
 }
 
 /** The pinned pages, in the order they were pinned. */

@@ -8,7 +8,7 @@ import { PagedList } from '../components/Pager'
 import { UnitName } from '../components/UnitName'
 import { useLocale } from '../context/localeContext'
 import { diffHighlight } from '../lib/highlight'
-import { readLink, unitLink } from '../lib/links'
+import { compareLink, readLink, unitLink } from '../lib/links'
 import { parsePage, useQueryParams } from '../lib/urlState'
 import { isStageMissing } from '../api/client'
 import { ErrorBox, Loading, NotComputed } from '../components/Status'
@@ -222,7 +222,7 @@ function PairItem({ r }: { r: RetoldPair }) {
       ))}
       {a && b && (
         <p className="small brk-links">
-          <Link to={`/compare?a=${encodeURIComponent(`v:${a.verse_id}`)}&b=${encodeURIComponent(`v:${b.verse_id}`)}&marks=changes`}>{t.compare}</Link> · <Link to={readLink(r.unit_id)}>{t.read}</Link>
+          <Link to={`${compareLink(`v:${a.verse_id}`, `v:${b.verse_id}`)}&marks=changes`}>{t.compare}</Link> · <Link to={readLink(r.unit_id)}>{t.read}</Link>
         </p>
       )}
     </li>

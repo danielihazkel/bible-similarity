@@ -4,12 +4,12 @@ import { JumpField } from '../components/JumpBox'
 import { useLocale, useT } from '../context/localeContext'
 import type { ClipName } from '../lib/clips'
 import { ALL_PAGES, BROWSE, NAV_PAGE, navText } from '../lib/nav'
+import { compareLink, readLink, unitLink } from '../lib/links'
 import { useRecent } from '../lib/recent'
 import '../i18n/pages/front'
 import '../styles/pages/FrontPage.css'
 
 const PASSAGES_SHOWN = 3
-const PSALMS = '/compare?a=c%3A26%3A14&b=c%3A26%3A53'
 // Psalms 14:2 and 53:3: one verse but for its first word
 const PAIR = [
   { en: 'Psalms 14:2', he: 'תהילים יד:ב', name: 'יְהֹוָה' },
@@ -18,10 +18,10 @@ const PAIR = [
 const SHARED = 'מִשָּׁמַיִם הִשְׁקִיף עַל־בְּנֵי־אָדָם לִרְאוֹת הֲיֵשׁ מַשְׂכִּיל דֹּרֵשׁ אֶת־אֱלֹהִים'
 
 /** The features with a clip, each with the page its clip shows. */
-const FEATURES: { name: ClipName; to: string }[] = [
-  { name: 'similar', to: '/unit/c%3A26%3A14' },
-  { name: 'compare', to: PSALMS },
-  { name: 'layers', to: '/read/c%3A26%3A29?layers=leitworte%2Cdivine' },
+const features = (): { name: ClipName; to: string }[] => [
+  { name: 'similar', to: unitLink('c:26:14') },
+  { name: 'compare', to: compareLink('c:26:14', 'c:26:53') },
+  { name: 'layers', to: readLink('c:26:29', '?layers=leitworte%2Cdivine') },
   { name: 'tree', to: '/genealogy' },
   { name: 'map', to: '/places' },
 ]
@@ -57,7 +57,7 @@ export function FrontPage() {
         <h2 id="front-features" className="front-heading">
           {t.featuresTitle}
         </h2>
-        {FEATURES.map((f) => (
+        {features().map((f) => (
           <Feature key={f.name} {...f} />
         ))}
       </section>
@@ -99,7 +99,7 @@ function VersePair() {
         </blockquote>
       ))}
       <p className="front-pair-note">
-        {t.pairNote} <Link to={PSALMS}>{t.pairLink}</Link>
+        {t.pairNote} <Link to={compareLink('c:26:14', 'c:26:53')}>{t.pairLink}</Link>
       </p>
     </figure>
   )

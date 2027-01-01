@@ -292,6 +292,27 @@ def test_web_dist_served(built):
     assert client.get("/api/books").status_code == 200
 
 
+def test_web_dist_redirects_to_readable_addresses(built):
+    """An id, a Hebrew name and a short one each have one address (D174)."""
+    cfg, _ = built
+    dist = Path(cfg["paths"]["web_dist"])
+    dist.mkdir(parents=True)
+    (dist / "index.html").write_text("<html>viewer</html>", encoding="utf-8")
+    client = TestClient(create_app(cfg, encoder=fake_encoder, log=lambda _: None))
+    for path, to in [
+        ("/unit/v%3A1?mode=semantic", "/genesis/1/2?mode=semantic"),
+        ("/en/read/c%3A0%3A1", "/en/read/genesis/1"),
+        ("/בראשית/א/ב", "/genesis/1/2"),
+        ("/gen/1/2", "/genesis/1/2"),
+    ]:
+        r = client.get(path, follow_redirects=False)
+        assert (r.status_code, r.headers["location"]) == (301, to), path
+        assert r.headers["cache-control"] == "public, max-age=3600"
+        assert client.get(to, follow_redirects=False).text == "<html>viewer</html>", to
+    canon = client.get("/api/canon").json()
+    assert canon["books"][0]["slug"] == "genesis" and len(canon["books"]) == 39
+
+
 def test_web_dist_path_no_file_can_have(built, monkeypatch):
     """An attack scan's address (thousands of characters, a null byte) is a 404, not a crash."""
     cfg, _ = built

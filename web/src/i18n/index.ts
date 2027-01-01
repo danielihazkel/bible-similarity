@@ -28,4 +28,7 @@ export const LOCALES: { value: Locale; label: string; short: string; title: stri
   { value: 'he', label: 'עברית', short: 'עב', title: 'ממשק בעברית' },
 ]
 
+/** Whether an address is an English page's: under `/en` (D174). */
+export const isEnglishPath = (pathname: string) => /^\/en(?:\/|$)/.test(pathname)
+
 export const dirOf = (l: Locale) => (l === 'he' ? 'rtl' : 'ltr')

@@ -15,9 +15,9 @@ function collectErrors(page: import('@playwright/test').Page) {
 
 test('the nav and the jump box leave out your labels and notebook', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#main-nav a[href="/findings"]')).toHaveCount(1) // the nav is there
-  await expect(page.locator('a[href="/labels"]')).toHaveCount(0)
-  await expect(page.locator('a[href="/notebook"]')).toHaveCount(0)
+  await expect(page.locator('#main-nav a[href$="/findings"]')).toHaveCount(1) // the nav is there
+  await expect(page.locator('a[href$="/labels"]')).toHaveCount(0)
+  await expect(page.locator('a[href$="/notebook"]')).toHaveCount(0)
   await page.keyboard.press('Control+k')
   // the box's own field: the start page has the same field inline (M170)
   const box = page.getByRole('dialog').getByRole('combobox')
@@ -30,7 +30,7 @@ test('the nav and the jump box leave out your labels and notebook', async ({ pag
 
 test('a unit page has no label buttons and no notebook panel', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('/unit/v%3A0')
+  await page.goto('/genesis/1/1')
   await expect(page.locator('.hit').first()).toBeVisible()
   await expect(page.locator('.label-buttons')).toHaveCount(0)
   await expect(page.locator('.notebook-panel')).toHaveCount(0)
@@ -40,7 +40,7 @@ test('a unit page has no label buttons and no notebook panel', async ({ page }) 
 
 test("a verse's neighbourhood is drawn from the stored lists alone", async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('/neighbourhood/v%3A0')
+  await page.goto('/neighbourhood/genesis/1/1')
   await expect(page.locator('.nbh-node.centre')).toHaveCount(1)
   await expect(page.locator('.status.error')).toHaveCount(0)
   expect(errors).toEqual([])
@@ -73,10 +73,10 @@ test('the personal routes are not served', async ({ request }) => {
 test('the index of every page leaves them out too, and a pin of one is not shown', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('bsim.pins', '["/notebook","/map"]'))
   await page.goto('/pages')
-  await expect(page.locator('.pages-row a[href="/findings"]')).toHaveCount(1)
-  await expect(page.locator('a[href="/labels"]')).toHaveCount(0)
-  await expect(page.locator('a[href="/notebook"]')).toHaveCount(0)
-  await expect(page.locator('#menu-pinned a[href="/map"]')).toHaveCount(1)
+  await expect(page.locator('.pages-row a[href$="/findings"]')).toHaveCount(1)
+  await expect(page.locator('a[href$="/labels"]')).toHaveCount(0)
+  await expect(page.locator('a[href$="/notebook"]')).toHaveCount(0)
+  await expect(page.locator('#menu-pinned a[href$="/map"]')).toHaveCount(1)
 })
 
 test('the start page has no notebook and does not ask for one', async ({ page }) => {

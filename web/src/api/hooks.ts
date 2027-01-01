@@ -521,10 +521,11 @@ export const useDetectorPrecision = () => {
 
 /** A unit's parallels two steps out, as a graph (§11.1, D149): stored lists only, so a public
  * server has it too. */
-export const useNeighbourhood = (unitId: string, k?: number, hops?: number) =>
+export const useNeighbourhood = (unitId: string | undefined, k?: number, hops?: number) =>
   useQuery({
     queryKey: ['neighbourhood', unitId, k, hops],
-    queryFn: ({ signal }) => getJson<NeighbourhoodResponse>(`/neighbourhood/${encodeURIComponent(unitId)}`, { k, hops }, signal),
+    queryFn: ({ signal }) => getJson<NeighbourhoodResponse>(`/neighbourhood/${encodeURIComponent(unitId!)}`, { k, hops }, signal),
+    enabled: unitId !== undefined,
     placeholderData: keepPreviousData,
     ...forever,
   })
