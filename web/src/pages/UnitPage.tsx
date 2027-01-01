@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
+  useBooks,
   useDossier,
   useExplain,
   useSimilar,
@@ -11,7 +12,7 @@ import {
   useUnitParallelism,
 } from '../api/hooks'
 import type { Acrostic, DossierKind, Leitwort, MeterLine, UnitDetail, UnitSummary, Verse, VerseHalves } from '../api/types'
-import { ExcludeMenu, KSelect, ModeToggle, Segmented } from '../components/Controls'
+import { FilterMenu, KSelect, ModeToggle, Segmented } from '../components/Controls'
 import { HebrewText } from '../components/HebrewText'
 import { HitCard } from '../components/HitCard'
 import { StructurePanel } from '../components/StructurePanel'
@@ -33,7 +34,7 @@ import { unitLabel, verseRef } from '../lib/names'
 import { clauseBreaks, colonBreaks } from '../lib/cola'
 import { isFound } from '../lib/dossier'
 import { diffHighlight, highlightFor, type Highlight } from '../lib/highlight'
-import { DEFAULT_K, DEFAULT_MODE, MODES, parseExclude, parseK, parseMode, usePassageId, useQueryParams, VERSE_MODES } from '../lib/urlState'
+import { DEFAULT_K, DEFAULT_MODE, MODES, filterChange, parseExclude, parseFilters, parseK, parseMode, usePassageId, useQueryParams, VERSE_MODES } from '../lib/urlState'
 import { NotFoundPage } from './NotFoundPage'
 import '../i18n/pages/meter'
 import '../i18n/pages/patterns'
@@ -61,7 +62,9 @@ function UnitView({ detail }: { detail: UnitDetail }) {
   const mode = parseMode(params.get('mode'), modes)
   const k = parseK(params.get('k'))
   const exclude = parseExclude(params.get('exclude'), unit.unit_type)
-  const similar = useSimilar(unit.unit_id, mode, k, exclude)
+  const filters = parseFilters(params)
+  const books = useBooks()
+  const similar = useSimilar(unit.unit_id, mode, k, exclude, filters)
 
   // Shared-lemma explanation (verse units): the pinned hit, else the hovered one.
   const [hovered, setHovered] = useState<number>()
@@ -132,8 +135,9 @@ function UnitView({ detail }: { detail: UnitDetail }) {
     { id: 'unit-similar', label: m.unit.similarOf(unit.unit_type) },
     ...panelSections(unit, 'after', m),
   ]
+  const narrowed = filters.within !== undefined || filters.close !== 'all'
   // the list of similar units as it is by default: Reset is offered when it is not
-  const listChanged = mode !== DEFAULT_MODE || k !== DEFAULT_K || params.get('exclude') !== null || marks === 'changes'
+  const listChanged = mode !== DEFAULT_MODE || k !== DEFAULT_K || params.get('exclude') !== null || narrowed || filters.order !== 'closest' || marks === 'changes'
 
   return (
     <div className="page unit-page">
@@ -284,7 +288,15 @@ function UnitView({ detail }: { detail: UnitDetail }) {
           <div className="toolbar results-bar">
             <ModeToggle modes={modes} value={mode} onChange={(m) => update({ mode: m === DEFAULT_MODE ? null : m })} />
             <KSelect value={k} onChange={(v) => update({ k: v === DEFAULT_K ? null : String(v) })} />
-            <ExcludeMenu type={unit.unit_type} value={exclude} onChange={(v) => update({ exclude: v.join(',') })} />
+            <FilterMenu
+              type={unit.unit_type}
+              exclude={exclude}
+              filters={filters}
+              levels={unit.unit_type === 'verse' || unit.unit_type === 'chapter'}
+              books={books.data}
+              onExclude={(v) => update({ exclude: v.join(',') })}
+              onFilter={(v) => update(filterChange(v))}
+            />
             {isVerse && (
               <Segmented
                 label={m.hit.markBy}
@@ -297,12 +309,17 @@ function UnitView({ detail }: { detail: UnitDetail }) {
               />
             )}
             {listChanged && (
-              <button type="button" className="linkish" title={m.unit.resetTitle} onClick={() => update({ mode: null, k: null, exclude: null, marks: null }, false)}>
+              <button type="button" className="linkish" title={m.unit.resetTitle} onClick={() => update({ mode: null, k: null, exclude: null, in: null, close: null, order: null, marks: null }, false)}>
                 {m.unit.reset}
               </button>
             )}
           </div>
           <ModeHint mode={mode} />
+          {narrowed && similar.data && (
+            <p className="small" role="status">
+              {m.narrow.matching(similar.data.matching, similar.data.listed)}
+            </p>
+          )}
           <p className="muted small">
             {similar.data && similar.data.hits.length > 1 && (
               <span className="keys-hint">
@@ -317,7 +334,7 @@ function UnitView({ detail }: { detail: UnitDetail }) {
         ) : similar.error ? (
           <ErrorBox error={similar.error} />
         ) : similar.data.hits.length === 0 ? (
-          <p className="status">{m.unit.noResults}</p>
+          <p className="status">{narrowed ? m.narrow.none : m.unit.noResults}</p>
         ) : (
           <ol className={`hits ${similar.isPlaceholderData ? 'stale' : ''}`}>
             {similar.data.hits.map((hit) => {

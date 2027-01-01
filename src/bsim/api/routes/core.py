@@ -24,6 +24,7 @@ from bsim.api.models.common import (
 from bsim.api.models.core import (
     Canon,
     Close,
+    Closest,
     CompareResponse,
     ConcordanceResponse,
     DiscoveriesResponse,
@@ -31,6 +32,7 @@ from bsim.api.models.core import (
     EvalResponse,
     ExplainResponse,
     Hit,
+    HitOrder,
     LemmaLookup,
     Meta,
     Mode,
@@ -53,6 +55,7 @@ from bsim.api.routes._common import (
     BookFilter,
     Conn,
     State,
+    Within,
     check_cap,
     check_k,
     check_page,
@@ -122,7 +125,14 @@ def similar(
     exclude: Annotated[
         str, Query(description="comma-separated: neighbors, chapter, book, known")
     ] = "",
+    within: Within = None,
+    close: Annotated[
+        Closest, Query(description="clear: some likeness and up; strong: the closest levels")
+    ] = "all",
+    order: HitOrder = "closest",
 ) -> dict[str, Any]:
+    """The stored matches of a passage. The filters choose among them (`retrieval.k`, 50) before
+    `k` cuts the list; `listed` and `matching` say how many there were and are left."""
     u = unit_or_404(conn, unit_id)
     k = check_k(state, k)
     filters = [f.strip() for f in exclude.split(",") if f.strip()]
@@ -132,17 +142,31 @@ def similar(
             u["unit_type"],
             mode,
             unit_id,
-            k=k,
+            k=state.cfg["retrieval"]["k"],
             exclude=filters,
             window=state.cfg["retrieval"]["neighbor_window"],
         )
     except ValueError as e:
         raise unprocessable(str(e)) from e
+    listed = len(rows)
+    if within is not None:
+        rows = [r for r in rows if r["book_id"] in within]
+    if close == "all" and order == "closest":
+        matching, rows = len(rows), rows[:k]  # only the hits shown are measured
     targets = queries.units_by_id(conn, [r["tgt_id"] for r in rows])
+    measured = state.closeness(conn).of(conn, u, list(targets.values()))
+    if close != "all" or order != "closest":
+        if close != "all" and measured:
+            levels = state.cfg["closeness"][close]
+            rows = [r for r in rows if measured[r["tgt_id"]].level in levels]
+        matching, rows = len(rows), rows[:k]
+        if order == "canon":  # the closest `k`, as they come in the Tanakh
+            rows.sort(key=lambda r: r["start_verse_id"])
+        targets = {r["tgt_id"]: targets[r["tgt_id"]] for r in rows}
+        measured = {i: c for i, c in measured.items() if i in targets}
     starts = [t["start_verse_id"] for t in targets.values()]
     verses, previews = _texts(state, conn, u["unit_type"], starts)
-    close = state.closeness(conn).of(conn, u, list(targets.values()))
-    gloss = queries.gloss(conn, [lem for c in close.values() for lem in c.words])
+    gloss = queries.gloss(conn, [lem for c in measured.values() for lem in c.words])
     hits = []
     for r in rows:
         t = targets[r["tgt_id"]]
@@ -164,7 +188,7 @@ def similar(
                 if r["phrase_score"] is None
                 else PhraseInfo(score=r["phrase_score"], n_tokens=r["phrase_tokens"]),
                 cocited=r["cocited"],
-                close=_close(close.get(r["tgt_id"]), gloss),
+                close=_close(measured.get(r["tgt_id"]), gloss),
             )
         )
     phrases = (state.meta.get("fusion") or {}).get("unit_phrases") or {}
@@ -175,6 +199,8 @@ def similar(
         "exclude": filters,
         "hits": hits,
         "phrases": mode == "fused" and u["unit_type"] in phrases,
+        "listed": listed,
+        "matching": matching,
     }
 
 
@@ -334,13 +360,17 @@ def search(
     mode: SearchMode = "fused",
     k: int | None = None,
     book: BookFilter = None,
+    within: Within = None,
 ) -> dict[str, Any]:
-    """Free-text Hebrew search; `k` up to `serve.search.max_k`; `book`: only its verses."""
+    """Free-text Hebrew search; `k` up to `serve.search.max_k`; `book` or `within`: only the verses
+    there."""
     k = state.cfg["serve"]["default_k"] if k is None else k
     max_k = state.cfg["serve"]["search"]["max_k"]
     if not 1 <= k <= max_k:
         raise unprocessable(f"k must be between 1 and {max_k}")
     mask = None if book is None else state.verse_books == book
+    if within is not None:
+        mask = np.isin(state.verse_books, list(within))
     max_chars = state.cfg["serve"]["search"]["max_query_chars"]
     if len(q) > max_chars:
         raise unprocessable(f"query longer than {max_chars} characters")

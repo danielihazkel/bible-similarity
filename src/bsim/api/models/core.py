@@ -88,6 +88,10 @@ class Hit(Breakdown):
     close: Close | None = None  # None: no levels for the unit type (paragraphs, parashot)
 
 
+Closest = Literal["all", "clear", "strong"]  # every hit | at least some likeness | the closest
+HitOrder = Literal["closest", "canon"]
+
+
 class SimilarResponse(ApiModel):
     unit: UnitSummary
     mode: Mode
@@ -95,6 +99,8 @@ class SimilarResponse(ApiModel):
     exclude: list[Exclude]
     hits: list[Hit]
     phrases: bool = False  # the fused list has a third list: the phrases the units share (§16.50)
+    listed: int  # hits the stored list has without `within` and `close` (at most `retrieval.k`)
+    matching: int  # of them, those the two filters leave; `hits` is their first `k`
 
 
 class Discovery(ApiModel):

@@ -314,6 +314,20 @@ export const he: Messages = {
     place: (rank: number, k: number) => `מקום ${rank} מתוך ${k}`,
   },
 
+  narrow: {
+    label: 'סינון',
+    title: 'בחירת הקטעים שברשימה והסדר שלהם',
+    within: 'היכן',
+    everywhere: 'כל התנ״ך',
+    whole: (section: string) => `כל ${{ תורה: 'התורה', נביאים: 'הנביאים', כתובים: 'הכתובים' }[section] ?? section}`,
+    close: 'קרבה',
+    closeness: { all: 'הכול', clear: 'דמיון מסוים ומעלה', strong: 'הקרובים ביותר בלבד' },
+    order: 'סדר',
+    orders: { closest: 'מן הקרוב אל הרחוק', canon: 'סדר הכתובים' },
+    matching: (n: number, of: number) => `${n} מתוך ${of} הקטעים הקרובים ביותר מתאימים לסינון.`,
+    none: 'אף אחד מן הקטעים הקרובים ביותר אינו מתאים לסינון.',
+  },
+
   close: {
     levels: {
       same: 'ניסוח כמעט זהה',

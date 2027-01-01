@@ -315,6 +315,20 @@ const core = {
     place: (rank: number, k: number) => `${rank} of ${k}`,
   },
 
+  narrow: {
+    label: 'Filter',
+    title: 'Choose which passages are listed, and their order',
+    within: 'Where',
+    everywhere: 'The whole Tanakh',
+    whole: (section: string) => `All of ${section}`,
+    close: 'Closeness',
+    closeness: { all: 'All', clear: 'Some likeness and up', strong: 'The closest only' },
+    order: 'Order',
+    orders: { closest: 'Closest first', canon: 'As in the Tanakh' },
+    matching: (n: number, of: number) => `${n} of the ${of} closest passages match the filter.`,
+    none: 'None of the closest passages match the filter.',
+  },
+
   close: {
     levels: {
       same: 'Nearly the same wording',

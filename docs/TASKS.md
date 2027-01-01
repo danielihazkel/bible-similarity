@@ -28,6 +28,13 @@ Phase 1 of a roadmap a friend of the owner's wrote for the public site, as plann
 
 ✔ Every link in the site names its passage, and every old link still opens the same page.
 
+## M188: Filters for similar passages (D178)
+- [x] Where, closeness and order in the list's Filter menu, with what Hide had; the same "where" in the search
+- [x] The page says how many of the stored matches the filter leaves
+- [x] Reset, and every choice in the address
+
+✔ "Which passages in the Prophets are really close to this one?" has an answer.
+
 ## M187: Search (D177)
 - [x] The words found marked; how many of the query's words a verse has
 - [x] Nearest spellings for a word no verse has; a limit on how many are looked up

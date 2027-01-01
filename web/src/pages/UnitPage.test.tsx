@@ -55,6 +55,8 @@ const similar = (mode: string): SimilarResponse => ({
     { rank: 1, score: 0.5, lex_score: null, lex_rank: 1, sem_score: null, sem_rank: null, phr_score: null, phr_rank: null, unit: unit(5, 'Test 1:6'), verse: TGT, preview: null, link: { level: 'verse', types: ['quotation'] }, phrase: { score: 20, n_tokens: 4 }, cocited: 2, close: { level: 'much', share: 0.6, meaning: null, words: [] } },
   ],
   phrases: false,
+  listed: 50,
+  matching: 4,
 })
 const EXPLAIN: ExplainResponse = {
   a: 0,
@@ -341,7 +343,7 @@ describe('UnitPage', () => {
     renderAt('/unit/v:0')
     const hit = (await screen.findByText('Test 1:6')).closest('li')!
     expect(hit.querySelector('.link-badge')?.getAttribute('title')).toContain('quotation')
-    fireEvent.click(screen.getByRole('button', { name: /^Hide/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Filter/ }))
     fireEvent.click(screen.getByLabelText('Hide Sefaria-linked'))
     await waitFor(() => expect(calls.some((c) => c.includes('exclude=neighbors%2Cknown'))).toBe(true))
   })
@@ -463,11 +465,11 @@ describe('UnitPage', () => {
     expect(screen.getByTestId('loc').textContent).toBe('/unit/v:0') // the address does not change
   })
 
-  it('keeps the list’s filters behind one Hide button, with the number switched on', async () => {
+  it('keeps the list’s filters behind one Filter button, with the number switched on', async () => {
     const calls = mockApi()
     renderAt('/unit/v:0')
     await screen.findByText('Test 1:6')
-    const hide = screen.getByRole('button', { name: /^Hide/ })
+    const hide = screen.getByRole('button', { name: /^Filter/ })
     expect(hide.textContent).toContain('1') // neighbours ±2, the default of a verse
     expect(hide.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByLabelText('Hide same book')).toBeNull()
@@ -475,7 +477,7 @@ describe('UnitPage', () => {
     expect((screen.getByLabelText('Hide neighbours ±2') as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByLabelText('Hide same book'))
     await waitFor(() => expect(calls.some((c) => c.includes('exclude=neighbors%2Cbook'))).toBe(true))
-    expect(screen.getByRole('button', { name: /^Hide/ }).textContent).toContain('2')
+    expect(screen.getByRole('button', { name: /^Filter/ }).textContent).toContain('2')
     // Escape closes it and gives the focus back; so does a click outside
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByLabelText('Hide same book')).toBeNull()
@@ -483,6 +485,24 @@ describe('UnitPage', () => {
     fireEvent.click(hide)
     fireEvent.mouseDown(document.body)
     expect(screen.queryByLabelText('Hide same book')).toBeNull()
+  })
+
+  it('narrows the list to a part of the Tanakh, the closest, in the Tanakh’s order, and says how many are left', async () => {
+    const calls = mockApi()
+    renderAt('/unit/v:0')
+    await screen.findByText('Test 1:6')
+    expect(screen.queryByText(/closest passages match/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^Filter/ }))
+    fireEvent.change(screen.getByLabelText('Where'), { target: { value: 'torah' } })
+    await waitFor(() => expect(calls.some((c) => c.includes('within=torah'))).toBe(true))
+    fireEvent.change(screen.getByLabelText('Closeness'), { target: { value: 'strong' } })
+    fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'canon' } })
+    await waitFor(() => expect(calls.some((c) => /within=torah&close=strong&order=canon/.test(c))).toBe(true))
+    expect(screen.getByTestId('loc').textContent).toBe('/unit/v:0?in=torah&close=strong&order=canon')
+    expect(screen.getByRole('button', { name: /^Filter/ }).textContent).toContain('4')
+    expect(await screen.findByText('4 of the 50 closest passages match the filter.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/unit/v:0'))
   })
 
   it('offers Reset once the list is not the default one, and goes back to it', async () => {
@@ -517,7 +537,7 @@ describe('UnitPage', () => {
     expect([...bar.querySelectorAll('.dossier-family dt')].map((d) => d.textContent)).toEqual(['מקבילות', 'שירה וצורה', 'מילים ושמות', 'אותיות ומספרים', 'מבט־על'])
     expect(within(bar).getByRole('button', { name: 'ועוד 1' })).toBeTruthy()
     expect(screen.getByRole('navigation', { name: 'בעמוד הזה' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^הסתרה/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^סינון/ })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'להציג בטקסט:' })).toBeTruthy()
   })
 })

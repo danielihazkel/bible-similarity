@@ -2207,12 +2207,40 @@ kbd {
   inset-inline-start: 0;
   z-index: 6;
   width: max-content;
-  max-width: calc(100vw - 2rem);
+  max-width: min(22rem, calc(100vw - 2rem));
   padding: var(--space-4) var(--space-5);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+}
+
+/* too narrow to hang from its button: under the whole row */
+@media (max-width: 1189px) {
+  .results-bar {
+    position: relative;
+  }
+
+  .results-bar .filter-menu {
+    position: static;
+  }
+
+  .results-bar .filter-menu-panel {
+    max-width: 100%;
+  }
+}
+
+.filter-menu-panel .control {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.filter-menu-panel .control select {
+  width: 100%;
+  min-width: 0;
 }
 
 .filter-menu-panel .filters {

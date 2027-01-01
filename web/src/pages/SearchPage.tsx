@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useBooks, useEncoderStatus, useResolve, useSearch, useServer } from '../api/hooks'
-import { BookSelect, KSelect, ModeToggle } from '../components/Controls'
+import { KSelect, ModeToggle, WithinSelect } from '../components/Controls'
 import { HebrewKeypad } from '../components/HebrewKeypad'
 import { CopyPassage } from '../components/CopyButton'
 import { HebrewPlain, HebrewText } from '../components/HebrewText'
@@ -15,7 +15,7 @@ import { hasHebrew } from '../lib/hebrew'
 import { unitLabel } from '../lib/names'
 import { sharedMarks } from '../lib/highlight'
 import { readLink, unitLink } from '../lib/links'
-import { DEFAULT_K, DEFAULT_MODE, parseK, parseMode, SEARCH_K_OPTIONS, SEARCH_MODES, useQueryParams } from '../lib/urlState'
+import { DEFAULT_K, DEFAULT_MODE, parseK, parseMode, parseWithin, SEARCH_K_OPTIONS, SEARCH_MODES, useQueryParams } from '../lib/urlState'
 import '../styles/pages/SearchPage.css'
 
 /** The page's own parameters with another query in them. */
@@ -53,15 +53,14 @@ export function SearchPage() {
   const server = useServer()
   const mode = server.encoder ? parseMode(params.get('mode'), SEARCH_MODES) : 'lexical'
   const k = parseK(params.get('k'), SEARCH_K_OPTIONS)
-  const bookParam = params.get('book')
-  const book = bookParam === null || bookParam === '' || !Number.isInteger(Number(bookParam)) ? undefined : Number(bookParam)
+  const within = parseWithin(params.get('in') ?? params.get('book')) // `book`: older links
   const books = useBooks()
   const resolved = useResolve(q).data?.unit
   const needsEncoder = mode !== 'lexical'
   const encoder = useEncoderStatus(needsEncoder)
   const encoderLoading = needsEncoder && !encoder.ready && !encoder.error
   // the server answers semantic / fused queries only once the encoder has loaded
-  const search = useSearch(q, mode, k, !needsEncoder || encoder.ready === true, book)
+  const search = useSearch(q, mode, k, !needsEncoder || encoder.ready === true, within)
 
   return (
     <div className="page search-page">
@@ -77,7 +76,7 @@ export function SearchPage() {
           options={SEARCH_K_OPTIONS}
           onChange={(v) => update({ k: v === DEFAULT_K ? null : String(v) })}
         />
-        <BookSelect label={m.search.book} all={m.search.allBooks} books={books.data} value={book} onChange={(v) => update({ book: v })} />
+        <WithinSelect books={books.data} value={within} onChange={(v) => update({ in: v ?? null, book: null })} />
       </div>
       <ModeHint mode={mode} />
       <p className="muted small">
@@ -143,7 +142,8 @@ export function SearchPage() {
               </>
             )}
           </p>
-          {search.data.not_found.map((w) => (
+          {/* `?? []`: an answer kept offline from before the field was there */}
+          {(search.data.not_found ?? []).map((w) => (
             <p key={w.word} className="near-words">
               {m.search.notFound(w.word)}
               {w.near.length > 0 && (
@@ -188,7 +188,7 @@ export function SearchPage() {
                     </span>
                   </div>
                   <p className="hit-text">
-                    <HebrewText verse={h.verse} highlight={sharedMarks(h.marks)} />
+                    <HebrewText verse={h.verse} highlight={sharedMarks(h.marks ?? [])} />
                   </p>
                 </li>
               ))}

@@ -83,7 +83,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Similar */
+        /**
+         * Similar
+         * @description The stored matches of a passage. The filters choose among them (`retrieval.k`, 50) before
+         *     `k` cuts the list; `listed` and `matching` say how many there were and are left.
+         */
         get: operations["similar_api_similar__unit_id__get"];
         put?: never;
         post?: never;
@@ -156,7 +160,8 @@ export interface paths {
         };
         /**
          * Search
-         * @description Free-text Hebrew search; `k` up to `serve.search.max_k`; `book`: only its verses.
+         * @description Free-text Hebrew search; `k` up to `serve.search.max_k`; `book` or `within`: only the verses
+         *     there.
          */
         get: operations["search_api_search_get"];
         put?: never;
@@ -11295,6 +11300,10 @@ export interface components {
              * @default false
              */
             phrases: boolean;
+            /** Listed */
+            listed: number;
+            /** Matching */
+            matching: number;
         };
         /** SkeletonResponse */
         SkeletonResponse: {
@@ -13362,6 +13371,11 @@ export interface operations {
                 k?: number | null;
                 /** @description comma-separated: neighbors, chapter, book, known */
                 exclude?: string;
+                /** @description clear: some likeness and up; strong: the closest levels */
+                close?: "all" | "clear" | "strong";
+                order?: "closest" | "canon";
+                /** @description torah | prophets | writings, or a book id: only passages there */
+                within?: string | null;
             };
             header?: never;
             path: {
@@ -13499,6 +13513,8 @@ export interface operations {
                 mode?: "lexical" | "semantic" | "fused";
                 k?: number | null;
                 book?: number | null;
+                /** @description torah | prophets | writings, or a book id: only passages there */
+                within?: string | null;
             };
             header?: never;
             path?: never;

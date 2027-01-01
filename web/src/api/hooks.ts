@@ -1,3 +1,4 @@
+import type { ListFilters } from '../lib/urlState'
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { hasHebrew } from '../lib/hebrew'
 import { failToast } from '../lib/toast'
@@ -247,11 +248,11 @@ export const useUnit = (id: string | undefined) =>
     ...forever,
   })
 
-export const useSimilar = (id: string, mode: Mode, k: number, exclude: Exclude[]) =>
+export const useSimilar = (id: string, mode: Mode, k: number, exclude: Exclude[], f?: ListFilters) =>
   useQuery({
-    queryKey: ['similar', id, mode, k, exclude.join(',')],
+    queryKey: ['similar', id, mode, k, exclude.join(','), f?.within, f?.close, f?.order],
     queryFn: ({ signal }) =>
-      getJson<SimilarResponse>(`/similar/${encodeURIComponent(id)}`, { mode, k, exclude: exclude.join(',') }, signal),
+      getJson<SimilarResponse>(`/similar/${encodeURIComponent(id)}`, { mode, k, exclude: exclude.join(','), within: f?.within, close: f?.close, order: f?.order }, signal),
     placeholderData: keepPreviousData,
     ...forever,
   })
@@ -291,10 +292,10 @@ export const useCompare = (a: string | undefined, b: string | undefined) =>
     ...forever,
   })
 
-export const useSearch = (q: string, mode: Mode, k: number, enabled = true, book?: number) =>
+export const useSearch = (q: string, mode: Mode, k: number, enabled = true, within?: string) =>
   useQuery({
-    queryKey: ['search', q, mode, k, book],
-    queryFn: ({ signal }) => getJson<SearchResponse>('/search', { q, mode, k, book }, signal),
+    queryKey: ['search', q, mode, k, within],
+    queryFn: ({ signal }) => getJson<SearchResponse>('/search', { q, mode, k, within }, signal),
     // the API rejects queries without Hebrew letters (e.g. an English reference)
     enabled: enabled && hasHebrew(q),
     ...forever,
