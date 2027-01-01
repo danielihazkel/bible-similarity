@@ -8,6 +8,7 @@ import { BookSelect, ModeToggle, Segmented } from '../components/Controls'
 import { HebrewPlain, HebrewText } from '../components/HebrewText'
 import { LabelButtons } from '../components/LabelButtons'
 import { PagedList } from '../components/Pager'
+import { ModeHint } from '../components/ModeHint'
 import { UnitName } from '../components/UnitName'
 import { useLocale, useT } from '../context/localeContext'
 import { formatScore } from '../lib/format'
@@ -67,7 +68,7 @@ export function DiscoveriesPage() {
           {m.par.differentBooks}
         </label>
       </div>
-      <p className="muted small">{m.modes.hints[mode]}.</p>
+      <ModeHint mode={mode} />
 
       <PagedList
         res={disc}

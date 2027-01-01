@@ -34,6 +34,9 @@ export interface Breakdown {
 /** A Sefaria link: `verse` = direct verse-to-verse, `unit` = only a passage-level link covers it. */
 export type GoldLink = S['GoldLink']
 
+/** How close a hit is, in a word (D176). */
+export type Close = S['Close']
+
 export type PhraseInfo = S['PhraseInfo']
 
 export type Hit = S['Hit']

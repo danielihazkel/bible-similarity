@@ -68,6 +68,15 @@ class PhraseInfo(ApiModel):
     n_tokens: int  # matched lemma tokens
 
 
+class Close(ApiModel):
+    """How close a hit is, in a word (D176)."""
+
+    level: Literal["same", "much", "meaning", "some", "loose"]
+    share: float  # of the wording the two have in common, rare words counting more (0-1)
+    meaning: float | None  # the semantic list's score; None: not in that list
+    words: list[LemmaForm]  # the rarest words both have
+
+
 class Hit(Breakdown):
     rank: int
     unit: UnitSummary
@@ -76,6 +85,7 @@ class Hit(Breakdown):
     link: GoldLink | None = None  # None: not a Sefaria-linked pair
     phrase: PhraseInfo | None = None  # verse hits sharing an aligned phrase with the source
     cocited: int | None = None  # verse hits: rabbinic passages citing the two together (§16.94)
+    close: Close | None = None  # None: no levels for the unit type (paragraphs, parashot)
 
 
 class SimilarResponse(ApiModel):

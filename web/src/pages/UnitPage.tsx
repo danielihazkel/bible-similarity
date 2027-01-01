@@ -21,6 +21,7 @@ import { CopyPassage } from '../components/CopyButton'
 import { SyntaxPanel } from '../components/SyntaxPanel'
 import { WordPanel } from '../components/WordPanel'
 import { ErrorBox, Loading, PageWait, PanelError } from '../components/Status'
+import { ModeHint } from '../components/ModeHint'
 import { UnitName } from '../components/UnitName'
 import { type PageSection, SectionStrip } from '../components/SectionStrip'
 import { UnitPanels } from '../components/UnitPanels'
@@ -301,11 +302,10 @@ function UnitView({ detail }: { detail: UnitDetail }) {
               </button>
             )}
           </div>
+          <ModeHint mode={mode} />
           <p className="muted small">
-            {m.modes.hints[mode]}
             {similar.data && similar.data.hits.length > 1 && (
               <span className="keys-hint">
-                {' · '}
                 {m.unit.keys} <kbd>j</kbd> / <kbd>k</kbd> {m.unit.keysNext}
                 {isVerse ? m.unit.keysMarked : ''}
               </span>

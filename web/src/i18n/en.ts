@@ -276,16 +276,23 @@ const core = {
     label: 'Similarity mode',
     names: { lexical: 'Lexical', semantic: 'Semantic', fused: 'Fused', structural: 'Structural', domain: 'Domains', syntax: 'Clauses', teamim: 'Chant' } satisfies Record<Mode, string>,
     hints: {
-      lexical: 'Shared wording: BM25 / TF-IDF over OSHB lemmas, formulas down-weighted',
-      semantic: 'Shared meaning: fine-tuned BEREL embeddings (CSLS)',
-      fused: 'Both, combined by weighted reciprocal rank fusion',
-      structural:
-        'Same grammatical shape, any words: BM25 / TF-IDF over n-grams of word forms (part of speech, verb form, state)',
-      domain:
-        'Same semantic fields, any words: BM25 / TF-IDF over the SDBH domain of each word in context (Move, Weak, Waterbodies…)',
-      syntax:
-        'Built the same way, any words: BM25 / TF-IDF over the BHSA clauses — their types, the functions of their phrases in order, narration or speech',
-      teamim: 'Chanted alike, any words: BM25 over runs of the verse’s accents (te’amim), the prose books and the poetic books apart. Verses only',
+      lexical: 'The same words, in any form; rare words count more.',
+      semantic: 'A similar meaning, even in other words.',
+      fused: 'Wording and meaning together: what stands high in both comes first.',
+      structural: 'The same grammar, in any words: the same sequence of nouns and verbs in the same forms.',
+      domain: 'The same subjects, in any words: movement, weakness, water and so on.',
+      syntax: 'Clauses built the same way, in any words.',
+      teamim: 'The same cantillation marks, in any words. Verses only.',
+    } satisfies Record<Mode, string>,
+    how: 'How it works',
+    methods: {
+      lexical: 'BM25 / TF-IDF over OSHB lemmas, set formulas counting less.',
+      semantic: 'Embeddings of BEREL, a Hebrew language model trained further on known parallels, compared with CSLS.',
+      fused: 'The lexical and semantic lists, joined by weighted reciprocal rank fusion. Its score follows from the places in the two lists, not from how alike the passages are.',
+      structural: 'BM25 / TF-IDF over n-grams of word forms: part of speech, verb form, state.',
+      domain: 'BM25 / TF-IDF over the SDBH domain of each word in its context.',
+      syntax: 'BM25 / TF-IDF over the BHSA clauses: their types, the functions of their phrases in order, narration or speech.',
+      teamim: 'BM25 over runs of the verse’s accents, the prose books and the poetic books apart.',
     } satisfies Record<Mode, string>,
     score: (mode: string) => `${mode} score`,
     top: 'Top',
@@ -301,11 +308,32 @@ const core = {
   },
 
   rank: {
-    lex: 'Lex',
-    sem: 'Sem',
-    phr: 'Phr',
-    notInTop: (label: string, k: number) => `${label}: not in the top ${k}`,
-    rank: (label: string, rank: number, score: string) => `${label}: rank ${rank}, score ${score}`,
+    lex: 'By wording',
+    sem: 'By meaning',
+    phr: 'By shared phrases',
+    notInTop: (k: number) => `not in the top ${k}`,
+    place: (rank: number, k: number) => `${rank} of ${k}`,
+  },
+
+  close: {
+    levels: {
+      same: 'Nearly the same wording',
+      much: 'Much shared wording',
+      meaning: 'Close in meaning',
+      some: 'Some likeness',
+      loose: 'Loosely related',
+    },
+    hints: {
+      same: 'Most of the wording is found in both passages.',
+      much: 'A large part of the wording is found in both passages.',
+      meaning: 'The wording differs, but the meaning is close.',
+      some: 'Some of the wording or the meaning is alike.',
+      loose: 'Little in common: it is listed because few passages are closer.',
+    },
+    details: 'Details',
+    share: (pct: number) => `Wording in common: ${pct}%, rare words counting more.`,
+    words: 'The rarest words in both:',
+    caveat: 'Likeness alone does not show that one passage quotes the other.',
   },
 
   q: (q: number) => (q < 0.001 ? 'q < 0.001' : `q = ${q < 0.01 ? q.toFixed(3) : q.toFixed(2)}`),

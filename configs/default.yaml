@@ -2229,6 +2229,19 @@ source_find:                  # POST /source-find: the biblical phrases of a pas
       text: 'בית שמאי אומרים, בערב כל אדם יטו ויקראו, ובבקר יעמדו, שנאמר ובשכבך ובקומך. ובית הלל אומרים, כל אדם קורין כדרכן, שנאמר ובלכתך בדרך. אם כן למה נאמר ובשכבך ובקומך? בשעה שבני אדם שוכבים, ובשעה שבני אדם עומדים.'
       expect: ["Deuteronomy 6:7"]
 
+closeness:                    # a hit's likeness in a word (`api/closeness.py`, D176): the first level whose bound is reached. Set on the dev split, like every threshold
+  levels:                     # share: of the wording in common, rare words counting more (0-1) | meaning: the semantic list's score
+    verse:
+      same: {share: 0.7}      # nearly the same wording: 11% of such dev pairs are Sefaria links, 29% with OpenBible's (loose: 0.6% and 5%)
+      much: {share: 0.5}      # much of the wording: 6% and 19%
+      meaning: {meaning: 0.2} # close in meaning: 10% and 32%
+      some: {share: 0.35, meaning: 0.1}   # some likeness: 2% and 12%
+    chapter:
+      much: {share: 0.25}     # 54% of such dev pairs hold a link
+      some: {share: 0.2}      # 32% (loose: 18%)
+  words: 3                    # rarest shared words named with a hit
+  preload: true               # count the words' weights in the background when the server starts (a few seconds)
+
 serve:                        # `bsim serve` (DESIGN.md §10)
   domains:                    # /unit-domains: a unit's themes (DESIGN.md §16.22)
     top: 12                   # most over-represented domains listed

@@ -2,10 +2,51 @@
 
 /* ---------- Unit detail ---------- */
 
-.breakdown {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
+/* the word, and what it rests on below it: open, the details take the whole row of the hit's head */
+.breakdown[open] {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.close-tag {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-pill);
+  padding: 1px var(--space-4);
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* it opens: on a hit of a list, not the plain count of a search result */
+summary.close-tag::after {
+  content: ' ▾' / '';
+}
+
+.close-tag.same,
+.close-tag.much,
+.close-tag.meaning {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+
+.close-tag.same {
+  font-weight: 600;
+}
+
+.breakdown-body {
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.breakdown-body p {
+  margin: var(--space-2) 0;
+}
+
+.mode-hint p {
+  margin: 0;
 }
 
 .rankbars {
@@ -16,7 +57,8 @@
 
 .rankbar {
   display: grid;
-  grid-template-columns: 2.2em 80px 2.6em;
+  grid-template-columns: 9.5em 80px auto;
+  justify-content: start;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--fs-xs);
