@@ -49,6 +49,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
@@ -424,6 +425,54 @@ def load_state(cfg: dict[str, Any], encoder: Encoder | None = None, log: Log = p
     return state
 
 
+# Served as /sw.js on an address the site moved from: the offline app saved there would go on
+# opening from the browser and never meet the redirect, so its update removes it.
+RETIRED_WORKER = """self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister()),
+  ),
+)
+"""
+
+
+class MovedHosts:
+    """Send the pages of the site's other addresses (`serve.moved_hosts`) to the same page of its
+    main one (`serve.main_url`). A page already open there goes on working: its /api calls and
+    /assets files are still answered, since a script may not follow them to another address."""
+
+    def __init__(self, app: ASGIApp, main_url: str, hosts: list[str]) -> None:
+        self.app, self.main_url = app, main_url.rstrip("/")
+        self.hosts = {h.lower() for h in hosts}
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] not in ("GET", "HEAD"):
+            await self.app(scope, receive, send)
+            return
+        host = dict(scope["headers"]).get(b"host", b"").decode("latin-1").split(":")[0].lower()
+        path = scope["path"]
+        if host not in self.hosts or path.startswith(("/api/", "/assets/")):
+            await self.app(scope, receive, send)
+            return
+        if path == "/sw.js":
+            response = Response(RETIRED_WORKER, media_type="text/javascript", headers=REVALIDATE)
+        else:
+            raw = scope.get("raw_path") or quote(path).encode()
+            query = scope["query_string"]
+            to = (
+                self.main_url
+                + raw.decode("latin-1")
+                + ("?" + query.decode("latin-1") if query else "")
+            )
+            response = Response(
+                status_code=301, headers={"Location": to, "Cache-Control": "public, max-age=3600"}
+            )
+        await response(scope, receive, send)
+
+
 class CrashGuard:
     """Answers an unexpected error with a plain 500 and logs its traceback. Starlette raises the
     error again after its own 500, and uvicorn then closes the connection: a proxy that had reused
@@ -516,6 +565,10 @@ def create_app(
                   "message": f"not in this build (table {table}): run `bsim build-db`"}  # fmt: skip
         return JSONResponse({"detail": detail}, status_code=503)
 
+    if cfg["serve"]["main_url"] and cfg["serve"]["moved_hosts"]:
+        app.add_middleware(
+            MovedHosts, main_url=cfg["serve"]["main_url"], hosts=cfg["serve"]["moved_hosts"]
+        )
     app.add_middleware(CrashGuard)  # last added = outermost: it also covers the ones above
     app.include_router(router)
     _mount_web(app, resolve_path(cfg, "web_dist"), log)

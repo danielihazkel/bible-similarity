@@ -2241,6 +2241,8 @@ serve:                        # `bsim serve` (DESIGN.md §10)
   embeddings: true            # memory-map the final system's verse vectors (false: /compare and the semantic structure basis answer without them; needs encoder: false)
   device: cuda                # query encoder + hubness; falls back to cpu if unavailable
   cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"]   # Vite dev server
+  main_url: null              # the site's main address (https://...), where pages asked for on `moved_hosts` are sent
+  moved_hosts: []             # other host names this server answers to, redirected to `main_url` (a public deploy, DEPLOY.md)
   default_k: 10
   preview_chars: 200          # /similar: first-verse preview of chapter / pericope / parasha hits
   max_page: 200               # largest `limit` of paginated endpoints (/discoveries)
